@@ -1,0 +1,1583 @@
+{
+  "_doc": "Implement count is the number of separately loaded handheld implements: 0 for bodyweight/fixed pads, 1 for one shared or unilateral implement, 2 for one per hand. Cable handles count separately. Sources ground movement identity; fields are practitioner adaptations.",
+  "movements": {
+    "adductor_squeeze": {
+      "equipment": "ball",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "ankle_mobility": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "back_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "band_external_rotation": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "band_good_morning": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "band_pull_apart": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_glute_bridge": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/glute-bridge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_reverse_lunge": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-lunge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_seal_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/seal-row/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_shrug": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-shrug/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "barbell_split_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-lunge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bear_crawl": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bicep_curl": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bird_dog": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bodyweight_good_morning": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bodyweight_lunge": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "box_jump": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "box_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "bulgarian_split_squat": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "burpee": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_chest_press": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_crunch": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_curl": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_external_rotation": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_fly": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_glute_kickback": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "ankle_strap",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.strengthlog.com/cable-glute-kickback/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_hip_abduction": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "ankle_strap",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_lateral_raise": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cable_reverse_fly": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "cat_cow": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "chest_press_machine": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "chest_press_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "chest_supported_dumbbell_row": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "chest_supported_t_bar_row": {
+      "equipment": "t_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "chinup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "close_grip_bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "close",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/close-grip-bench-press/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "close_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "close",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "copenhagen_plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "crunch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dead_bug": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "deadlift": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/december-2024/8762/the-ace-do-it-better-series-the-deadlift/ (technique adaptation; D)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "decline_bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/decline-bench-press/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dip": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_dip_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "doorway_pec_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_bench_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_crunch": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/crunch/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_fly_pattern": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_halo": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_lateral_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_overhead_triceps_extension": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_rdl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_row": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_shoulder_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_standing_calf_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "dumbbell_triceps_kickback": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "ez_bar_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "ez_bar_reverse_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "face_pull": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "front_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "front_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "glute_bridge": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "goblet_squat": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "goblet",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "good_morning": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/good-morning/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hammer_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hamstring_sweep": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "high_knee_march": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_abduction_machine": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "hip_abduction_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_adduction_machine": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "hip_adduction_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_flexor_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_hinge_drill": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_knee_mobility": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hip_thrust": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "hollow_hold": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "incline_barbell_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "incline_dumbbell_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "incline_dumbbell_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "incline_push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "inverted_row": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "jumping_jack": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "kettlebell_clean": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/october-2022/8147/kettlebells-kick-butt-in-more-ways-than-one/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "kettlebell_deadlift": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "kettlebell_goblet_squat": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "goblet",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "kettlebell_swing": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "landmine_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/functional-strength-training",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lying_leg_curl_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_extension": {
+      "top_hold_ms": 1000,
+      "top_hold_source": "owner cue selection 2026-10-14 13:18 KST",
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_extension_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_press_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_raise": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "leg_swing": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "lying_triceps_extension": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "machine_crunch": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "crunch_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "machine_lateral_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lateral_raise_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "machine_shoulder_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "shoulder_press_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "medicine_ball_slam": {
+      "equipment": "medicine_ball",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/june-2019/7306/medicine-balls-an-ace-integrated-fitness-training-reg-model-workout/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "mountain_climber": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "neutral_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "neutral_grip_pullup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "overhead_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "overhead_press_smith_seated": {
+      "equipment": "smith_machine",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "smith_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "pallof_press": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "pec_deck_fly": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "pec_deck_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "pendlay_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "pike_push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "plate_pullover": {
+      "equipment": "plate",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "preacher_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "pullup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "rdl": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "reverse_crunch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/76/reverse-crunch/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "reverse_lunge": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "reverse_pecdec": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "pec_deck_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "roll_down": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "rotational_medicine_ball_throw": {
+      "equipment": "medicine_ball",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/june-2019/7306/medicine-balls-an-ace-integrated-fitness-training-reg-model-workout/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "seated_cable_row": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "low_row_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "seated_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "seated_calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "seated_dumbbell_reverse_fly": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/ACEShoulderStudy.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "seated_leg_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "seated_leg_curl_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance/how-to-seated-leg-curl",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "seated_machine_row": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "row_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "shoulder_circles": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "side_plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_arm_cable_row": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station",
+        "low_row_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_arm_dumbbell_bench_press": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_arm_dumbbell_lateral_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_arm_kettlebell_row": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_calf_raise": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_deadlift": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_extension": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "leg_extension_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_lying_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "lying_leg_curl_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "single_leg_rdl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "sleeper_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "smith_seated_calf_raise": {
+      "equipment": "smith_machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "smith_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "squat_jump": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "standing_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "step_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_calves": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_chest": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_forearms": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_glutes": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_hamstrings": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_hip_flexors": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_lats": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_quads": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_shoulders": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "stretch_triceps": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "sumo_deadlift": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/sumo-deadlift/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "thoracic_rotation": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "trap_bar_deadlift": {
+      "equipment": "trap_bar",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nsca.com/globalassets/education/nsca-coach/nsca-coach-7.1.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "trap_bar_shrug": {
+      "equipment": "trap_bar",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "tricep_overhead_extension": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "tricep_pushdown_rope": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "turkish_get_up": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "underhand_barbell_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "underhand_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "v_squat": {
+      "equipment": "v_squat_machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "v_squat_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "walking_lunge": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "wall_sit": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "wall_slide": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "wide_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "wide",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "worlds_greatest_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    },
+    "wrist_circles": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence"
+    }
+  }
+}

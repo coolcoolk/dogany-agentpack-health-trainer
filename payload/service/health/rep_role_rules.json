@@ -1,0 +1,16 @@
+{
+  "owner_approved": "2026-10-14",
+  "default_role": "HYPERTROPHY",
+  "strength": {
+    "role": "STRENGTH",
+    "rep_range": [3, 5],
+    "rir_floor": 2,
+    "rir_source": "workout-program/reference/rir-floor.md (G19, 2026-08-23)",
+    "movement_ids": [
+      "deadlift", "sumo_deadlift", "back_squat", "bench_press",
+      "incline_barbell_press", "pendlay_row"
+    ]
+  },
+  "excluded": ["overhead_press"],
+  "undecided": ["trap_bar_deadlift", "front_squat", "rdl"]
+}

@@ -1,0 +1,17 @@
+{
+  "_why": "Data rules for the resistance-session kcal ESTIMATE (owner approved 2026-10-14 17:10: estimate from the log when no measurement exists, label it, replace it when a measurement arrives). The engine reads this file; the model never computes kcal.",
+  "source": {
+    "name": "2024 Adult Compendium of Physical Activities (Conditioning exercise, resistance training)",
+    "url": "https://pacompendium.com/conditioning-exercise/",
+    "note": "MET is gross energy; like cardio-record the kit's kcal is ACTIVE energy, so (MET - 1) * kg * hours."
+  },
+  "met": {
+    "general": {"value": 3.5, "code": "02054", "label": "resistance training, multiple exercises, 8-15 reps at varied resistance"},
+    "vigorous": {"value": 6.0, "code": "02050", "label": "resistance training (free weights, machines), vigorous effort"}
+  },
+  "vigorous_when": {"mean_working_rir_at_most": 1, "min_rir_logged_sets": 3},
+  "min_minutes": 1,
+  "origin": "estimated",
+  "tag": "[추정]",
+  "note_stamp": "kcal-estimate:resistance"
+}

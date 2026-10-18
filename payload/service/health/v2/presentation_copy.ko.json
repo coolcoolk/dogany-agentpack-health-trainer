@@ -1,0 +1,18 @@
+{
+  "end_workout": "운동 기록",
+  "end_fatigue": "운동 피로 기록",
+  "end_calories": "소모 칼로리",
+  "unmeasured_suffix": ": 측정 안 함",
+  "closed": "운동을 마쳤어요.",
+  "reps": "회",
+  "steps": "걸음",
+  "breaths": "호흡",
+  "seconds": "초",
+  "logged": "✓",
+  "planned": "·",
+  "plate_keep": "변경 없이 유지",
+  "plate_add": "kg 추가",
+  "plate_remove": "kg 제거",
+  "count_breaths": "회 호흡",
+  "entry_no_issues": "시작할 때 불편한 곳이 없다고 말씀하셨어요."
+}
