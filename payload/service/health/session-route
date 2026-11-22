@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Select the session engine without a fallback after a v2 refusal."""
+import os
+import sys
+sys.dont_write_bytecode = True
+from session_engine import command_argv
+
+try:
+    argv = command_argv(sys.argv[1:])
+    os.execv(argv[0], argv)
+except (OSError, ValueError) as error:
+    print('SESSION_ROUTE_REFUSED: ' + str(error), file=sys.stderr)
+    raise SystemExit(2)

@@ -1,0 +1,66 @@
+{
+  "prep": {
+    "dumbbell": {
+      "aliases": [
+        "덤벨",
+        "dumbbell"
+      ],
+      "kg": 2,
+      "step": 2
+    },
+    "kettlebell": {
+      "aliases": [
+        "케틀벨",
+        "kettlebell"
+      ],
+      "kg": 4,
+      "step": 4
+    },
+    "plate": {
+      "aliases": [
+        "원판",
+        "plate"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "cable": {
+      "aliases": [
+        "케이블",
+        "cable"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "machine": {
+      "aliases": [
+        "머신",
+        "machine"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "barbell": {
+      "aliases": [
+        "바벨",
+        "barbell",
+        "빈 봉"
+      ],
+      "kg": 20,
+      "step": 2.5
+    }
+  },
+  "class_aliases": {
+    "kettlebell_or_dumbbell": "dumbbell"
+  },
+  "warmup": {
+    "fractions": [
+      0.45,
+      0.7
+    ],
+    "first_max_fraction": 0.5,
+    "moderate_rep_floor": 8,
+    "fallback_step_kg": 2.5
+  },
+  "why": "Owner 2026-11-10: prep and warm-ups activate, rather than add working load. Logged prep loads remain the owner's observation."
+}

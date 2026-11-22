@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "_ruling": "owner live 2026-10-08 session 1 (pack 0.35.1, first session after a reset): every point where the owner had to ask back is a defect. A lift with no measured basis gets its load from CODE: a labelled estimate at entry, a first set classified by e1RM (calibration rung vs working set 1), and a concrete next weight after every set. live_load.py is the one reader of this file.",
+  "band": {
+    "single_target_tolerance": 1,
+    "rir_default": 2,
+    "_why": "the target band is the slot rep_range [lo, hi]; a one-number range is widened by the tolerance so a set one rep off is not a calibration. The RIR the band is measured at is the HIGH end of the slot's target-RIR band (rx-calc resolve_target_rir), the same reserve e1rm_rx_rules.json backsolve.rir uses; rir_default only when the slot has no band."
+  },
+  "calibration": {
+    "margin_reps": 2,
+    "step_up": {"upper": [0.05, 0.10], "lower": [0.10, 0.20]},
+    "step_down": {"upper": [0.025, 0.05], "lower": [0.05, 0.10]},
+    "_step_source": "exercise/working-load-calibration-evidence-748: NSCA testing protocol (grade D); snap to reachable rack/pin settings, using the next setting when the grid is coarser than the percentage.",
+    "rung_rir_assumed": 4,
+    "_rung_why": "owner 2026-10-10 12:47-12:50: a warm-up rung reported without RIR is read at the warm-up reserve (4), never at RIR 0 -- an e1RM with no RIR assumes failure and stepped 60x5 down to 50. A FIRST set short of the band with no RIR on a calibrating lift is a rung too (no step-down on reps alone): it is stored in the ramp lane and the RIR is asked. A coach-armed target is never at or below a WARM-UP rung completed today (no RIR, or 4+; live_load.ramp_target / above_rungs) -- a rung with a stated RIR under 4 is a measurement and its e1RM decides (live batch 2 probe rule). Only an owner-named weight is a ceiling for rungs while the lift calibrates.",
+    "_margin_why": "The existing excess-rep margin is used to ask a concrete next-load question; it never automatically changes a working row into a warm-up.",
+    "_why": "Working sets keep their stored identity, including a set meeting target RIR with reps above range. Excess reps produce a concrete two-choice question in the flow. Only explicit owner reclassification moves a completed row to warm-up. Existing warm-up calibration arithmetic and ratios remain unchanged."
+  },
+  "next": {
+    "search_low": 0.4,
+    "search_high": 1.8,
+    "_why": "the next weight is the grid point (the confirmed machine's pins incl. a known add-on block, else the slot lattice, else the default increment) whose implied reps at the target RIR land in the band, closest to the band middle; none in band -> the point closest to the band; ties -> the lighter. Implied reps use the pack's one e1RM formula (e1rm_rx.set_e1rm)."
+  },
+  "estimate": {
+    "conservative": 1.0,
+    "reviewed_ratio_range": [0.08, 1.8],
+    "body_weight_standards": {
+      "_why": "Body-weight fallback of the always-estimate ladder (owner 2026-11-01 \"\ucd5c\ub300\ud55c \ucd94\uc815\ud574\uc918\"): with no logged lift to anchor on, the region-equivalent e1RM (bench-equivalent upper, squat-equivalent lower; the same axis as `anchors`) = MEASURED body weight x this ratio for the owner's experience band. Values are deliberately the LOW end of common strength standards (sex not assumed), so the start is conservative; the ratio key still applies; first-record working estimates are not discounted, and this fallback always calibrates with check sets before the working weight is set (owner rule 2026-10-09). Unknown experience = novice.",
+      "upper": {"novice": 0.4, "intermediate": 0.6, "advanced": 0.85},
+      "lower": {"novice": 0.6, "intermediate": 0.9, "advanced": 1.25}
+    },
+    "_why": "a lift with no measured basis gets a LABELLED estimate at entry: target e1RM = anchor e1RM (bench-equivalent for upper, squat-equivalent for lower; today's session first, else the newest session that logged the anchor) x ratio, back-solved at the rep_range bottom with the band-high RIR (the rx backsolve rule) and snapped DOWN on the grid. Ratios are e1RM ratios keyed by exercise_movement_grip movement/equipment; dumbbell ratios are per hand. No anchor -> no estimate (never a minimum-pin fallback; accessory-weight.md).",
+    "anchors": {
+      "upper": [
+        {"exercise": "bench_press", "scale": 1.0},
+        {"exercise": "incline_barbell_press", "scale": 1.15},
+        {"exercise": "dumbbell_bench_press", "scale": 2.4},
+        {"exercise": "incline_dumbbell_press", "scale": 2.6},
+        {"exercise": "overhead_press", "scale": 1.55},
+        {"exercise": "chest_press_machine", "scale": 1.0}
+      ],
+      "lower": [
+        {"exercise": "back_squat", "scale": 1.0},
+        {"exercise": "front_squat", "scale": 1.2},
+        {"exercise": "deadlift", "scale": 0.8},
+        {"exercise": "sumo_deadlift", "scale": 0.8},
+        {"exercise": "trap_bar_deadlift", "scale": 0.75},
+        {"exercise": "rdl", "scale": 1.05},
+        {"exercise": "kettlebell_deadlift", "scale": 0.8},
+        {"exercise": "leg_press", "scale": 0.45}
+      ]
+    },
+    "ratios": {
+      "pull_compound/cable": {"region": "upper", "ratio": 0.8},
+      "pull_compound/machine": {"region": "upper", "ratio": 0.8},
+      "pull_compound/barbell": {"region": "upper", "ratio": 0.8},
+      "pull_compound/t_bar": {"region": "upper", "ratio": 0.6},
+      "pull_compound/dumbbell": {"region": "upper", "ratio": 0.35},
+      "pull_compound/kettlebell": {"region": "upper", "ratio": 0.3},
+      "curl/barbell": {"region": "upper", "ratio": 0.35},
+      "curl/ez_bar": {"region": "upper", "ratio": 0.33},
+      "curl/cable": {"region": "upper", "ratio": 0.33},
+      "curl/machine": {"region": "upper", "ratio": 0.3},
+      "curl/dumbbell": {"region": "upper", "ratio": 0.15},
+      "reverse_curl/ez_bar": {"region": "upper", "ratio": 0.25},
+      "lateral_raise/cable": {"region": "upper", "ratio": 0.09},
+      "lateral_raise/dumbbell": {"region": "upper", "ratio": 0.1},
+      "lateral_raise/machine": {"region": "upper", "ratio": 0.25},
+      "rear_delt_isolation/cable": {"region": "upper", "ratio": 0.15},
+      "rear_delt_isolation/dumbbell": {"region": "upper", "ratio": 0.08},
+      "rear_delt_isolation/machine": {"region": "upper", "ratio": 0.35},
+      "tricep_isolation/cable": {"region": "upper", "ratio": 0.35},
+      "tricep_isolation/ez_bar": {"region": "upper", "ratio": 0.3},
+      "tricep_isolation/dumbbell": {"region": "upper", "ratio": 0.15},
+      "overhead_press/barbell": {"region": "upper", "ratio": 0.62},
+      "overhead_press/machine": {"region": "upper", "ratio": 0.55},
+      "overhead_press/smith_machine": {"region": "upper", "ratio": 0.6},
+      "overhead_press/dumbbell": {"region": "upper", "ratio": 0.25},
+      "incline_press/barbell": {"region": "upper", "ratio": 0.85},
+      "incline_press/dumbbell": {"region": "upper", "ratio": 0.35},
+      "flat_press/barbell": {"region": "upper", "ratio": 1.0},
+      "flat_press/dumbbell": {"region": "upper", "ratio": 0.4},
+      "flat_press/cable": {"region": "upper", "ratio": 0.5},
+      "flat_press_machine/machine": {"region": "upper", "ratio": 0.9},
+      "close_grip_press/barbell": {"region": "upper", "ratio": 0.85},
+      "fly_isolation/cable": {"region": "upper", "ratio": 0.2},
+      "fly_isolation/machine": {"region": "upper", "ratio": 0.5},
+      "shrug/barbell": {"region": "upper", "ratio": 1.2},
+      "crunch/cable": {"region": "upper", "ratio": 0.5},
+      "crunch/machine": {"region": "upper", "ratio": 0.5},
+      "crunch/dumbbell": {"region": "upper", "ratio": 0.2},
+      "squat/barbell": {"region": "lower", "ratio": 1.0},
+      "squat/machine": {"region": "lower", "ratio": 1.8},
+      "squat/v_squat_machine": {"region": "lower", "ratio": 1.2},
+      "squat/dumbbell": {"region": "lower", "ratio": 0.3},
+      "squat/kettlebell": {"region": "lower", "ratio": 0.3},
+      "hip_hinge_deadlift/barbell": {"region": "lower", "ratio": 1.15},
+      "hinge_bilateral/barbell": {"region": "lower", "ratio": 0.6},
+      "hinge_bilateral/dumbbell": {"region": "lower", "ratio": 0.3},
+      "hip_thrust/barbell": {"region": "lower", "ratio": 1.0},
+      "split_squat/barbell": {"region": "lower", "ratio": 0.45},
+      "split_squat/dumbbell": {"region": "lower", "ratio": 0.18},
+      "leg_curl/machine": {"region": "lower", "ratio": 0.35},
+      "leg_extension/machine": {"region": "lower", "ratio": 0.45},
+      "calf_raise/machine": {"region": "lower", "ratio": 0.9},
+      "calf_raise/smith_machine": {"region": "lower", "ratio": 0.9,
+        "_source": "Pack transfer prior: reuse the existing calf_raise/machine ratio (0.9) for Smith calf raises of the same movement. This is an engineering starting estimate, not a measured equipment equivalence or a body-size formula. related_anchor divides by the source implement ratio; the estimate has no first-record discount and warm-up/check sets calibrate it."},
+      "calf_raise/dumbbell": {"region": "lower", "ratio": 0.2},
+      "glute_extension/cable": {"region": "lower", "ratio": 0.12},
+      "hip_abduction/machine": {"region": "lower", "ratio": 0.5}
+    }
+  },
+  "load_progression": {
+    "_source": "Owner 2026-11-04 11:30: no hard percentage gate; use predicted reps at the next loadable weight and target RIR. 11:31: infeasible step holds with last-set max. 11:36: ask about plates at workout wrap-up. Confidence and warm-up defaults remain configurable here.",
+    "confidence": {
+      "full_distance_reps": 3,
+      "discount_per_rep": 0.04,
+      "high_rep_from": 12,
+      "high_rep_discount_per_rep": 0.01,
+      "minimum_factor": 0.65
+    },
+    "band_proof_fraction": 0.5,
+    "check": {
+      "easy_barbell_step_kg": 5.0
+    }
+  }
+}

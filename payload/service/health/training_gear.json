@@ -1,0 +1,93 @@
+{
+  "items": [
+    {
+      "id": "foam_roller",
+      "aliases": [
+        "foam_roller",
+        "폼롤러",
+        "폼 롤러"
+      ],
+      "kind": "drill"
+    },
+    {
+      "id": "loop_band",
+      "aliases": [
+        "mini_band",
+        "loop_band",
+        "루프밴드",
+        "루프 밴드",
+        "미니밴드"
+      ],
+      "kind": "drill"
+    },
+    {
+      "id": "thera_band",
+      "aliases": [
+        "band",
+        "thera_band",
+        "세라밴드",
+        "세라 밴드",
+        "밴드"
+      ],
+      "kind": "drill"
+    },
+    {
+      "id": "lifting_belt",
+      "aliases": [
+        "lifting_belt",
+        "belt",
+        "벨트",
+        "리프팅 벨트"
+      ],
+      "kind": "support",
+      "lifts": [
+        "deadlift",
+        "sumo_deadlift",
+        "back_squat"
+      ]
+    },
+    {
+      "id": "straps",
+      "aliases": [
+        "straps",
+        "스트랩"
+      ],
+      "kind": "support",
+      "lifts": [
+        "deadlift",
+        "sumo_deadlift",
+        "rdl",
+        "pendlay_row"
+      ]
+    },
+    {
+      "id": "light_plates",
+      "aliases": [
+        "light_plates",
+        "fractional_plates",
+        "경량원판",
+        "소수원판"
+      ],
+      "kind": "load",
+      "equipment": "barbell",
+      "default_step_kg": 2.5
+    },
+    {
+      "id": "ball",
+      "aliases": [
+        "ball",
+        "볼",
+        "마사지 볼"
+      ],
+      "kind": "drill"
+    },
+    {
+      "id": "kettlebell",
+      "aliases": [
+        "kettlebell",
+        "케틀벨"
+      ],
+      "kind": "drill"
+    }
+  ]
+}

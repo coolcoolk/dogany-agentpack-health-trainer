@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Record an owner's stated exercise exclusion, including an earlier statement."""
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import exercise_preferences as preferences
+import brief_lib
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog='exercise-preference')
+    p.add_argument('command', choices=('exclude', 'restore', 'un-exclude', 'show'))
+    p.add_argument('exercise', nargs='?')
+    p.add_argument('--owner-words')
+    p.add_argument('--date', help='date of the owner statement, YYYY-MM-DD')
+    p.add_argument('--db')
+    a = p.parse_args(argv)
+    try:
+        db = a.db or brief_lib.db_path()
+        if a.command == 'exclude':
+            result = preferences.record_exclusion(db, a.exercise, a.owner_words, a.date)
+        elif a.command in ('restore', 'un-exclude'):
+            result = preferences.restore(db, a.exercise)
+        else:
+            result = preferences.excluded(db)
+    except (ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
+        print(str(exc), file=sys.stderr)
+        print(json.dumps(dict(status='needs_data', facts=[])))
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

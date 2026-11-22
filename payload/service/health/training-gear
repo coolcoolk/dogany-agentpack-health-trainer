@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Deferred gear answer / daily-retro provider and wrap-up plate offer."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import training_gear as G
+import brief_lib as BL
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser()
+    p.add_argument('command', choices=('answer', 'retro', 'show', 'ask'))
+    p.add_argument('--db')
+    p.add_argument('--date')
+    p.add_argument('--item')
+    p.add_argument('--place')
+    p.add_argument('--answer', choices=('place', 'carry', 'no'))
+    p.add_argument('--step-kg', type=float)
+    p.add_argument('--plates', help='carried plate weights and counts, e.g. 1.25kg 2개')
+    p.add_argument('--numbers')
+    p.add_argument('--json', action='store_true')
+    p.add_argument('--lane', default='daily')
+    p.add_argument('--mode', default='section')
+    a = p.parse_args(argv)
+    db = a.db or BL.db_path()
+    day = str(BL.run_date(a.date))
+    if a.command == 'answer':
+        if not a.answer and not a.numbers:
+            p.error('answer requires --answer place|carry|no')
+        state = G.read(db)
+        q = next((value for _, value in reversed(list(state['offered'].items()))
+                  if value.get('asked_at') == day and value.get('phase') == 'wrap'),
+                 state['offered'].get(day))
+        if not a.date and not q:
+            q = next((value for _, value in sorted(state['offered'].items(), reverse=True)
+                      if not G.recorded(db, value['place'], state)), None)
+        if not q and not (a.item and a.place):
+            p.error('no offered gear question; supply --item and --place for an explicit correction')
+        if a.item and a.place:
+            G.record(db, a.place, a.item, a.answer, day, a.step_kg, plates=a.plates)
+        elif q and q.get('items'):
+            if a.answer not in (None, 'no'):
+                p.error('list question requires --numbers or --answer no')
+            G.record_list(db, q, a.numbers, day)
+        else:
+            G.record(db, a.place or q['place'], a.item or q['item'], a.answer, day, a.step_kg, plates=a.plates)
+        value = a.item or q['item']
+        print(json.dumps(dict(status='stored', item=value), ensure_ascii=False))
+        line = G.buy_line(value, a.answer)
+        if (line and q and q.get('phase') == 'wrap' and value == q['item']
+                and (not a.place or a.place == q['place'])):
+            import plate_shopping
+            root = Path(__file__).resolve().parents[2]
+            row = plate_shopping.offer(root, db, q, day)
+            ok, detail, _ = plate_shopping.post(root, row)
+            if not ok:
+                print('PLATE_BUY_POST_FAILED ' + detail, file=sys.stderr)
+                return 1
+            print('PLATE_BUY_POSTED: approved line and one button already delivered; '
+                  'do not relay, recap or append another question.')
+        return 0
+    if a.command == 'show':
+        print(json.dumps(G.read(db), ensure_ascii=False))
+        return 0
+    if a.command == 'ask':
+        # Attach-mode row for a kit that asks questions as their own messages;
+        # silent on every other kit so the question is never claimed unseen.
+        if a.lane != 'daily' or a.mode != 'attach' or not G.ask_split():
+            return 3
+        row = G.ask_row(G.question(db, day, 'retro'), day)
+        if not row:
+            return 3
+        print(row)
+        return 0
+    if a.lane != 'daily' or a.mode not in ('line', 'section') or G.ask_split():
+        return 3
+    q = G.question(db, day, 'retro')
+    if not q:
+        return 3
+    print(json.dumps(q, ensure_ascii=False) if a.json else '\n'.join(G.render(q)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

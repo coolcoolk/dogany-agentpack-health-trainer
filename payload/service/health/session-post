@@ -1,0 +1,1369 @@
+#!/usr/bin/env python3
+# session-post -- run the post-lift blocks (finisher / cardio / cooldown) in
+# program order, by the tool (0.36.0 item 2). See post_blocks.py for the plan,
+# the state and the gate; this file is the verbs and the side effects.
+#
+# Usage:
+#   session-post next   <sid> [--code C]         the next block / cooldown row:
+#                                                prompt + code-posted start button
+#   session-post start  <sid> <block> [--row i]  one live counter (5s holds,
+#                                                60s cardio); no running buttons
+#       cooldown: first entry shows readiness; start of a shown row arms it
+#   session-post text <sid> --text TEXT          owner stop/reopen/question;
+#                                                waiting row: ack = start
+#   session-post done   <sid> <block> [--row i]  record it, then print `next`
+#   session-post skip   <sid> <block> [--row i]  explicit skip (the gate accepts it)
+#   session-post side   <sid> cooldown --row i [--after S]
+#                                                a per-side stretch: right side's hold
+#                                                ran out -> the next counter segment
+#   session-post status <sid>                    POST_GATE open=<keys>|none
+#   session-post stop <sid>                      stop all timers; close out
+#   session-post reopen <sid> <block> [--minutes M]  reopen a skipped block
+#   session-post interval <sid> --name N --work W --rest R --rounds K
+#                                                owner-asked interval rounds (r2
+#                                                2026-10-10, swing 3 rounds): a
+#                                                finisher block, offered with a start button on
+#                                                absolute phase deadlines and
+#                                                confirmed work/rest pushes
+#   common: [--code C] [--program P] [--db D] [--kit K] [--dry-run]
+#
+# Never an either/or: `next` names ONE block, the program's next. The owner
+# skipping one is `skip`; the agent never offers a choice between blocks.
+#
+# stdout tokens (reference/stdout-tokens.md):
+#   POST_BLOCK key=<k> status=<s> i=<n>/<N>     machine line (suppress)
+#   POST_SAY: <copy>                            relay verbatim
+#   POST_ROW key=cooldown row=<i>/<N> sec=<s>   machine line (suppress)
+#   POST_KEYBOARD posted=code|no label=<l>      code posted the button (no) ->
+#                                               render ONE button with <l>
+#   POST_TAP_CMD <verb> <argv>                  what a tap on that button runs
+#   POST_COUNTDOWN armed=<yes|dry> sec=<s> cadence=<c>
+#   POST_RECORDED key=<k> [row=<i>] elapsed=<s>
+#   POST_DONE all=final                         every block done/skipped:
+#                                               code runs the close-out
+#   POST_GATE open=<k,k>|none
+# Exit: 0 ok; 1 bad args / unknown block; 3 no post-lift blocks for the session.
+# stdlib only. ASCII source.
+
+import argparse
+import contextlib
+import fcntl
+import importlib.machinery
+import importlib.util
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import post_blocks as PB  # noqa: E402
+import movement_catalog as MC  # noqa: E402
+
+PROJECT_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+DEFAULT_DB = os.path.join(PROJECT_ROOT, "database", "kit_life.db")
+POST_EXERCISE = "__post__"        # the row-keyboard key of a post-lift row
+CADENCE_HOLD = 5                  # owner 2026-08-21: holds tick every 5s
+CADENCE_LONG = 60                 # a 20-minute cardio is not edited every 5s
+_SA = None
+
+
+def _set_arm():
+    """set-arm as a module, for emit_countdown / row_kb / PUSH / CH2_LOG."""
+    global _SA
+    if _SA is None:
+        try:
+            path = os.path.join(HERE, "set-arm")
+            loader = importlib.machinery.SourceFileLoader("_post_sa", path)
+            spec = importlib.util.spec_from_loader("_post_sa", loader)
+            mod = importlib.util.module_from_spec(spec)
+            loader.exec_module(mod)
+            _SA = mod
+        except Exception:  # noqa: BLE001 -- no timer / no code keyboard
+            _SA = False
+    return _SA or None
+
+
+def _seq(st, key, row=None):
+    idx = next((i for i, b in enumerate(st["blocks"]) if b["key"] == key), 0)
+    return 900 + idx * 50 + (row or 0)
+
+
+def _code(db_path, session_id, given):
+    if given:
+        return given
+    try:
+        conn = sqlite3.connect("file:%s?mode=ro" % db_path, uri=True)
+        try:
+            row = conn.execute(
+                "SELECT st.code FROM workouts w JOIN session_type st ON "
+                "st.id = w.session_type_id WHERE w.id = ?",
+                (session_id,)).fetchone()
+        finally:
+            conn.close()
+        return row[0] if row else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _krow(b, row):
+    """The keyboard slot of a cooldown row's CURRENT card: the left side of a
+    per-side stretch is its own card, so its own row-keyboard record."""
+    if row is not None and b and b.get("key") == "cooldown":
+        r = (b.get("rows") or [{}])[row] if 0 <= row < len(b.get("rows") or ()) else {}
+        if r.get("status") == PB.ST_PENDING:
+            return row + 50
+        if PB.row_side(r) == "left":
+            return row + 25
+    return row
+
+
+def _argv(verb, a, key=None, row=None):
+    out = [os.path.join(HERE, "session-post"), verb, str(a.session_id)]
+    if key:
+        out.append(key)
+    if row is not None:
+        out += ["--row", str(row)]
+    if a.code:
+        out += ["--code", a.code]
+    return " ".join(out)
+
+
+def post_button(st, key, row, text, label, a, out, action_row=None):
+    """ONE code-posted button (row_keyboard `opt:` rail: the tap reaches the
+    agent as a message, which runs the POST_TAP_CMD). Falls back to asking
+    the reply for the one button when code cannot post."""
+    sa = None if a.dry_run else _set_arm()
+    mod = sa.row_kb() if sa is not None else None
+    verdict = None
+    if mod is not None:
+        # Finish blocks must reach the owner before set-add returns. No
+        # detached sender and no scheduled-intent masquerading as delivery.
+        rows = mod.opt_rows(label)
+        import session_flow as F
+        flow = F.load(a.session_id)
+        if flow and flow.get('state') == F.S7:
+            actual_row = row if action_row is None else action_row
+            rows = [[dict(text=label, callback_data=F._cb(
+                a.session_id, flow, 'post_start', '%s:%s' %
+                (key, '-' if actual_row is None else actual_row), frame_version=flow['version']))]]
+        old_sync = os.environ.get(mod.SYNC_ENV)
+        os.environ[mod.SYNC_ENV] = "1"
+        try:
+            verdict = mod.schedule(
+                sa.STATE_DIR, sa.PUSH, a.session_id, POST_EXERCISE,
+                _seq(st, key, row), mod.KIND_TAP, mod.RAIL_OPT, text,
+                rows, db_path=a.db, delay=0, ch2_log=sa.CH2_LOG,
+                channel="post-block")
+        finally:
+            if old_sync is None:
+                os.environ.pop(mod.SYNC_ENV, None)
+            else:
+                os.environ[mod.SYNC_ENV] = old_sync
+        rec = mod._read(mod.row_path(sa.STATE_DIR, a.session_id,
+                                    POST_EXERCISE, _seq(st, key, row))) or {}
+        if rec.get("state") != mod.ST_LIVE or not rec.get("message_id"):
+            verdict = None
+    if verdict in ("scheduled", "already"):
+        PB.block(st, key)["shown_at"] = PB.now_local()
+        PB.write(st)
+        out.append("POST_KEYBOARD posted=code label=%s -- the button is on "
+                   "the owner's screen: do NOT render one" % label)
+    else:
+        out.append("POST_KEYBOARD posted=no label=%s -- render ONE button "
+                   "with exactly this label, nothing else" % label)
+
+
+def clear_button(st, key, row, a):
+    sa = None if a.dry_run else _set_arm()
+    mod = sa.row_kb() if sa is not None else None
+    if mod is not None:
+        try:
+            mod.on_logged(sa.STATE_DIR, a.session_id, POST_EXERCISE,
+                          _seq(st, key, row), tapped=False)
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def countdown(seconds, label, cadence, a, out):
+    sa = _set_arm()
+    if sa is None or seconds <= 0:
+        out.append("POST_COUNTDOWN armed=no sec=%d" % seconds)
+        return
+    lines = []
+    # done_button False: the completion button is the code-posted done row
+    # below, one keyboard per row (row_keyboard), never a second one.
+    sa.emit_countdown(seconds, a.dry_run, lines, label=label,
+                      cadence=cadence, done_button=False)
+    out.append("POST_COUNTDOWN armed=%s sec=%d cadence=%ds"
+               % ("dry" if a.dry_run else "yes", seconds, cadence))
+    out.extend("  " + ln for ln in lines)
+
+
+def refresh_pin(a):
+    """Publish post-block progress through the same bridge lease as sets."""
+    if a.dry_run or not a.db or not a.program:
+        return
+    import session_flow as F
+    flow = F.load(a.session_id) or {}
+    # A timer can run without a workout card (standalone/legacy callers).
+    # Do not build the full lineup when neither a flow nor a pin exists.
+    if not flow and not os.path.isfile(os.path.join(PB.state_dir(), 'session-pins.json')):
+        return
+    import flow_adapter
+    from free_session import effective_path
+    flow_adapter._script('exercise-enter').do_refresh_card(
+        a.db, effective_path(a.program, a.db, int(a.session_id)),
+        int(a.session_id), flow.get('lift'))
+
+
+def counter_tick(st, a, out):
+    """Refresh the current segment, without replaying expired boundary pushes."""
+    import timed_counter as TC
+    b = PB.block(st, a.block)
+    if b is None or b.get('status') in PB.FINAL:
+        return 0
+    row = a.row
+    if row is not None and not 0 <= row < len(b.get('rows') or []):
+        return 1
+    target = b['rows'][row] if row is not None else b
+    if target.get('status') != PB.ST_ACTIVE:
+        return 0
+    if getattr(a, 'generation', None) and target.get('counter_generation') != a.generation:
+        return 0
+    at = time.time()
+    if not target.get('timed_segments'):
+        # An already-active dev.6 run is recovered from its original start.
+        start = PB.datetime.datetime.strptime(target['started_at'], PB.FMT).timestamp()
+        TC.arm(b, row, now=start, cadence=CADENCE_LONG if b['key'] == 'cardio' else CADENCE_HOLD)
+        if row is not None and target.get('left_at'):
+            boundary = PB.datetime.datetime.strptime(target['left_at'], PB.FMT).timestamp()
+            target['timed_segments'][0]['deadline_at'] = boundary
+            target['timed_segments'][1]['deadline_at'] = boundary + target['sec']
+        PB.write(st)
+    timeline = target['timed_segments']
+    i = TC.current(target, at)
+    if row is not None and target.get('per_side'):
+        from session_preferences import read
+        if read(a.program).get('stretch_switch', 'auto') == 'wait' and not target.get('left_at'):
+            if at >= timeline[0]['deadline_at']:
+                target['waiting_side'] = True
+                i = 0
+                at = timeline[0]['deadline_at'] - 0.001
+        if i >= 1 and not target.get('waiting_side'):
+            target['side'] = 'left'
+            if not target.get('left_at'):
+                target['left_at'] = PB.datetime.datetime.fromtimestamp(
+                    timeline[0]['deadline_at']).strftime(PB.FMT)
+                target['side_started_at'] = target['left_at']
+                target['held_completed_sec'] = timeline[0]['seconds']
+                out.append('POST_SIDE row=%d/%d side=left' % (row + 1, len(b['rows'])))
+    if row is not None:
+        target['counter_kind'] = 'hold'
+        target['counter_next'] = (b['rows'][row + 1]['display'] if row + 1 < len(b['rows'])
+                                  else PB.t('health.post.next_close'))
+    icon = '\U0001f9d8' if row is not None else '\U0001f6b4'
+    body = TC.render(target, icon, now=at)
+    cadence = target.get('counter_cadence', CADENCE_HOLD)
+    if target.get('waiting_side'):
+        body = body.replace('**0:01**', '**0:00**')
+    if row is None or (i == len(timeline) and not target.get('waiting_side')):
+        if a.dry_run:
+            out.append('POST_COUNTER dry cadence=%ds\n%s' % (cadence, body))
+            ok, detail = True, 'dry'
+        else:
+            ok, detail = TC.deliver(st, b, row, body)
+            out.append('POST_COUNTER %s cadence=%ds' % (detail, cadence))
+        if row is None and TC.is_interval(timeline):
+            # LOCK3: each segment has its own in-place dot timer beside the
+            # edited quote card; an ended segment's timer reads as complete.
+            # Transport latency may cross a boundary during the card edit:
+            # select the segment again at send time (as for boundary cues).
+            at = time.time()
+            i = TC.current(target, at)
+            previous = target.get('counter_segment')
+            if previous is not None and previous != i and previous < len(timeline):
+                if a.dry_run:
+                    out.append('POST_SEGMENT final=dry\n' + TC.segment_render(target, previous, complete=True))
+                else:
+                    segment_ok, segment_detail = TC.deliver(
+                        st, b, row, TC.segment_render(target, previous, complete=True),
+                        TC.segment_key(previous))
+                    out.append('POST_SEGMENT final=%s' % segment_detail)
+                    if not segment_ok:
+                        return 2
+            if i < len(timeline):
+                segment_body = TC.segment_render(target, i, now=at)
+                if a.dry_run:
+                    out.append('POST_SEGMENT dry\n' + segment_body)
+                    segment_ok = True
+                else:
+                    segment_ok, segment_detail = TC.deliver(
+                        st, b, row, segment_body, TC.segment_key(i))
+                    out.append('POST_SEGMENT ' + segment_detail)
+                if not segment_ok:
+                    return 2
+            target['counter_segment'] = i
+    # Boundary messages are independent notifications. A failed counter edit
+    # must not prevent the owner receiving a phase/side/end push.
+    # Transport latency may itself cross a boundary. Select the cue again at
+    # send time instead of announcing a segment that expired during the edit.
+    if not target.get('waiting_side'):
+        i = TC.current(target)
+        if row is not None and target.get('per_side') and i >= 1:
+            target['side'] = 'left'
+            if not target.get('left_at'):
+                target['left_at'] = PB.datetime.datetime.fromtimestamp(
+                    timeline[0]['deadline_at']).strftime(PB.FMT)
+                target['side_started_at'] = target['left_at']
+                target['held_completed_sec'] = timeline[0]['seconds']
+    phase = timeline[i] if i < len(timeline) else None
+    cue = None
+    if row is None:
+        cue = None
+    elif (phase and i == 1) or target.get('waiting_side'):
+        cue = PB.t('health.post.side_switch')
+    elif phase is None:
+        next_name = (b['rows'][row + 1]['display'] if row + 1 < len(b['rows'])
+                     else PB.t('health.post.next_close'))
+        cue = PB.t('health.post.stretch_end', next=next_name)
+    boundary_ok = True
+    boundary_index = '1' if target.get('waiting_side') else str(i)
+    if cue and str(target.get('counter_phase')) != boundary_index:
+        if not a.dry_run:
+            boundary_ok, boundary_detail = TC.deliver(st, b, row, cue, 'boundary:' + boundary_index)
+            if not boundary_ok:
+                out.append('POST_BOUNDARY defect=' + boundary_detail)
+        if boundary_ok:
+            target['counter_phase'] = boundary_index
+    PB.write(st)
+    if not boundary_ok:
+        return 2
+    if row is not None and phase is not None:
+        if a.dry_run:
+            out.append('POST_COUNTER dry cadence=%ds\n%s' % (cadence, body))
+            ok, detail = True, 'dry'
+        else:
+            ok, detail = TC.deliver(st, b, row, body)
+            out.append('POST_COUNTER %s cadence=%ds' % (detail, cadence))
+    if phase is None:
+        if not ok:
+            return 2
+        a.timer_ended_epoch = timeline[-1]['deadline_at']
+        a.timer_ended_at = PB.datetime.datetime.fromtimestamp(a.timer_ended_epoch).strftime(PB.FMT)
+        return do_final(st, a, out, PB.ST_DONE)
+    refresh_pin(a)
+    return 0 if ok else 2
+
+
+def counter_side(st, a, out):
+    """The existing typed side-switch preference resumes the same surface."""
+    import timed_counter as TC
+    b = PB.block(st, a.block)
+    if not b or a.row is None or not 0 <= a.row < len(b.get('rows') or []):
+        return 1
+    r = b['rows'][a.row]
+    if r.get('status') != PB.ST_ACTIVE or not r.get('per_side') or r.get('side') == 'left':
+        return 0
+    at = time.time()
+    timeline = r['timed_segments']
+    r['held_completed_sec'] = min(timeline[0]['seconds'], max(0, int(at - r['counter_started_at'])))
+    timeline[0]['deadline_at'] = at
+    timeline[1]['deadline_at'] = at + timeline[1]['seconds']
+    r['side'] = 'left'
+    r['left_at'] = PB.datetime.datetime.fromtimestamp(at).strftime(PB.FMT)
+    r['side_started_at'] = r['left_at']
+    r.pop('waiting_side', None)
+    PB.write(st)
+    out.append('POST_SIDE row=%d/%d side=left' % (a.row + 1, len(b['rows'])))
+    rc = counter_tick(st, a, out)
+    TC.schedule(st, b, a.row, a, out)
+    return rc
+
+
+def schedule_side(i, sec, a, out):
+    """R15: after the right side's hold the LEFT card follows by itself. A
+    detached sleeper runs `side` (idempotent: a tap that already moved on makes
+    it a no-op). POST_NO_SPAWN / --dry-run: print the intent, spawn nothing."""
+    if a.dry_run or os.environ.get("POST_NO_SPAWN"):
+        out.append("POST_SIDE_AUTO armed=dry in=%ds" % sec)
+        return
+    argv = [sys.executable, os.path.join(HERE, "session-post"), "side",
+            str(a.session_id), "cooldown", "--row", str(i), "--after", str(sec),
+            "--db", a.db]
+    if a.code:
+        argv += ["--code", a.code]
+    if a.program:
+        argv += ["--program", a.program]
+    try:
+        subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+        out.append("POST_SIDE_AUTO armed=yes in=%ds" % sec)
+    except OSError:
+        out.append("POST_SIDE_AUTO armed=no in=%ds" % sec)
+
+
+def push_text(st, key, text, a, out):
+    import inplace_delivery as D
+    sa = _set_arm()
+    if a.dry_run:
+        out.append('POST_SAY: ' + text)
+        return True
+    if not sa:
+        return False
+    ok, detail, _mid = D.deliver(key, text, sa.PUSH, PB.state_dir(), buttons=[])
+    if not ok:
+        D.record_defect(PB.state_dir(), key, detail)
+    return ok
+
+
+def schedule_tick(st, b, row, seconds, a, out):
+    target = b['rows'][row] if row is not None else b
+    generation = target.get('side_started_at') or target['started_at']
+    out.append('POST_TIMER_AUTO sec=%d generation=%s' % (seconds, generation))
+    if a.dry_run or os.environ.get('POST_NO_SPAWN'):
+        return
+    argv = [sys.executable, os.path.join(HERE, 'session-post'), 'tick',
+            str(a.session_id), b['key'], '--after', str(seconds),
+            '--generation', generation, '--db', a.db, '--program', a.program]
+    if row is not None:
+        argv += ['--row', str(row)]
+    if a.code:
+        argv += ['--code', a.code]
+    subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def do_tick(st, a, out):
+    b = PB.block(st, a.block)
+    if not b:
+        return 0
+    if b.get('status') in PB.FINAL:
+        return (close_session(st, a, out) or 0) if not PB.open_keys(st) else 0
+    target = b['rows'][a.row] if a.row is not None else b
+    if target.get('timed_segments'):
+        return counter_tick(st, a, out)
+    generation = target.get('side_started_at') or target.get('started_at')
+    if target.get('status') != PB.ST_ACTIVE or a.generation != generation:
+        return 0
+    import interval_cues as IC
+    seconds = PB.card_seconds(target) if a.row is not None else PB.block_seconds(b)
+    if IC.epoch(PB.now_local()) < IC.epoch(generation) + seconds:
+        return 0
+    if a.row is not None and PB.row_side(target) == 'right':
+        from session_preferences import auto_switch
+        if not auto_switch(a.program):
+            if not push_text(st, 'side-wait:%s:%s:%s' % (a.session_id, a.row, generation),
+                             PB.t('health.post.side_switch'), a, out):
+                return 2
+            target['waiting_side'] = True
+            PB.write(st)
+            return 0
+        return advance_side(st, b, a.row, a, out)
+    return do_final(st, a, out, PB.ST_DONE)
+
+
+def post_table(st, b, a, out):
+    """The prep checklist renderer and one stable receipt for the whole block."""
+    import card_lib
+    import inplace_delivery as D
+    rows = [(r['display'], True if r.get('status') == PB.ST_DONE else
+             'skipped_by_user' if r.get('status') == PB.ST_SKIPPED else False,
+             PB.row_dose(r)) for r in b.get('rows') or []]
+    lines = card_lib.render_prep_table('cooldown', rows)
+    if not lines:
+        return True
+    body = '```\n' + '\n'.join(lines) + '\n```'
+    out.append('PREP_TABLE kind=cooldown done=%d/%d' %
+               (sum(r[1] is True for r in rows), len(rows)))
+    if getattr(a, 'dry_run', False):
+        out.append(body)
+        return True
+    key = 'prep-table:%s:cooldown' % a.session_id
+    ok, detail, mid = D.deliver(key,
+                              body, os.environ.get('WARG_PUSH') or
+                              os.path.join(PROJECT_ROOT, 'routines', 'push.sh'),
+                              PB.state_dir(), buttons=[])
+    out.append('POST_TABLE posted=%s detail=%s mid=%s' %
+               ('code' if ok else 'no', detail, mid))
+    if not ok:
+        D.record_defect(PB.state_dir(), key, detail)
+        # Match prep's relay fallback: a missing table receipt must not hide
+        # the row's movement cue or prevent an already-held row being saved.
+        # An uncertain edit may have landed, so never duplicate that surface.
+        if detail == 'edit_uncertain':
+            out.append('POST_TABLE uncertain -- do not re-send the checklist')
+        else:
+            out.append('POST_TABLE relay -- send the checklist below verbatim')
+            out.append(body)
+    return True
+
+
+def post_row(st, b, i, a, out, arm=True, lead=None):
+    """One cooldown row's card: POST_ROW machine line, the card (code-posted
+    with [start] while pending, else relayed), and the next-tap argv.
+    A per-side stretch posts ONE SIDE per card (right, then left), each with its
+    own countdown (R15); `lead` = the held-seconds line of the row just done."""
+    r = b["rows"][i]
+    side = PB.row_side(r)
+    if side:
+        r["side"] = side
+        PB.write(st)
+    out.append("POST_ROW key=cooldown row=%d/%d sec=%d per_side=%s%s"
+               % (i + 1, len(b["rows"]), PB.card_seconds(r),
+                  "yes" if r.get("per_side") else "no",
+                  (" side=" + side) if side else ""))
+    lines = ([lead] if lead else []) + PB.row_card(r)
+    text = "\n".join(lines)
+    if arm:
+        schedule_tick(st, b, i, PB.card_seconds(r), a, out)
+        if side == 'right':
+            from session_preferences import auto_switch
+            out.append(('POST_SIDE_AUTO' if auto_switch(a.program) else 'POST_SIDE_WAIT')
+                       + ' sec=%d' % PB.card_seconds(r))
+    n0 = len(out)
+    verb = "start" if r.get("status") == PB.ST_PENDING else "done"
+    label = PB.t("health.post.btn.start" if verb == "start" else "health.post.btn.next")
+    if verb == 'start':
+        post_button(st, "cooldown", _krow(b, i), text, label, a, out, action_row=i)
+        posted = any("posted=code" in ln for ln in out[n0:])
+        # The next start command is the owner's response to THIS row's card.
+        # Merely entering the block must never count as that response.
+        r.setdefault('ready_at', PB.now_local())
+        PB.write(st)
+    else:
+        posted = (True if side == 'left' or b.get('shown_at') else
+                  push_text(st, 'hold:%s:%s:%s' %
+                            (a.session_id, i, r.get('side_started_at')), text, a, out))
+        out.append('POST_KEYBOARD none=running')
+    out.append("POST_CARD posted=%s -- %s" % (
+        "code" if posted else "no",
+        "the card is on the owner's screen: do NOT re-send it" if posted
+        else "send the card below verbatim with the one button"))
+    if not posted:
+        out.extend("  " + ln for ln in lines)
+    out.append("POST_TAP_CMD %s %s" % (verb, _argv(verb, a, "cooldown", i)))
+    return 0
+
+
+def cardio_guard(st, a, out):
+    """Hold a caution day's cardio until the user chooses. Never auto-swap."""
+    import cardio_caution as C
+    b = PB.block(st, 'cardio')
+    if not b or b.get('status') in PB.FINAL:
+        return False
+    ctx = C.context(a.db, a.program, a.session_id, b['pick'])
+    if not ctx:
+        return False
+    with C.day_lock(ctx['day']):
+        record = C.read(ctx['day'])
+        if record.get('pick'):
+            # A modality answer is not medical clearance. Keep 056's triage
+            # route even when a local E-record changes mode preferences.
+            if ctx['triage']:
+                out.append('POST_CARDIO_HOLD triage=required')
+                out.append('POST_SAY: ' + PB.t('health.start.condition_pain_route'))
+                return True
+            b.update(pick=record['pick'], name=MC.CARDIO_CATALOG[record['pick']]['ko'])
+            PB.write(st)
+            return False
+        if record.get('asked'):
+            out.append('POST_CARDIO_WAIT day=' + ctx['day'])
+            return True
+        text = C.question(b['minutes'])
+        import session_flow as F
+        flow = F.load(a.session_id)
+        buttons = ([[dict(text=item['ko'], callback_data=F._cb(
+                         a.session_id, flow, 'cardio_choice', pick, frame_version=flow['version']))]
+                    for pick, item in MC.CARDIO_CATALOG.items()] if flow else [])
+        if not a.dry_run:
+            import inplace_delivery as D
+            sa = _set_arm()
+            if not sa:
+                out.append('POST_CARDIO_HOLD delivery=unavailable')
+                return True
+            ok, detail, _ = D.deliver('cardio-day:' + ctx['day'], text, sa.PUSH,
+                                      PB.state_dir(), buttons=buttons)
+            if not ok:
+                out.append('POST_CARDIO_HOLD delivery=' + detail)
+                return True
+        C.write(ctx['day'], dict(ctx, asked=True, session_id=a.session_id))
+        if a.dry_run:
+            out.append('POST_SAY: ' + text)
+        else:
+            out.append('POST_CARDIO_QUESTION posted=code -- do not relay the question again')
+        out.append('POST_CARDIO_ANSWER_CMD ' + _argv('cardio-choice', a) + ' --pick <mode>')
+        out.append('POST_CARDIO_CONTEXT ' + json.dumps(ctx, ensure_ascii=False))
+        return True
+
+
+def do_next(st, a, out, lead=None):
+    b, i = PB.current(st)
+    if b is None:
+        out.append("POST_DONE all=final -- every post-lift block is done or "
+                   "skipped; code runs the close-out")
+        out.append("POST_SAY: %s" % PB.t("health.post.all_done"))
+        return close_session(st, a, out) or 0
+    if b['key'] == 'cardio' and cardio_guard(st, a, out):
+        return 0
+    n = len(st["blocks"])
+    pos = st["blocks"].index(b) + 1
+    out.append("POST_BLOCK key=%s status=%s i=%d/%d"
+               % (b["key"], b.get("status"), pos, n))
+    if b['key'] == 'cooldown' and not post_table(st, b, a, out):
+        return 2
+    target = b['rows'][i] if i is not None else b
+    if target.get('status') == PB.ST_ACTIVE:
+        a.block, a.row = b['key'], i
+        rc = counter_tick(st, a, out)
+        if target.get('status') == PB.ST_ACTIVE:
+            import timed_counter as TC
+            TC.schedule(st, b, i, a, out)
+        out.append('POST_KEYBOARD none=running')
+        return rc
+    if b["key"] == "cooldown" and i is not None:
+        # Reading the instructions is readiness, not elapsed exercise time.
+        return post_row(st, b, i, a, out, arm=False, lead=lead)
+    say = PB.block_say(b)
+    out.append("POST_SAY: %s" % say)
+    verb = "done" if b.get("status") == PB.ST_ACTIVE else "start"
+    if verb == 'start':
+        post_button(st, b["key"], None, say, PB.t('health.post.btn.start'), a, out)
+    else:
+        out.append('POST_KEYBOARD none=running')
+    out.append("POST_TAP_CMD %s %s" % (verb, _argv(verb, a, b["key"])))
+    out.append("POST_TAP_CMD skip %s" % _argv("skip", a, b["key"]))
+    return 0
+
+
+def do_start_action(st, a, out):
+    """Separate entering cooldown from responding to a row's readiness card."""
+    b = PB.block(st, a.block)
+    if b and b.get('status') == PB.ST_SKIPPED:
+        PB.reopen(st, a.block, minutes=getattr(a, 'minutes', None))
+        PB.write(st)
+        reopen_flow(a.session_id)
+    elif b and b.get('status') == PB.ST_PENDING and getattr(a, 'minutes', None) is not None:
+        if a.minutes <= 0 or b['key'] == 'cooldown':
+            out.append('ERROR: positive minutes required for a timed block')
+            return 1
+        b['minutes'] = a.minutes
+        for key in ('work_sec', 'rest_sec', 'rounds'):
+            b.pop(key, None)
+        PB.write(st)
+    if b and b['key'] == 'cooldown':
+        row = a.row
+        if row is None:
+            current_block, row = PB.current(st)
+            if current_block is not b:
+                return 0
+        if row is not None and 0 <= row < len(b.get('rows') or []):
+            target = b['rows'][row]
+            if target.get('status') == PB.ST_PENDING and not target.get('ready_at'):
+                return do_next(st, a, out)
+    return do_start(st, a, out)
+
+
+def do_start(st, a, out):
+    """Execute an owner's row start, after the CLI readiness gate."""
+    b = PB.block(st, a.block)
+    row = a.row
+    if a.block == 'cardio' and cardio_guard(st, a, out):
+        return 0
+    if b is None:
+        out.append("ERROR: no post-lift block %r" % a.block)
+        return 1
+    if b["key"] == "cooldown" and row is None:
+        _b, row = PB.current(st)
+        if _b is not b or row is None:
+            row = 0
+    if row is not None and not 0 <= row < len(b.get('rows') or []):
+        out.append('ERROR: invalid cooldown row')
+        return 1
+    existing = b['rows'][row] if row is not None else b
+    if existing.get('status') in PB.FINAL:
+        out.append('POST_START noop=final')
+        return 0
+    a.row = row
+    if existing.get('status') == PB.ST_ACTIVE:
+        rc = counter_tick(st, a, out)
+        if existing.get('status') == PB.ST_ACTIVE:
+            import timed_counter as TC
+            TC.schedule(st, b, row, a, out)
+        return rc
+    clear_button(st, b['key'], _krow(b, row), a)
+    target = PB.mark(st, b['key'], PB.ST_ACTIVE, row=row)
+    import timed_counter as TC
+    TC.arm(b, row, cadence=CADENCE_LONG if b['key'] == 'cardio' else CADENCE_HOLD)
+    if row is not None and target.get('per_side'):
+        target['side'] = 'right'
+        target['side_started_at'] = target['started_at']
+        target['held_completed_sec'] = 0
+    PB.write(st)
+    refresh_pin(a)
+    rc = counter_tick(st, a, out)
+    TC.schedule(st, b, row, a, out)
+    out.append('POST_KEYBOARD none=running')
+    return rc
+
+
+def do_text(st, a, out):
+    """Retired prose route. The agent selects start/stop/reopen/undo-stop."""
+    out.append('POST_TEXT noop=unrecognized')
+    return 0
+
+
+def do_interval(st, a, out):
+    """Owner-asked interval rounds with work/rest phase pushes."""
+    if not (a.name and a.work and a.work > 0 and a.rounds and a.rounds > 0):
+        out.append("ERROR: interval needs --name, --work > 0 and --rounds > 0")
+        return 1
+    previous = PB.block(st, 'finisher')
+    if previous and previous.get('status') == PB.ST_ACTIVE:
+        out.append('POST_INTERVAL noop=active')
+        return 0
+    rest = max(int(a.rest or 0), 0)
+    blk = {"key": "finisher", "name": a.name, "work_sec": int(a.work),
+           "rest_sec": rest, "rounds": int(a.rounds),
+           "minutes": max(1, int(round(a.rounds * (a.work + rest) / 60.0))),
+           "status": PB.ST_PENDING, "asked": True}
+    if previous:
+        blk['runs'] = list(previous.get('runs') or []) + [{k: v for k, v in previous.items() if k != 'runs'}]
+    blocks = [b for b in st.get("blocks") or () if b.get("key") != "finisher"]
+    at = next((i for i, b in enumerate(blocks) if b.get("key") in ("cardio", "cooldown")),
+              len(blocks))
+    blocks.insert(at, blk)
+    st["blocks"] = blocks
+    st.setdefault("session_id", int(a.session_id))
+    PB.write(st)
+    out.append("POST_SAY: %s" % PB.block_say(blk))
+    post_button(st, 'finisher', None, PB.block_say(blk), PB.t('health.post.btn.start'), a, out)
+    out.append('POST_TAP_CMD start ' + _argv('start', a, 'finisher'))
+    return 0
+
+
+def reopen_flow(sid):
+    import session_flow as F
+    import flow_adapter
+    flow_adapter.reopen_session(sid)
+    with F._Lock(sid):
+        flow = F.load(sid)
+        if flow is not None and flow.get('state') == F.S8:
+            flow.update(state=F.S7, rest=None, pending=None, prep=None)
+            flow['version'] += 1
+            F.save(sid, flow)
+
+
+def do_undo_stop(st, a, out):
+    """Stop undo in ONE verb (#13/#24): every block the stop skipped and every
+    lift it skipped reopen together; the session gate is restored in place
+    (flow_adapter.reopen_session), never through session-open."""
+    keys = [b['key'] for b in st.get('blocks') or [] if b.get('status') == PB.ST_SKIPPED]
+    for key in keys:
+        PB.reopen(st, key)
+        out.append('POST_REOPENED key=' + key)
+    st.pop('stopped_at', None)
+    st.pop('closeout_complete', None)
+    st['last_reopened'] = keys
+    if st.get('blocks') or keys:
+        PB.write(st)
+    import session_flow as F
+    frame = F.locked_step(a.session_id, 'reopen_all', {})
+    lifts = (F.load(a.session_id) or {}).get('reopened_all') or []
+    out.append('POST_UNDO_STOP lifts=%s blocks=%s' % (','.join(lifts) or '-', ','.join(keys) or '-'))
+    if lifts:
+        # The lifts come first again; the post blocks restart after them.
+        mark = os.path.join(PB.state_dir(), '.post-blocks', '%d.auto' % int(a.session_id))
+        try:
+            os.unlink(mark)
+        except FileNotFoundError:
+            pass
+        if not a.dry_run:
+            import flow_adapter
+            flow_adapter.post(a.session_id, frame)
+        out.extend('POST_SAY: ' + line for line in frame['card'])
+        return 0
+    if keys:
+        return do_next(st, a, out)
+    return 0
+
+
+def do_stop(st, a, out):
+    PB.stop(st)
+    PB.write(st)
+    for b in st['blocks']:
+        for i in range(len(b.get('rows') or [])) if b.get('rows') else [None]:
+            clear_button(st, b['key'], i, a)
+    import session_flow as F
+    flow = F.load(a.session_id)
+    if flow is not None and flow.get('state') != F.S8:
+        frame = F.locked_step(a.session_id, 'stop', {'post_stopped': True})
+        if not a.dry_run:
+            import flow_adapter
+            flow_adapter.post(a.session_id, frame)
+        out.extend('POST_SAY: ' + line for line in frame['card'])
+    out.append('POST_STOPPED session=%s -- timers stopped; recorded elapsed dose retained' % a.session_id)
+    return close_session(st, a, out) or 0
+
+
+def do_phase(st, a, out):
+    import interval_cues as IC
+    b = PB.block(st, a.block)
+    if (not b or b.get("status") != PB.ST_ACTIVE
+            or b.get("started_at") != a.generation):
+        out.append("POST_PHASE noop=expired")
+        return 0
+    if b.get('timed_segments'):
+        return 0
+    index = IC.due(b, IC.epoch(PB.now_local()))
+    if index is None or index <= int(b.get("phase_index", -1)):
+        return 0
+    if not a.dry_run and not IC.push(st, b, index):
+        out.append("POST_PHASE_DELIVERY_DEFECT index=%d" % index)
+        return 2
+    b["phase_index"] = index
+    PB.write(st)
+    out.append("POST_PHASE delivered index=%d" % index)
+    if index == len(IC.phases(b)) - 1:
+        # The last cue ends the block at its deadline, independently of taps.
+        return do_final(st, a, out, PB.ST_DONE)
+    return 0
+
+
+def _elapsed(target):
+    s, e = (PB.datetime.datetime.strptime(target[k], PB.FMT)
+            if target.get(k) else None for k in ("started_at", "ended_at"))
+    return int((e - s).total_seconds()) if s and e else None
+
+
+def _candidate(name):
+    """A visible element without owner approval: on only when asked for."""
+    return os.environ.get(name, "off").strip().lower() in ("1", "on", "yes", "true")
+
+
+CARDIO_PICKS = ("stepmill", "run", "incline_walk", "bike", "row")
+
+
+# words naming a cardio machine in an interval's name (an owner-asked interval
+# or a state written before the plan kept the finisher's option key)
+_PICK_WORDS = (("bike", ("\ubc14\uc774\ud06c", "\uc790\uc804\uac70", "\uc0ac\uc774\ud074", "bike", "cycle")),
+               ("row", ("\ub85c\uc789", "row")),
+               ("stepmill", ("\uc2a4\ud15d\ubc00", "\uacc4\ub2e8", "stepmill")),
+               ("run", ("\ub7ec\ub2dd", "\ub2ec\ub9ac\uae30", "run")))
+
+
+def interval_pick(b):
+    if b.get("pick") in CARDIO_PICKS:
+        return b["pick"]
+    import re
+    name = (b.get("name") or "").lower()
+    return next((pick for pick, words in _PICK_WORDS
+                 if any((re.search(r"\b%s\b" % w, name) if w.isascii() else w in name)
+                        for w in words)), None)
+
+
+def interval_cardio(b):
+    """A work/rest interval on a cardio machine (finisher/circuit), whose run
+    is recorded as cardio when it completes. Sets the block's pick."""
+    import interval_cues as IC
+    if b.get("key") not in ("finisher", "circuit") or not IC.phases(b):
+        return False
+    pick = interval_pick(b)
+    if pick:
+        b["pick"] = pick
+    return bool(pick)
+
+
+def _cardio_record(b, a, out, minutes=None):
+    """Record the cardio through cardio-record (kit facade) when a kit is
+    given; else print the argv the agent runs."""
+    minutes = minutes or getattr(a, "minutes", None) or b.get("minutes") or 0
+    argv = [sys.executable, os.path.join(HERE, "cardio-record"),
+            b.get("pick") or "", str(float(minutes)),
+            "--db", a.db]
+    try:
+        with sqlite3.connect("file:%s?mode=ro" % a.db, uri=True) as conn:
+            day = conn.execute("SELECT date FROM workouts WHERE id=?", (a.session_id,)).fetchone()
+    except sqlite3.Error:
+        if b.get("key") == "cardio":
+            raise
+        day = None          # an interval's record never fails its block
+    if day:
+        argv += ["--date", day[0]]
+    argv += ["--session", str(a.session_id)]
+    for flag, value in (("--watch-kcal", getattr(a, "watch_kcal", None)),
+                        ("--avg-hr", getattr(a, "avg_hr", None))):
+        if value is not None:
+            argv += [flag, str(value)]
+    kit = getattr(a, "kit", None)
+    if kit:
+        argv += ["--kit", kit]
+    if getattr(a, "dry_run", False) or not kit or b.get("pick") not in CARDIO_PICKS:
+        out.append("CARDIO_RECORD_CMD %s" % " ".join(argv[1:]))
+        return
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=60)
+        out.append("CARDIO_RECORDED rc=%d %s" % (p.returncode,
+                                                 (p.stdout or "").strip()))
+        if p.returncode == 0:
+            import ast
+            recorded = ast.literal_eval(p.stdout.strip())
+            b["workout_id"] = recorded["id"]
+            b["recorded_minutes"] = recorded["minutes"]
+            b["recorded_kcal"] = recorded["kcal"]
+    except (OSError, subprocess.TimeoutExpired, ValueError, SyntaxError, KeyError) as e:
+        out.append("CARDIO_RECORDED rc=-1 error=%s" % type(e).__name__)
+
+
+def close_card_to_bottom(session_id):
+    """#30: the close card is delivered at the bottom of the chat.
+
+    session-closeout edits its canonical receipt (closeout-card:<sid>) in
+    place. When a reopened block posted owner-visible messages after that
+    card, the edit would land above the owner's scroll position, so the stale
+    receipt is released first and the same closeout call sends a NEW bottom
+    message. session-closeout and its close-pin shape stay untouched.
+    Returns the decision line, or None when there is no earlier card.
+    """
+    import inplace_delivery as D
+    sd = PB.state_dir()
+    key = "closeout-card:%s" % session_id
+    rec = D.read_record(sd, key)
+    if rec is None:
+        return None
+    newer = []
+    folder = os.path.join(sd, ".inplace")
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        names = []
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        try:
+            import json
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                other = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        mid = other.get("message_id") if isinstance(other, dict) else None
+        if (isinstance(mid, int) and mid > rec["message_id"]
+                and other.get("chat_id") == rec.get("chat_id")):
+            newer.append(mid)
+    if not newer:
+        return "kept=newest mid=%s" % rec["message_id"]
+    D.drop_record(sd, key)
+    return "released old_mid=%s newest_mid=%s -- the close card is sent as a new bottom message" % (
+        rec["message_id"], max(newer))
+
+
+def close_session(st, a, out):
+    """Run the canonical close writer/card in this step, once per session.
+
+    Keep the successful delivery receipt under the post lock. Existing close
+    validation errors remain visible in stdout and return a failure status.
+    """
+    if PB.open_keys(st) or st.get('closeout_complete'):
+        return 0
+    out.append("POST_SAY: %s" % PB.t('health.flow.stop_close' if st.get('stopped_at') else 'health.post.close_say'))
+    argv = [sys.executable, os.path.join(HERE, "session-closeout"),
+            str(a.session_id)]
+    if a.code:
+        argv.append(a.code)
+    argv += ["--db", a.db, "--state-dir", PB.state_dir()]
+    if a.program:
+        argv += ["--program", a.program]
+    saved = st.get('close_measurements') or {}
+    for key in ('watch_minutes', 'watch_kcal', 'avg_hr'):
+        if saved.get(key) is not None:
+            argv += ['--' + key.replace('_', '-'), str(saved[key])]
+    if saved.get('confirm_strength_watch'):
+        argv.append('--confirm-strength-watch')
+    if saved.get('unmeasured'):
+        argv.append('--unmeasured')
+    if a.dry_run:
+        out.append("CLOSEOUT_CMD %s" % " ".join(argv[1:]))
+        return 0
+    bottom = close_card_to_bottom(a.session_id)
+    if bottom:
+        out.append("CARD_BOTTOM %s" % bottom)
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=180)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        out.append("CLOSEOUT_RAN rc=-1 error=%s" % type(e).__name__)
+        return 2
+    out.append("CLOSEOUT_RAN rc=%d" % p.returncode)
+    out.extend(ln for ln in (p.stdout or "").splitlines() if ln.strip())
+    out.extend(ln for ln in (p.stderr or "").splitlines()
+               if ln.startswith("CARD_POSTED"))
+    delivered = any(ln.startswith('CARD_POSTED by=code key=closeout-card:')
+                    for ln in (p.stderr or '').splitlines())
+    if p.returncode == 0 and delivered:
+        # dispatch holds post_lock across finalization AND this receipt.
+        st['closeout_complete'] = PB.now_local()
+        PB.write(st)
+        return 0
+    return p.returncode or 2
+
+
+def advance_side(st, b, row, a, out):
+    """Right side finished (its [next] tapped, or its countdown ran out): the
+    left side's card, with its own countdown and the same one button."""
+    r = b["rows"][row]
+    if r.get('timed_segments'):
+        a.row = row
+        return counter_side(st, a, out)
+    if r.get("status") != PB.ST_ACTIVE or r.get("side") != "right":
+        out.append("POST_SIDE noop row=%d" % (row + 1))
+        return 0
+    clear_button(st, "cooldown", _krow(b, row), a)
+    if not push_text(st, 'side:%s:%s:%s' % (a.session_id, row, r['side_started_at']),
+                     PB.t('health.post.side_switch'), a, out):
+        return 2
+    r.pop('waiting_side', None)
+    r["held_completed_sec"] = PB.held_seconds(r, PB.now_local())
+    r["side"] = "left"
+    r["left_at"] = PB.now_local()
+    r["side_started_at"] = r["left_at"]
+    PB.write(st)
+    out.append("POST_SIDE row=%d/%d side=left" % (row + 1, len(b["rows"])))
+    return post_row(st, b, row, a, out, arm=True)
+
+
+def held_line(target, r):
+    """The seconds the owner actually held, said after the stretch (R15)."""
+    held = target.get("held_sec")
+    if held is None:
+        return None
+    return PB.t("health.post.held", name=r.get("display"), sec=held)
+
+
+def do_side(st, a, out):
+    """`side` verb: wait --after seconds, then move a still-right row to left."""
+    import time
+    b = PB.block(st, a.block or "cooldown")
+    if b is None or a.row is None:
+        out.append("ERROR: side needs the cooldown block and --row")
+        return 1
+    if getattr(a, "after", 0) and not a.dry_run:
+        time.sleep(a.after)
+        st = PB.read(a.session_id) or st
+        b = PB.block(st, a.block or "cooldown")
+    return advance_side(st, b, a.row, a, out)
+
+
+def do_final(st, a, out, status):
+    if status == PB.ST_DONE and a.block == 'cardio' and cardio_guard(st, a, out):
+        return 0
+    b = PB.block(st, a.block)
+    if b is None:
+        out.append("ERROR: no post-lift block %r" % a.block)
+        return 1
+    row = a.row
+    if b["key"] == "cooldown" and row is None and status == PB.ST_DONE:
+        _b, row = PB.current(st)
+    if row is not None and not 0 <= row < len(b.get("rows") or []):
+        out.append("ERROR: no row %s in %s" % (row, b["key"]))
+        return 1
+    current_target = b["rows"][row] if row is not None else b
+    if current_target.get("status") in PB.FINAL:
+        out.append("POST_FINAL noop key=%s" % b["key"])
+        return (close_session(st, a, out) or 0) if not PB.open_keys(st) else do_next(st, a, out)
+    if status == PB.ST_DONE and current_target.get("status") != PB.ST_ACTIVE:
+        out.append("POST_READY key=%s -- deliver the start action" % b["key"])
+        return do_next(st, a, out)
+    import timed_counter as TC
+    if (current_target.get('timed_segments') and status == PB.ST_DONE
+            and row is not None and current_target.get('per_side')
+            and current_target.get('side') != 'left'
+            and not getattr(a, 'timer_ended_at', None)):
+        a.row = row
+        return counter_side(st, a, out)
+    if current_target.get('timed_segments'):
+        ended = getattr(a, 'timer_ended_at', None)
+        at = getattr(a, 'timer_ended_epoch', None) if ended else time.time()
+        if row is not None:
+            left = current_target.get('left_at')
+            if left:
+                left_at = current_target['timed_segments'][0]['deadline_at']
+                right_held = current_target.get('held_completed_sec', current_target['timed_segments'][0]['seconds'])
+                held = right_held + min(current_target['sec'], max(0, int(at - left_at)))
+            else:
+                held = min(current_target['sec'], max(0, int(at - current_target['counter_started_at'])))
+            current_target['held_sec'] = held
+        else:
+            current_target['recorded_seconds'] = min(PB.block_seconds(b), max(0, int(at - current_target['counter_started_at'])))
+            current_target['recorded_minutes'] = current_target['recorded_seconds'] / 60.0
+        body = TC.render(current_target, '\U0001f9d8' if row is not None else '\U0001f6b4',
+                         now=at, stopped='done' if status == PB.ST_DONE else 'skipped')
+        if not a.dry_run:
+            ok, detail = TC.deliver(st, b, row, body)
+            out.append('POST_COUNTER final=' + detail)
+            if not ok and status == PB.ST_DONE:
+                return 2
+        if status == PB.ST_DONE:
+            if row is not None:
+                next_name = (b['rows'][row + 1]['display'] if row + 1 < len(b['rows'])
+                             else PB.t('health.post.next_close'))
+                cue = PB.t('health.post.stretch_end', next=next_name)
+            elif TC.is_interval(current_target['timed_segments']) and not _candidate('WARG_INTERVAL_DONE_CUE'):
+                # LOCK3: the interval ends on its last segment's completion
+                # line; the extra block-done push is a candidate, default OFF.
+                cue = None
+            else:
+                cue = PB.t('health.post.btn.done') + ' ' + b['name']
+            if cue and not a.dry_run:
+                ok, detail = TC.deliver(st, b, row, cue,
+                    'boundary:%d' % len(current_target['timed_segments']))
+                if not ok:
+                    out.append('POST_BOUNDARY defect=' + detail)
+                    return 2
+    if (not current_target.get("timed_segments")
+            and b["key"] == "cooldown" and status == PB.ST_DONE and row is not None
+            and 0 <= row < len(b.get("rows") or ())
+            and PB.row_side(b["rows"][row]) == "right"
+            and b["rows"][row].get("status") == PB.ST_ACTIVE):
+        return advance_side(st, b, row, a, out)
+    if (not current_target.get('timed_segments') and b['key'] == 'cooldown'
+            and status == PB.ST_DONE and row is not None):
+        import copy
+        projected = copy.deepcopy(st)
+        PB.mark(projected, 'cooldown', status, row=row)
+        next_block, next_row = PB.current(projected)
+        next_name = (next_block['rows'][next_row]['display']
+                     if next_block and next_row is not None else
+                     next_block['name'] if next_block else PB.t('health.post.next_close'))
+        if not push_text(st, 'stretch-end:%s:%s:%s' %
+                         (a.session_id, row, current_target['started_at']),
+                         PB.t('health.post.stretch_end', next=next_name), a, out):
+            return 2
+    if b["key"] == "cooldown" and row is None:
+        for i, r in enumerate(b.get("rows") or ()):        # skip the block
+            if r.get("status") not in PB.FINAL:
+                if r.get('timed_segments') and not a.dry_run:
+                    TC.deliver(st, b, i, TC.render(r, '\U0001f9d8', stopped='skipped'))
+                PB.mark(st, "cooldown", status, row=i)
+                clear_button(st, "cooldown", i, a)
+        b["status"] = status if status == PB.ST_SKIPPED else b["status"]
+        target = b
+    else:
+        kb_row = _krow(b, row)
+        target = PB.mark(st, b["key"], status, row=row,
+                         now=getattr(a, "timer_ended_at", None))
+        if target is None:
+            out.append("ERROR: no row %s in %s" % (row, b["key"]))
+            return 1
+        clear_button(st, b["key"], kb_row, a)
+    if b['key'] == 'cooldown' and not post_table(st, b, a, out):
+        return 2
+    PB.write(st)
+    lead = None
+    if status == PB.ST_DONE:
+        import interval_cues as IC
+        if IC.phases(b) and not target.get("timed_segments"):
+            target["recorded_seconds"] = min(PB.block_seconds(b), max(0, _elapsed(target) or 0))
+            target["recorded_minutes"] = target["recorded_seconds"] / 60.0
+            PB.write(st)
+        out.append("POST_RECORDED key=%s%s elapsed=%ss"
+                   % (b["key"], "" if row is None else " row=%d" % (row + 1),
+                      target.get("recorded_seconds", _elapsed(target))))
+        if b["key"] == "cooldown" and row is not None and not target.get("timed_segments"):
+            target["held_sec"] = PB.held_seconds(target, target["ended_at"])
+            PB.write(st)
+        if b["key"] == "cardio":
+            _cardio_record(b, a, out)
+            PB.write(st)
+        elif row is None and interval_cardio(b):
+            # LOCK3: a finished machine interval is the session's cardio
+            # record (its run seconds), then the next block (cooldown) follows.
+            _cardio_record(b, a, out, minutes=target.get("recorded_minutes"))
+            b["cardio_recorded"] = True
+            PB.write(st)
+    else:
+        out.append("POST_SKIPPED key=%s%s" % (b["key"], "" if row is None
+                                              else " row=%d" % (row + 1)))
+        out.append("POST_SAY: %s" % PB.t("health.post.skipped",
+                                         name=(target.get("display")
+                                               or b.get("name"))))
+    refresh_pin(a)
+    if b["key"] == "cardio" and st.get("before_lifts"):
+        resume = st.pop("before_lifts")
+        PB.write(st)
+        out.append("POST_SAY: " + PB.t("health.preference.resume_done"
+                   if status == PB.ST_DONE else "health.preference.resume_skipped"))
+        import flow_adapter
+        if flow_adapter.F.load(a.session_id) is not None:
+            flow_adapter.on_enter(a.session_id, resume["name"], resume["db"], resume["program"])
+        else:
+            argv = [sys.executable, os.path.join(HERE, "set-arm"), "reps-entry",
+                    str(a.session_id), resume["name"], "--db", resume["db"],
+                    "--program", resume["program"]]
+            if a.dry_run:
+                argv.append("--dry-run")
+            result = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+            out.append(result.stdout)
+            if result.returncode:
+                out.append("POST_RESUME_ERROR " + result.stderr)
+                return result.returncode
+        out.append("POST_RESUME lift=" + resume["name"])
+        return 0
+    a.timer_ended_at = None
+    a.timer_ended_epoch = None
+    rc = 0 if getattr(a, "quiet", False) else do_next(st, a, out, lead=lead)
+    if lead and "POST_ROW" not in "\n".join(out):
+        out.append("POST_SAY: %s" % lead)       # the last stretch: no next card carries it
+    return rc
+
+
+@contextlib.contextmanager
+def post_lock(sid):
+    os.makedirs(os.path.join(PB.state_dir(), ".post-blocks"), exist_ok=True)
+    path = os.path.join(PB.state_dir(), ".post-blocks", "%s.lock" % sid)
+    with open(path, "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="session-post")
+    p.add_argument("verb", choices=("next", "start", "done", "skip", "tick",
+                                    "status", "reopen", "interval", "side", "phase", "text", "stop", "undo-stop", "cardio-choice"))
+    p.add_argument('--text', default='')
+    p.add_argument('--pick', choices=tuple(MC.CARDIO_CATALOG))
+    p.add_argument("--generation", default=None)
+    p.add_argument("--after", type=int, default=0,
+                   help="side: seconds to wait before moving to the left side")
+    p.add_argument("session_id", type=int)
+    p.add_argument("block", nargs="?")
+    p.add_argument("--row", type=int, default=None,
+                   help="cooldown row, 0-based")
+    p.add_argument("--code", default=None)
+    p.add_argument("--program", default=None)
+    p.add_argument("--db", default=DEFAULT_DB)
+    p.add_argument("--quiet", action="store_true",
+                   help="settle this block without posting the next card")
+    p.add_argument("--minutes", type=float, default=None)
+    p.add_argument("--watch-kcal", type=float, default=None)
+    p.add_argument("--avg-hr", type=float, default=None)
+    p.add_argument("--kit", default=os.environ.get("KIT_LIFE_SH"))
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--name", default=None, help="interval: what is done")
+    p.add_argument("--work", type=int, default=None, help="interval: work s")
+    p.add_argument("--rest", type=int, default=None, help="interval: rest s")
+    p.add_argument("--rounds", type=int, default=None,
+                   help="interval: rounds")
+    a = p.parse_args(argv)
+    a.db = os.path.abspath(a.db)
+    program = a.program or os.path.join(PB.data_dir(), "program.yaml")
+    from free_session import effective_path
+    try:
+        program = effective_path(program, a.db, a.session_id)
+    except ValueError:
+        pass                        # a free session with no file: no blocks
+    a.program = program
+    a.code = _code(a.db, a.session_id, a.code)
+    if a.verb in ("side", "tick") and a.after and not a.dry_run:
+        import time
+        time.sleep(a.after)
+        a.after = 0
+    with post_lock(a.session_id):
+        rc = dispatch(a, program, p)
+        if a.verb == 'tick' and rc == 2:
+            import time
+            for _ in range(2):
+                time.sleep(1)
+                rc = dispatch(a, program, p)
+                if rc != 2:
+                    break
+        return rc
+
+
+def dispatch(a, program, p):
+    st = PB.read(a.session_id)
+    if st is None:
+        if not a.code:
+            print("ERROR: no session code -- pass --code <split>",
+                  file=sys.stderr)
+            return 1
+        st = PB.ensure(a.session_id, a.code, program)
+    a.code = a.code or st.get('code')
+    if a.verb == "interval":
+        out = []
+        rc = do_interval(st, a, out)
+        print("\n".join(out))
+        return rc
+    if a.verb == 'undo-stop':
+        out = []
+        rc = do_undo_stop(st, a, out)
+        print('\n'.join(out))
+        return rc
+    if a.verb == 'stop':
+        out = []
+        rc = do_stop(st, a, out)
+        print('\n'.join(out))
+        return rc
+    if not st.get("blocks"):
+        print("POST_NONE session=%s -- the program has no post-lift block "
+              "for this session" % a.session_id)
+        return 3
+    out = []
+    if a.verb in ("start", "done", "skip", "tick", "reopen") and not a.block:
+        p.error("%s needs a block (%s)" % (a.verb, ", ".join(
+            b["key"] for b in st["blocks"])))
+    if a.verb == "status":
+        keys = PB.open_keys(st)
+        out.append("POST_GATE open=%s" % (",".join(keys) or "none"))
+        rc = 0
+    elif a.verb == 'cardio-choice':
+        import cardio_caution as C
+        try:
+            C.answer(a.db, a.program, a.session_id, a.pick)
+        except ValueError as exc:
+            out.append('ERROR: ' + str(exc))
+            rc = 1
+        else:
+            rc = do_next(st, a, out)
+    elif a.verb == "next":
+        rc = do_next(st, a, out)
+    elif a.verb == "start":
+        rc = do_start_action(st, a, out)
+    elif a.verb == "text":
+        rc = do_text(st, a, out)
+    elif a.verb == "phase":
+        rc = do_phase(st, a, out)
+    elif a.verb == 'tick':
+        rc = do_tick(st, a, out)
+    elif a.verb == "side":
+        rc = do_side(st, a, out)
+    elif a.verb == "done":
+        rc = do_final(st, a, out, PB.ST_DONE)
+    elif a.verb == "skip":
+        rc = do_final(st, a, out, PB.ST_SKIPPED)
+    else:
+        try:
+            reopened = PB.reopen(st, a.block, minutes=a.minutes)
+        except ValueError as exc:
+            print('ERROR: ' + str(exc), file=sys.stderr)
+            return 1
+        if reopened is None:
+            print("ERROR: no session block " + str(a.block), file=sys.stderr)
+            return 1
+        st['last_reopened'] = [a.block]
+        PB.write(st)
+        reopen_flow(a.session_id)
+        out.append("POST_REOPENED key=%s session=%s" % (a.block, a.session_id))
+        rc = do_next(st, a, out)
+    print("\n".join(out))
+    return rc
+
+
+if __name__ == "__main__":
+    from legacy_retirement import refuse_retired
+    refuse_retired(__file__)
+    sys.exit(main())

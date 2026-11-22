@@ -1,0 +1,1267 @@
+{
+  "schema_version": 1,
+  "anchor": "exercise/prep-drill-benefit-810",
+  "as_of": "2026-11-11",
+  "scale": {
+    "0": "not recorded (absent key): no coverage claim",
+    "1": "coverage: the drill serves this site / pattern, and no source ranks it above the other score-1 drills",
+    "2": "a graded warehouse item names this drill family as the supported lever for the site, above the score-1 drills there"
+  },
+  "scale_doc": "Ordinal planning preference within ONE site or ONE pattern; never summed across sites as an effect size. Equal scores carry no comparative claim. A score above 1 needs a warehouse item that separates the drill families; tool ownership, catalog order and EMG never raise a score. grade is the warehouse grade of the claim the score rests on (the separation for 2, the membership for 1).",
+  "sites": {
+    "knee": "무릎",
+    "shoulder": "어깨",
+    "elbow": "팔꿈치",
+    "wrist": "손목",
+    "hip": "고관절",
+    "ankle": "발목",
+    "foot": "발바닥",
+    "plantar": "족저",
+    "calf": "종아리",
+    "back": "허리 (same as lower_back)",
+    "lower_back": "허리",
+    "upper_back": "등 위쪽",
+    "hamstring": "햄스트링"
+  },
+  "patterns": [
+    "squat",
+    "hinge",
+    "horizontal_push",
+    "vertical_push",
+    "horizontal_pull",
+    "vertical_pull",
+    "core"
+  ],
+  "catalog": {
+    "source": "prep_catalog",
+    "as_of": "2026-11-11",
+    "drill_codes": [
+      "hip_knee_mobility",
+      "ankle_mobility",
+      "cat_cow",
+      "thoracic_rotation",
+      "shoulder_circles",
+      "wall_slide",
+      "wrist_circles",
+      "leg_swing",
+      "worlds_greatest_stretch",
+      "hamstring_sweep",
+      "hip_flexor_stretch",
+      "doorway_pec_stretch",
+      "sleeper_stretch",
+      "adductor_squeeze",
+      "glute_bridge",
+      "band_external_rotation",
+      "dead_bug",
+      "pallof_press",
+      "bird_dog",
+      "side_plank",
+      "band_pull_apart",
+      "copenhagen_plank",
+      "bodyweight_good_morning",
+      "band_good_morning",
+      "hip_hinge_drill",
+      "stretch_quads",
+      "stretch_hamstrings",
+      "stretch_hip_flexors",
+      "stretch_glutes",
+      "stretch_calves",
+      "stretch_chest",
+      "stretch_lats",
+      "stretch_shoulders",
+      "stretch_triceps",
+      "stretch_forearms",
+      "roll_down",
+      "bear_crawl",
+      "hip_adduction_machine",
+      "cable_external_rotation",
+      "dumbbell_halo",
+      "single_leg_calf_raise"
+    ],
+    "new_codes": [
+      "loop_band_lateral_walk",
+      "loop_band_clamshell",
+      "cable_pallof_press"
+    ]
+  },
+  "gaps_only": [
+    "hip_flexor_stretch",
+    "doorway_pec_stretch",
+    "sleeper_stretch",
+    "stretch_quads",
+    "stretch_hip_flexors",
+    "stretch_glutes",
+    "stretch_chest",
+    "stretch_lats",
+    "stretch_shoulders",
+    "stretch_triceps",
+    "stretch_forearms",
+    "roll_down",
+    "bear_crawl"
+  ],
+  "drills": {
+    "wall_slide": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 2,
+          "grade": "C",
+          "basis": "074 asks for external rotation PLUS scapular (lower trapezius, serratus) work for a shoulder caution, never scapular-only; wall slide is a scapular drill (serratus upward rotation, 019). Transport from overhead athletes to lifters is C; that this particular drill stands for the family is curator mapping.",
+          "sources": [
+            "exercise/shoulder-prehab-dose-074",
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/serratus-anterior-integration-019",
+            "exercise/activation-rules-by-pattern-731",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other scapular drill and with the ER drills: no source ranks wall slide against band pull-apart, and 074 pairs ER with scapular work rather than ranking them. At a present cuff-type pain rung 064/074 favour resisted work; the score does not encode that rung detail."
+        },
+        "upper_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for upper_back. No warehouse source compares it with the other drills covering upper_back.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at upper_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "731 puts it on the vertical_push drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "hip_knee_mobility": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "knee": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists this mobility drill for the knee. 078 ranks strengthening families, not mobility drills; no source compares mobility drills with adductor work for the knee.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with the adductor drills and the other mobility drill at knee: sources do not separate them; below the score-2 posterolateral-hip family only because 078 names that family."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "squat": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for squat. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for squat: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "ankle_mobility": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "ankle": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for ankle. No warehouse source compares it with the other drills covering ankle.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Sole recorded drill at ankle: no comparison possible (GAPS)."
+        },
+        "knee": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists this mobility drill for the knee. 078 ranks strengthening families, not mobility drills; no source compares mobility drills with adductor work for the knee.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with the adductor drills and the other mobility drill at knee: sources do not separate them; below the score-2 posterolateral-hip family only because 078 names that family."
+        },
+        "foot": {
+          "score": 1,
+          "grade": "C",
+          "basis": "Coverage: the trainer catalog lists ankle mobility for the foot. 088: stretching lost to heavy-slow heel raises at 3 months (one small RCT); a calf / plantar stretch may be added as home work but never replaces the heel raise.",
+          "sources": [
+            "exercise/plantar-heel-pain-lifter-foot-rules-088",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other score-1 drills at this site (ankle mobility, calf stretch): no source compares mobility with stretching for the plantar site."
+        },
+        "plantar": {
+          "score": 1,
+          "grade": "C",
+          "basis": "Coverage: the trainer catalog lists ankle mobility for the plantar site. 088: stretching lost to heavy-slow heel raises at 3 months (one small RCT); a calf / plantar stretch may be added as home work but never replaces the heel raise.",
+          "sources": [
+            "exercise/plantar-heel-pain-lifter-foot-rules-088",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other score-1 drills at this site (ankle mobility, calf stretch): no source compares mobility with stretching for the plantar site."
+        },
+        "calf": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for calf. No warehouse source compares it with the other drills covering calf.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at calf: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "squat": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for squat. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for squat: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "cat_cow": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for back. No warehouse source compares it with the other drills covering back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/drill-cue-rep-unit-evidence-740"
+          ],
+          "tie": "Tied with every other score-1 drill at back: sources do not separate them."
+        },
+        "lower_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for lower_back. No warehouse source compares it with the other drills covering lower_back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/drill-cue-rep-unit-evidence-740"
+          ],
+          "tie": "Tied with every other score-1 drill at lower_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for hinge. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        },
+        "horizontal_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_pull: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "thoracic_rotation": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 1,
+          "grade": "C",
+          "basis": "Thoracic rotation is not in the ER + scapular families that 074/065 prescribe and that the tested programmes contained (065 lists thoracic work only as one part of a multi-component handball programme). 065: no trial ranks halo, ER, face pull or machine primers head to head, so the separation rests on inclusion in tested programmes, not a comparison.",
+          "sources": [
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/shoulder-prehab-dose-074",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other non-ER/non-scapular shoulder drills (thoracic rotation, shoulder circles, halo, Pallof): sources do not separate them. A user-named halo still leads its site slot (custom layer rule)."
+        },
+        "upper_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists this drill for the back muscle area; recorded under upper_back because the caution key back means the lower back (허리). No source compares upper-back drills.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at upper_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "horizontal_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_pull: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_pull: 731 menus are unranked and no source separates pattern primers."
+        },
+        "horizontal_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_push: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "shoulder_circles": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 1,
+          "grade": "C",
+          "basis": "Shoulder circles is not in the ER + scapular families that 074/065 prescribe and that the tested programmes contained; unloaded range work showed no effect for cuff-type pain (064). 065: no trial ranks halo, ER, face pull or machine primers head to head, so the separation rests on inclusion in tested programmes, not a comparison.",
+          "sources": [
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/shoulder-prehab-dose-074",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other non-ER/non-scapular shoulder drills (thoracic rotation, shoulder circles, halo, Pallof): sources do not separate them. A user-named halo still leads its site slot (custom layer rule)."
+        }
+      },
+      "patterns": {
+        "horizontal_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_push: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "wrist_circles": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "wrist": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for wrist. No warehouse source compares it with the other drills covering wrist.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Sole recorded drill at wrist: no comparison possible (GAPS)."
+        },
+        "elbow": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists wrist circles for the elbow. 089's forearm loading exercise is not a prep drill.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at elbow: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "leg_swing": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        },
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog",
+            "exercise/drill-cue-rep-unit-evidence-740"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for hinge. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "worlds_greatest_stretch": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        },
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        },
+        "upper_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists this drill for the back muscle area; recorded under upper_back because the caution key back means the lower back (허리). No source compares upper-back drills.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at upper_back: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "hamstring_sweep": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog",
+            "exercise/hamstring-strain-triage-graded-return-079"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "adductor_squeeze": {
+      "role": "prep",
+      "equipment": "ball",
+      "library_id": null,
+      "sites": {
+        "knee": {
+          "score": 1,
+          "grade": "B",
+          "basis": "078: hip adductor work is allowed but never the only hip drill for the knee; adding hip adduction to leg press added nothing (RCT) and adduction does not preferentially activate the VMO. Scored below the posterolateral-hip family. A user-named adduction drill still leads its site slot (custom layer rule).",
+          "sources": [
+            "exercise/knee-prep-hip-adductor-abductor-078",
+            "prep_catalog"
+          ],
+          "tie": "Tied with machine/squeeze adduction and with the mobility drills at knee: no source compares adduction with ankle or hip-knee mobility for the knee."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "adductors"
+      ]
+    },
+    "hip_adduction_machine": {
+      "role": "prep",
+      "equipment": "machine",
+      "library_id": "hip_adduction_machine",
+      "sites": {
+        "knee": {
+          "score": 1,
+          "grade": "B",
+          "basis": "078: hip adductor work is allowed but never the only hip drill for the knee; adding hip adduction to leg press added nothing (RCT) and adduction does not preferentially activate the VMO. Scored below the posterolateral-hip family. A user-named adduction drill still leads its site slot (custom layer rule).",
+          "sources": [
+            "exercise/knee-prep-hip-adductor-abductor-078",
+            "prep_catalog"
+          ],
+          "tie": "Tied with machine/squeeze adduction and with the mobility drills at knee: no source compares adduction with ankle or hip-knee mobility for the knee."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "adductors"
+      ]
+    },
+    "cable_external_rotation": {
+      "role": "prep",
+      "equipment": "cable",
+      "library_id": "cable_external_rotation",
+      "sites": {
+        "shoulder": {
+          "score": 2,
+          "grade": "C",
+          "basis": "074 dose table and 065 shoulder-primer row prescribe light external-rotation (band / cable / machine) plus one scapular drill for a shoulder caution; the overhead-athlete programmes that cut shoulder problems contained them (B there, C transported to lifters); 064: resisted, progressed cuff work carries the effect for cuff-type pain.",
+          "sources": [
+            "exercise/shoulder-prehab-dose-074",
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/shoulder-pressing-selection-cuff-work-064",
+            "prep_catalog"
+          ],
+          "tie": "Tied band vs cable external rotation (065: no study separates band, cable or machine ER) and tied with the scapular drills (074 asks for ER plus scapular together; they are complementary, never ranked)."
+        },
+        "elbow": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog maps the cuff ER drill to the elbow. 089: the elbow lever is a forearm wrist-extension / wrist-flexion exercise, which no prep drill provides; no source links shoulder ER to elbow care.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other elbow drills: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "731 puts it on the vertical_push drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "band_external_rotation": {
+      "role": "prep",
+      "equipment": "band",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 2,
+          "grade": "C",
+          "basis": "074 dose table and 065 shoulder-primer row prescribe light external-rotation (band / cable / machine) plus one scapular drill for a shoulder caution; the overhead-athlete programmes that cut shoulder problems contained them (B there, C transported to lifters); 064: resisted, progressed cuff work carries the effect for cuff-type pain.",
+          "sources": [
+            "exercise/shoulder-prehab-dose-074",
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/shoulder-pressing-selection-cuff-work-064",
+            "prep_catalog"
+          ],
+          "tie": "Tied band vs cable external rotation (065: no study separates band, cable or machine ER) and tied with the scapular drills (074 asks for ER plus scapular together; they are complementary, never ranked)."
+        },
+        "elbow": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog maps the cuff ER drill to the elbow. 089: the elbow lever is a forearm wrist-extension / wrist-flexion exercise, which no prep drill provides; no source links shoulder ER to elbow care.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other elbow drills: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "horizontal_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_push: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "731 puts it on the vertical_push drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "dumbbell_halo": {
+      "role": "prep",
+      "equipment": "kettlebell_or_dumbbell",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 1,
+          "grade": "C",
+          "basis": "The halo is not in the ER + scapular families that 074/065 prescribe and that the tested programmes contained. 065: no trial ranks halo, ER, face pull or machine primers head to head, so the separation rests on inclusion in tested programmes, not a comparison.",
+          "sources": [
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/shoulder-prehab-dose-074",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other non-ER/non-scapular shoulder drills (thoracic rotation, shoulder circles, halo, Pallof): sources do not separate them. A user-named halo still leads its site slot (custom layer rule)."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "glute_bridge": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": "glute_bridge",
+      "sites": {
+        "knee": {
+          "score": 2,
+          "grade": "B",
+          "basis": "078 knee prep table puts posterolateral hip work (band / cable abduction, clamshell, bridge, hip external rotation) at priority 1, above quadriceps work and above hip adductor work (priority 3; adding adduction to leg press added nothing in an RCT). The family ordering is B; doing it as prep right before the squat is not studied (product placement, D).",
+          "sources": [
+            "exercise/knee-prep-hip-adductor-abductor-078",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other posterolateral-hip drills (glute bridge, loop band lateral walk, loop band clamshell): 078 names them as one family and no source separates them."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        },
+        "back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for back. No warehouse source compares it with the other drills covering back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/low-back-pain-lifter-loading-059"
+          ],
+          "tie": "Tied with every other score-1 drill at back: sources do not separate them."
+        },
+        "lower_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for lower_back. No warehouse source compares it with the other drills covering lower_back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/low-back-pain-lifter-loading-059"
+          ],
+          "tie": "Tied with every other score-1 drill at lower_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "squat": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for squat and 731 puts it on the squat drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for squat: 731 menus are unranked and no source separates pattern primers."
+        },
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for hinge and 731 puts it on the hinge drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": [
+        "glutes"
+      ]
+    },
+    "dead_bug": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": "dead_bug",
+      "sites": {
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "core": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for core. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for core: 731 menus are unranked and no source separates pattern primers."
+        },
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "731 puts it on the hinge drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": [
+        "abs"
+      ]
+    },
+    "pallof_press": {
+      "role": "prep",
+      "equipment": "band",
+      "library_id": "pallof_press",
+      "sites": {
+        "shoulder": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists Pallof press for the shoulder area. It is not in the ER + scapular families 074/065 prescribe; no source ranks it for a shoulder caution.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other score-1 shoulder drills, and band Pallof tied with cable Pallof: no source separates them (same movement, two equipment identities)."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "abs"
+      ]
+    },
+    "cable_pallof_press": {
+      "role": "prep",
+      "equipment": "cable",
+      "library_id": "cable_pallof_press",
+      "sites": {
+        "shoulder": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists Pallof press for the shoulder area. It is not in the ER + scapular families 074/065 prescribe; no source ranks it for a shoulder caution.",
+          "sources": [
+            "pallof",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other score-1 shoulder drills, and band Pallof tied with cable Pallof: no source separates them (same movement, two equipment identities)."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "abs"
+      ],
+      "note": "New drill code (cable identity of pallof_press); not yet in the trainer catalog slots, so its coverage mirrors pallof_press."
+    },
+    "bird_dog": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": "bird_dog",
+      "sites": {
+        "back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for back. No warehouse source compares it with the other drills covering back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/drill-cue-rep-unit-evidence-740"
+          ],
+          "tie": "Tied with every other score-1 drill at back: sources do not separate them."
+        },
+        "lower_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for lower_back. No warehouse source compares it with the other drills covering lower_back.",
+          "sources": [
+            "prep_catalog",
+            "exercise/drill-cue-rep-unit-evidence-740"
+          ],
+          "tie": "Tied with every other score-1 drill at lower_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "horizontal_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_push: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        },
+        "horizontal_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_pull: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_pull: 731 menus are unranked and no source separates pattern primers."
+        },
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for hinge and 731 puts it on the hinge drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        },
+        "core": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for core. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for core: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": [
+        "abs",
+        "glutes"
+      ]
+    },
+    "side_plank": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": "side_plank",
+      "sites": {
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hip. No warehouse source compares it with the other drills covering hip.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "abs"
+      ]
+    },
+    "band_pull_apart": {
+      "role": "prep",
+      "equipment": "band",
+      "library_id": null,
+      "sites": {
+        "shoulder": {
+          "score": 2,
+          "grade": "C",
+          "basis": "074 asks for external rotation PLUS scapular (lower trapezius, serratus) work for a shoulder caution, never scapular-only; band pull-apart is a scapular drill (scapular retraction / lower-middle trapezius; 731 row menu). Transport from overhead athletes to lifters is C; that this particular drill stands for the family is curator mapping.",
+          "sources": [
+            "exercise/shoulder-prehab-dose-074",
+            "exercise/shoulder-prep-specific-vs-general-065",
+            "exercise/activation-rules-by-pattern-731",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other scapular drill and with the ER drills: no source ranks wall slide against band pull-apart, and 074 pairs ER with scapular work rather than ranking them. At a present cuff-type pain rung 064/074 favour resisted work; the score does not encode that rung detail."
+        },
+        "upper_back": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog lists this drill for the back muscle area; recorded under upper_back because the caution key back means the lower back (허리). No source compares upper-back drills.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at upper_back: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "vertical_push": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_push. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_push: 731 menus are unranked and no source separates pattern primers."
+        },
+        "horizontal_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for horizontal_pull and 731 puts it on the horizontal_pull drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for horizontal_pull: 731 menus are unranked and no source separates pattern primers."
+        },
+        "vertical_pull": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for vertical_pull. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for vertical_pull: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": []
+    },
+    "copenhagen_plank": {
+      "role": "prep",
+      "equipment": "bench",
+      "library_id": null,
+      "sites": {},
+      "patterns": {},
+      "areas": [
+        "adductors",
+        "abs"
+      ],
+      "note": "No caution site or pattern coverage (GAPS)."
+    },
+    "bodyweight_good_morning": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "glutes"
+      ]
+    },
+    "band_good_morning": {
+      "role": "prep",
+      "equipment": "band",
+      "library_id": null,
+      "sites": {
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "glutes"
+      ],
+      "note": "No pattern membership (GAPS)."
+    },
+    "hip_hinge_drill": {
+      "role": "prep",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "hinge": {
+          "score": 1,
+          "grade": "D",
+          "basis": "The trainer catalog lists it for hinge and 731 puts it on the hinge drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "prep_catalog",
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for hinge: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": [
+        "glutes"
+      ]
+    },
+    "single_leg_calf_raise": {
+      "role": "strength",
+      "equipment": "none",
+      "library_id": "single_leg_calf_raise",
+      "sites": {
+        "plantar": {
+          "score": 2,
+          "grade": "C",
+          "basis": "088: the heavy-slow single-leg heel raise is the tested plantar loading; it was safe and beat stretching at 3 months in one small RCT (gone by 6 months) though no better than advice + heel cup in the largest trial. 088 places it after the main lifts, not in prep (see GAPS).",
+          "sources": [
+            "exercise/plantar-heel-pain-lifter-foot-rules-088",
+            "prep_catalog"
+          ],
+          "tie": "Sole score-2 drill at this site; nothing to tie."
+        },
+        "foot": {
+          "score": 2,
+          "grade": "C",
+          "basis": "088: the heavy-slow single-leg heel raise is the tested plantar loading; it was safe and beat stretching at 3 months in one small RCT (gone by 6 months) though no better than advice + heel cup in the largest trial. 088 places it after the main lifts, not in prep (see GAPS).",
+          "sources": [
+            "exercise/plantar-heel-pain-lifter-foot-rules-088",
+            "prep_catalog"
+          ],
+          "tie": "Sole score-2 drill at this site; nothing to tie."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "stretch_calves": {
+      "role": "cooldown",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "plantar": {
+          "score": 1,
+          "grade": "C",
+          "basis": "Coverage: the trainer catalog adds the calf stretch to the cooldown for a plantar site. 088: stretching lost to heavy-slow heel raises at 3 months (one small RCT); a calf / plantar stretch may be added as home work but never replaces the heel raise.",
+          "sources": [
+            "exercise/plantar-heel-pain-lifter-foot-rules-088",
+            "prep_catalog"
+          ],
+          "tie": "Tied with the other score-1 drills at this site (ankle mobility, calf stretch): no source compares mobility with stretching for the plantar site."
+        },
+        "calf": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for calf. No warehouse source compares it with the other drills covering calf.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at calf: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "stretch_hamstrings": {
+      "role": "cooldown",
+      "equipment": "none",
+      "library_id": null,
+      "sites": {
+        "hamstring": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Coverage only: the trainer catalog already lists this drill for hamstring. No warehouse source compares it with the other drills covering hamstring.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hamstring: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": []
+    },
+    "loop_band_lateral_walk": {
+      "role": "prep",
+      "equipment": "mini_band",
+      "library_id": "loop_band_lateral_walk",
+      "sites": {
+        "knee": {
+          "score": 2,
+          "grade": "B",
+          "basis": "078 knee prep table puts posterolateral hip work (band / cable abduction, clamshell, bridge, hip external rotation) at priority 1, above quadriceps work and above hip adductor work (priority 3; adding adduction to leg press added nothing in an RCT). The family ordering is B; doing it as prep right before the squat is not studied (product placement, D).",
+          "sources": [
+            "exercise/knee-prep-hip-adductor-abductor-078"
+          ],
+          "tie": "Tied with the other posterolateral-hip drills (glute bridge, loop band lateral walk, loop band clamshell): 078 names them as one family and no source separates them."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Hip abduction drill; no hip-pain item ranks hip drills for a hip caution.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {
+        "squat": {
+          "score": 1,
+          "grade": "D",
+          "basis": "731 puts it on the squat drill menu. 730/731: the lift's own ramp sets carry the warm-up effect and no primer drill is shown to add to it or to beat another (731 menus are unranked).",
+          "sources": [
+            "exercise/activation-rules-by-pattern-731",
+            "exercise/activation-priming-by-pattern-evidence-730"
+          ],
+          "tie": "Tied with every drill recorded for squat: 731 menus are unranked and no source separates pattern primers."
+        }
+      },
+      "areas": [
+        "glutes"
+      ],
+      "note": "New drill code; not yet in the trainer catalog slots."
+    },
+    "loop_band_clamshell": {
+      "role": "prep",
+      "equipment": "mini_band",
+      "library_id": "loop_band_clamshell",
+      "sites": {
+        "knee": {
+          "score": 2,
+          "grade": "B",
+          "basis": "078 knee prep table puts posterolateral hip work (band / cable abduction, clamshell, bridge, hip external rotation) at priority 1, above quadriceps work and above hip adductor work (priority 3; adding adduction to leg press added nothing in an RCT). The family ordering is B; doing it as prep right before the squat is not studied (product placement, D).",
+          "sources": [
+            "exercise/knee-prep-hip-adductor-abductor-078"
+          ],
+          "tie": "Tied with the other posterolateral-hip drills (glute bridge, loop band lateral walk, loop band clamshell): 078 names them as one family and no source separates them."
+        },
+        "hip": {
+          "score": 1,
+          "grade": "D",
+          "basis": "Hip abduction / external-rotation drill; no hip-pain item ranks hip drills for a hip caution.",
+          "sources": [
+            "prep_catalog"
+          ],
+          "tie": "Tied with every other score-1 drill at hip: sources do not separate them."
+        }
+      },
+      "patterns": {},
+      "areas": [
+        "glutes"
+      ],
+      "note": "New drill code; not yet in the trainer catalog slots. No pattern source (GAPS)."
+    }
+  }
+}
