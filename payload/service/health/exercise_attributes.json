@@ -1,0 +1,5689 @@
+{
+ "_why": "Owner 2026-11-16 07:34 '균형을 원한다고하면 ... 고려해서 프로그램짜주면' and 10:51 '운동 분류 ... 프로그램 짜기 스킬에도 들어가나?': every exercise the composer can place (warehouse library, pack catalog, prep/practice drills, conditioning options, instance-registered rows) carries attribute leaves from the owner's 9-leaf vocabulary (live_load.json estimate.load_attributes -- the vocabulary and groups live THERE, not here) and per-muscle contraction types. Composition reads `leaves` (compose_rank attribute_fit, default OFF until the owner reviews docs/exercise-attributes-review.md). The start-load estimate keeps reading ONLY the owner-seeded rows in live_load.json; nothing here changes a start load.",
+ "_grades": {
+  "owner_seed": "copied from the owner-shown rows in live_load.json (R-EXERCISE-ATTRIBUTES-1116 / R-CONTRACTION-TYPE-1116)",
+  "owner_example": "named as an example in the owner-approved vocabulary doc (groups.balance._doc)",
+  "warehouse": "read off a warehouse record field with a one-to-one meaning (pattern core, measure hold_sec, laterality on a standing lower-body lift)",
+  "textbook": "standard strength-and-conditioning classification",
+  "agent_judged": "agent judgement; listed separately for owner review"
+ },
+ "_grade_rank": [
+  "owner_seed",
+  "owner_example",
+  "warehouse",
+  "textbook",
+  "agent_judged"
+ ],
+ "_contraction_note": {
+  "range_drill": "unloaded stretch / mobility drill: no loaded contraction type declared"
+ },
+ "goal_map": {
+  "_why": "Goal -> attribute leaves, as data. Structured keys only (practice picks, typed goal features, and an agent-recorded goal-item attribute `attribute_groups` / `attribute_leaves`); no keyword classifier over owner words (goal_attributes.py contract).",
+  "practice": {
+   "breath_trunk": {
+    "leaves": [
+     "trunk_stability"
+    ],
+    "basis": "controlled breath/trunk practice"
+   },
+   "whole_body": {
+    "leaves": [
+     "coordination",
+     "trunk_stability"
+    ],
+    "basis": "bear crawl / get-up practice: cross-body linking"
+   },
+   "mobility_flow": {
+    "leaves": [
+     "mobility"
+    ],
+    "basis": "mobility flow practice"
+   },
+   "power": {
+    "leaves": [
+     "explosive_power"
+    ],
+    "basis": "power block practice"
+   },
+   "unilateral": {
+    "leaves": [
+     "single_leg_stance"
+    ],
+    "basis": "unilateral practice"
+   },
+   "core": {
+    "leaves": [
+     "trunk_stability"
+    ],
+    "basis": "core practice"
+   },
+   "conditioning": {
+    "leaves": [
+     "endurance"
+    ],
+    "basis": "interval finisher practice"
+   },
+   "mixed_circuit": {
+    "leaves": [
+     "endurance",
+     "coordination"
+    ],
+    "basis": "no-rest mixed circuit after the last lift (agent_judged)"
+   },
+   "technical": {
+    "leaves": [],
+    "basis": "skill opt-in, not an attribute goal"
+   }
+  },
+  "goal_features": {
+   "size": {
+    "leaves": [],
+    "basis": "size goal: no attribute mapping (nearly every lift carries hypertrophy, so a bonus only shuffles ties; owner 2026-11-16)"
+   },
+   "performance": {
+    "leaves": [
+     "max_strength",
+     "explosive_power"
+    ],
+    "basis": "performance goal"
+   },
+   "functional": {
+    "groups": [
+     "balance"
+    ],
+    "basis": "functional goal = the owner's 균형 group"
+   },
+   "body_composition": {
+    "leaves": [],
+    "basis": "energy balance goal; no lift attribute"
+   },
+   "health": {
+    "leaves": [],
+    "basis": "general health; no lift attribute"
+   }
+  },
+  "goal_item_fields": {
+   "groups": "attribute_groups",
+   "leaves": "attribute_leaves"
+  }
+ },
+ "exercises": {
+  "ab_wheel_rollout": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "anti-extension: the trunk holds while the arms roll out",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "adductor_squeeze": {
+   "leaves": [
+    "tendon_ligament"
+   ],
+   "leaf_grades": {
+    "tendon_ligament": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "adductor isometric squeeze: the tendon guide's isometric option",
+   "contraction": {
+    "adductors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "ankle_mobility": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "arnold_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "assisted_dip": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint assisted_dip_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "assisted_pullup": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint assisted_pullup_machine lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "back_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "back_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "owner_seed",
+    "hypertrophy": "owner_seed"
+   },
+   "grade": "owner_seed",
+   "basis": "owner-shown 2026-11-16 07:50 (R-EXERCISE-ATTRIBUTES-1116), copied from live_load.json",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "owner_seed"
+  },
+  "band_assisted_calf_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "band_assisted_hamstring_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "band_assisted_triceps_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "band_external_rotation": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "band rotator-cuff activation, high reps",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "band_glute_bridge": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "band_good_morning": {
+   "leaves": [
+    "endurance",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "light band hinge, activation reps",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "band_pull_apart": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "band scapular retraction activation, high reps",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bar_triceps_pushdown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_floor_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_glute_bridge": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_hack_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_reverse_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_row": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "back_erectors": [
+     "isometric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ],
+    "rear_delt": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_seal_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_seated_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_shrug": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_split_squat": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality unilateral)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_standing_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_upright_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "barbell_walking_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bear_crawl": {
+   "leaves": [
+    "trunk_stability",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse",
+    "coordination": "owner_example"
+   },
+   "grade": "warehouse",
+   "basis": "cross-body crawl, knees hovering; owner vocabulary names bear crawl under coordination",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "quads": [
+     "isometric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "belt_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint belt_squat_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "concentric",
+     "eccentric"
+    ],
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bench_dip": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bench_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bicep_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bicycle_crunch": {
+   "leaves": [
+    "hypertrophy",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "coordination": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "alternating elbow-to-opposite-knee crunch (cross-body)",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ],
+    "obliques": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bike": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "conditioning interval option (work/rest rounds)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bird_dog": {
+   "leaves": [
+    "trunk_stability",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse",
+    "coordination": "owner_example"
+   },
+   "grade": "warehouse",
+   "basis": "opposite arm + leg reach with a braced trunk; owner vocabulary names bird dog under coordination",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "back": [
+     "isometric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bodyweight_good_morning": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "unloaded hinge: hamstring range",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bodyweight_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bodyweight_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "box_jump": {
+   "leaves": [
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "ballistic/plyometric: intent is speed, stop when speed drops",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "box_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "bulgarian_split_squat": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality unilateral)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "isometric"
+    ],
+    "glute_med": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_chest_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_crunch": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_external_rotation": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "low-load rotator-cuff work, high reps",
+   "contraction": {
+    "rotator_cuff": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_front_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "front_delt": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_glute_kickback": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_hammer_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachioradialis": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_hip_abduction": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "glute_med": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_hip_adduction": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "adductors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_internal_rotation": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "low-load rotator-cuff work, high reps",
+   "contraction": {
+    "rotator_cuff": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_lateral_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_overhead_triceps_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_pallof_press": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "anti-rotation press: the trunk resists the side pull",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "obliques": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_pull_through": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_reverse_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_upright_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cable_woodchop": {
+   "leaves": [
+    "trunk_stability",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse",
+    "coordination": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "diagonal high-to-low chop: trunk rotation linking hip and shoulder",
+   "contraction": {
+    "obliques": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "captains_chair_leg_raise": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "hanging/supported leg raise; follows the owner seed for hanging_leg_raise",
+   "contraction": {
+    "hip_flexors": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "cat_cow": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "chest_press_machine": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint chest_press_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "chest_supported_dumbbell_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "chest_supported_t_bar_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint t_bar lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "chinup": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "close_grip_bench_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "close_grip_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "concentration_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "copenhagen_plank": {
+   "leaves": [
+    "tendon_ligament",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "tendon_ligament": "agent_judged",
+    "trunk_stability": "textbook"
+   },
+   "grade": "agent_judged",
+   "basis": "side-plank hold on the top leg: adductor isometric used for groin resilience",
+   "contraction": {
+    "adductors": [
+     "isometric"
+    ],
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "crunch": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dead_bug": {
+   "leaves": [
+    "trunk_stability",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse",
+    "coordination": "owner_example"
+   },
+   "grade": "warehouse",
+   "basis": "contralateral limb lowering with the low back pinned; owner vocabulary names dead bug under coordination",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "hip_flexors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "deadlift": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "isometric"
+    ],
+    "back_erectors": [
+     "isometric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "decline_bench_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "decline_push_up": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "diamond_push_up": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dip": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "donkey_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "doorway_pec_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "dumbbell_bench_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_crunch": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_floor_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_front_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "front_delt": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_halo": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "light plate/dumbbell circles around the head: shoulder range",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_lateral_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_overhead_triceps_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_preacher_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_pullover": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_rdl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_reverse_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "rear_delt": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_shoulder_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_shrug": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_standing_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "dumbbell_triceps_kickback": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "ez_bar_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "ez_bar_preacher_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "ez_bar_reverse_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "face_pull": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "farmers_carry": {
+   "leaves": [
+    "endurance",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged",
+    "trunk_stability": "textbook"
+   },
+   "grade": "agent_judged",
+   "basis": "two-hand loaded walk held for time or distance: grip and trunk hold",
+   "contraction": {
+    "forearms": [
+     "isometric"
+    ],
+    "abs": [
+     "isometric"
+    ],
+    "back": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "front_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "glute_bridge": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "glute_ham_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "goblet_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "good_morning": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hack_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint hack_squat_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hammer_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachioradialis": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hamstring_sweep": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "hanging_knee_raise": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "hanging/supported leg raise; follows the owner seed for hanging_leg_raise",
+   "contraction": {
+    "hip_flexors": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hanging_leg_raise": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "owner_seed"
+   },
+   "grade": "owner_seed",
+   "basis": "owner-shown 2026-11-16 07:50 (R-EXERCISE-ATTRIBUTES-1116), copied from live_load.json",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "owner_seed"
+  },
+  "high_knee_march": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "conditioning interval option (work/rest rounds)",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "high_to_low_cable_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hip_abduction_machine": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hip_adduction_machine": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "adductors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hip_flexor_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "hip_hinge_drill": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "unloaded hinge rehearsal: hip range with a neutral spine",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hip_knee_mobility": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "hip_thrust": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "hollow_hold": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse"
+   },
+   "grade": "warehouse",
+   "basis": "core hold (warehouse pattern core, measure hold_sec)",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "warehouse"
+  },
+  "horizontal_leg_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint horizontal_leg_press_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_barbell_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "rotator_cuff": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_chest_press_machine": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint incline_chest_press_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_dumbbell_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_dumbbell_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_dumbbell_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint dumbbell lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "rotator_cuff": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "incline_push_up": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "inverted_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "jumping_jack": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "conditioning interval option (work/rest rounds)",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "kettlebell_clean": {
+   "leaves": [
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "ballistic/plyometric: intent is speed, stop when speed drops",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "kettlebell_deadlift": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint kettlebell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "kettlebell_goblet_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint kettlebell lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "kettlebell_swing": {
+   "leaves": [
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "ballistic/plyometric: intent is speed, stop when speed drops",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "knee_push_up": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press, often taken to high reps",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "landmine_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "landmine_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "lateral_lunge": {
+   "leaves": [
+    "single_leg_stance",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "single_leg_stance": "warehouse",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "side lunge loads one leg while the other lengthens the adductors",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint leg_press_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_press_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_raise": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "hanging/supported leg raise; follows the owner seed for hanging_leg_raise",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "leg_swing": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "loop_band_clamshell": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "loop_band_external_rotation": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "band rotator-cuff activation, high reps",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "loop_band_lateral_walk": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "low_to_high_cable_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "lying_leg_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "lying_triceps_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_crunch": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_hip_thrust": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint hip_thrust_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint lat_pulldown_machine lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_lateral_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_preacher_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_shoulder_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint machine_shoulder_press_machine lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "machine_triceps_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "medicine_ball_slam": {
+   "leaves": [
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "ballistic/plyometric: intent is speed, stop when speed drops",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "mountain_climber": {
+   "leaves": [
+    "endurance",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "endurance": "textbook",
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "conditioning option: fast alternating knee drive from a plank",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ],
+    "hip_flexors": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "neutral_grip_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "neutral_grip_pullup": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "nordic_curl": {
+   "leaves": [
+    "max_strength",
+    "tendon_ligament"
+   ],
+   "leaf_grades": {
+    "max_strength": "agent_judged",
+    "tendon_ligament": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "supramaximal eccentric hamstring lowering; used for hamstring muscle-tendon resilience",
+   "contraction": {
+    "hamstrings": [
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "overhead_press": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "isometric"
+    ],
+    "rotator_cuff": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "overhead_press_smith_seated": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pallof_press": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "anti-rotation press: the trunk resists the side pull",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ],
+    "obliques": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pec_deck_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pendlay_row": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "back_erectors": [
+     "isometric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ],
+    "rear_delt": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pendulum_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint pendulum_squat_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pike_push_up": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pistol_squat": {
+   "leaves": [
+    "max_strength",
+    "single_leg_stance",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "max_strength": "agent_judged",
+    "single_leg_stance": "warehouse",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "full-depth bodyweight squat on one leg: balance, ankle/hip range and relative strength",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "plank": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse"
+   },
+   "grade": "warehouse",
+   "basis": "core hold (warehouse pattern core, measure hold_sec)",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "warehouse"
+  },
+  "plate_loaded_chest_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint plate_loaded_chest_press_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "preacher_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "pullup": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint bodyweight lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "push_press": {
+   "leaves": [
+    "max_strength",
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "leg drive launches a heavy barbell press",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "push_up": {
+   "leaves": [
+    "hypertrophy",
+    "endurance",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged",
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "bodyweight press in a plank position",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "rack_pull": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "rdl": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "adductors": [
+     "isometric"
+    ],
+    "back_erectors": [
+     "isometric"
+    ],
+    "forearm_flexors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_crunch": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_hack_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint reverse_hack_squat_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_hyperextension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint reverse_hyper_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_nordic": {
+   "leaves": [
+    "hypertrophy",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "kneeling lean-back loads the quads at long length",
+   "contraction": {
+    "quads": [
+     "eccentric",
+     "concentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_pec_deck_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "rotator_cuff": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_pecdec": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "reverse_wrist_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "forearm_extensors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "roll_down": {
+   "leaves": [
+    "trunk_stability",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "agent_judged",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "slow segmental spinal roll (tempo 3030) in the breath/trunk practice: range plus trunk control",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "rotational_medicine_ball_throw": {
+   "leaves": [
+    "explosive_power",
+    "coordination"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook",
+    "coordination": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "ballistic rotational throw: hip-to-shoulder transfer at speed",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "row": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "conditioning interval option (work/rest rounds)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "russian_twist": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "obliques": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "safety_bar_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "scapular_pullup": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "low-amplitude scapular depression from a hang",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "scapular_push_up": {
+   "leaves": [
+    "endurance"
+   ],
+   "leaf_grades": {
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "serratus protraction/retraction, low load high reps",
+   "contraction": {
+    "serratus": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_cable_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_dumbbell_reverse_fly": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_leg_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_machine_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint seated_machine_row_machine lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "seated_single_leg_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "shoulder_circles": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "side_plank": {
+   "leaves": [
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse"
+   },
+   "grade": "warehouse",
+   "basis": "core hold (warehouse pattern core, measure hold_sec)",
+   "contraction": {
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "warehouse"
+  },
+  "single_arm_cable_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_arm_dumbbell_bench_press": {
+   "leaves": [
+    "hypertrophy",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "one-side press: the trunk resists rotating toward the load",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_arm_dumbbell_lateral_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_arm_kettlebell_row": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint kettlebell lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_arm_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_calf_raise": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing calf work on one leg at a time (warehouse laterality unilateral)",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_deadlift": {
+   "leaves": [
+    "single_leg_stance",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "single_leg_stance": "owner_seed",
+    "mobility": "owner_seed"
+   },
+   "grade": "owner_seed",
+   "basis": "owner-shown 2026-11-16 07:50 (R-EXERCISE-ATTRIBUTES-1116), copied from live_load.json",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "owner_seed"
+  },
+  "single_leg_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_glute_bridge": {
+   "leaves": [
+    "hypertrophy",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "one-leg bridge: glute work with a level pelvis",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_hip_thrust": {
+   "leaves": [
+    "hypertrophy",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "trunk_stability": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "one-leg thrust: glute work with a level pelvis",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_lying_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint single_leg_press_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "single_leg_rdl": {
+   "leaves": [
+    "single_leg_stance",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "single_leg_stance": "warehouse",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "standing one-leg hinge; follows the owner seed for single_leg_deadlift",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "sissy_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "sit_up": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "loaded/dynamic spinal flexion: ab size work, not an anti-movement hold",
+   "contraction": {
+    "abs": [
+     "concentric",
+     "eccentric"
+    ],
+    "hip_flexors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "sleeper_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "smith_bench_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_bulgarian_split_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_front_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_hip_thrust": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_incline_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "chest": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_rdl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_seated_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_split_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "smith_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint smith_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "spider_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "squat_jump": {
+   "leaves": [
+    "explosive_power"
+   ],
+   "leaf_grades": {
+    "explosive_power": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "ballistic/plyometric: intent is speed, stop when speed drops",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "standing_cable_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "shoulders": [
+     "concentric",
+     "eccentric"
+    ],
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "standing_calf_raise": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "owner_seed"
+   },
+   "grade": "owner_seed",
+   "basis": "owner-shown 2026-11-16 07:50 (R-EXERCISE-ATTRIBUTES-1116), copied from live_load.json",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "owner_seed"
+  },
+  "standing_calf_raise_plate_loaded": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "standing_calf_raise_stack": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "calves": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "standing_leg_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "step_up": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "stiff_leg_deadlift": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "straight_arm_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "stretch_calves": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_chest": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_forearms": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_glutes": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_hamstrings": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_hip_flexors": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_lats": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_quads": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_shoulders": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "stretch_triceps": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "static stretch: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "suitcase_carry": {
+   "leaves": [
+    "single_leg_stance",
+    "trunk_stability"
+   ],
+   "leaf_grades": {
+    "single_leg_stance": "agent_judged",
+    "trunk_stability": "textbook"
+   },
+   "grade": "agent_judged",
+   "basis": "one-side load walked: anti-lateral-flexion; each step is a loaded single-leg stance",
+   "contraction": {
+    "obliques": [
+     "isometric"
+    ],
+    "abs": [
+     "isometric"
+    ],
+    "forearms": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "sumo_deadlift": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "thoracic_rotation": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "tibialis_raise": {
+   "leaves": [
+    "hypertrophy",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "endurance": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "unloaded/light shin raise, high reps",
+   "contraction": {
+    "tibialis_anterior": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "trap_bar_deadlift": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "hamstrings": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "trap_bar_shrug": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "tricep_overhead_extension": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "tricep_pushdown_rope": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "triceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "turkish_get_up": {
+   "leaves": [
+    "trunk_stability",
+    "coordination",
+    "mobility"
+   ],
+   "leaf_grades": {
+    "trunk_stability": "warehouse",
+    "coordination": "agent_judged",
+    "mobility": "agent_judged"
+   },
+   "grade": "agent_judged",
+   "basis": "floor-to-stand sequence under an overhead locked arm; links trunk, hip and shoulder through range",
+   "contraction": {
+    "abs": [
+     "isometric",
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "shoulders": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "underhand_barbell_row": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "textbook",
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint barbell lift: heavy low reps and size work (like the owner seed back_squat)",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "underhand_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "v_squat": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint v_squat_machine lift: size work",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "vertical_leg_press": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint vertical_leg_press_machine lift: size work",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "walking_lunge": {
+   "leaves": [
+    "hypertrophy",
+    "single_leg_stance"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook",
+    "single_leg_stance": "warehouse"
+   },
+   "grade": "textbook",
+   "basis": "standing leg work on one leg at a time (warehouse laterality alternating)",
+   "contraction": {
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "quads": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "wall_sit": {
+   "leaves": [
+    "tendon_ligament",
+    "endurance"
+   ],
+   "leaf_grades": {
+    "tendon_ligament": "agent_judged",
+    "endurance": "warehouse"
+   },
+   "grade": "agent_judged",
+   "basis": "quad isometric hold (measure hold_sec); long isometrics are the tendon guide's isometric option",
+   "contraction": {
+    "quads": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "warehouse"
+  },
+  "wall_slide": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "wide_grip_lat_pulldown": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "multi-joint cable lift: size work",
+   "contraction": {
+    "back": [
+     "concentric",
+     "eccentric"
+    ],
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "worlds_greatest_stretch": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "wrist_circles": {
+   "leaves": [
+    "mobility"
+   ],
+   "leaf_grades": {
+    "mobility": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "dynamic mobility drill: range of motion",
+   "contraction": {},
+   "contraction_grade": "textbook",
+   "contraction_note": "range_drill"
+  },
+  "wrist_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "forearm_flexors": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  },
+  "zercher_squat": {
+   "leaves": [
+    "max_strength",
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "max_strength": "owner_seed",
+    "hypertrophy": "owner_seed"
+   },
+   "grade": "owner_seed",
+   "basis": "owner-shown 2026-11-16 07:50 (R-EXERCISE-ATTRIBUTES-1116), copied from live_load.json",
+   "contraction": {
+    "quads": [
+     "concentric",
+     "eccentric"
+    ],
+    "glutes": [
+     "concentric",
+     "eccentric"
+    ],
+    "abs": [
+     "isometric"
+    ],
+    "back_erectors": [
+     "isometric"
+    ]
+   },
+   "contraction_grade": "owner_seed"
+  },
+  "zottman_curl": {
+   "leaves": [
+    "hypertrophy"
+   ],
+   "leaf_grades": {
+    "hypertrophy": "textbook"
+   },
+   "grade": "textbook",
+   "basis": "single-joint isolation: size work",
+   "contraction": {
+    "biceps": [
+     "concentric",
+     "eccentric"
+    ],
+    "brachialis": [
+     "concentric",
+     "eccentric"
+    ],
+    "forearms": [
+     "concentric",
+     "eccentric"
+    ]
+   },
+   "contraction_grade": "textbook"
+  }
+ }
+}

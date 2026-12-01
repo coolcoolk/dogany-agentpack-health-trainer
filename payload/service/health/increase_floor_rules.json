@@ -1,0 +1,9 @@
+{
+  "minimum_reps": 3,
+  "bands": [
+    {"key": "strength", "lower_max": 5, "fixed_reps": 3},
+    {"key": "6_8", "lower_max": 8, "percent": 80},
+    {"key": "9_12", "lower_max": 12, "percent": 75},
+    {"key": "13_plus", "lower_max": null, "percent": 65}
+  ]
+}

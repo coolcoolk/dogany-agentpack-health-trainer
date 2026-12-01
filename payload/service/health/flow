@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""flow -- the one command of a live session: `flow step <sid> --event E`.
+
+Every owner act (a tap, numeric prompt, or intent parsed into ONE event) is
+`flow step`. The ledger (session_flow.py) computes the next screen; emit.py posts
+it (table -> card+keyboard). stdout is a receipt, never content the agent
+relays: FRAME_POSTED (FRAME_UNCHANGED + REPLY_OWED when nothing visible changed),
+  SAY_SLOT=<kind>|NONE, FLOW_FACT lines.
+
+  flow step <sid> --event start --args-json '{"split":"A","lifts":[...]}'
+  flow step <sid> --event set_logged --args-json '{"kg":60,"reps":8,"rir":2}'
+  flow step <sid> --event tap --args-json '{"ver":7,"event":"reps","arg":"8"}'
+  flow tap 'flow|<sid>|<ver>|<event>|<arg>'   (the bridge's route for a flow button)
+  flow text <sid> '26kg 15'   (same selected-row input; asks RIR before any write)
+  flow swap <sid> <old> <new> [--display NAME] [--reason occupied|...]
+      the owner named a different exercise: it becomes its OWN exercise with the
+      new lift's whole entry (cue card, table, live card, keyboard) posted here
+      [--identity JSON] a lift no catalog/kit row knows: its shaped identity
+      (code, ko, movement, equipment, pattern, muscles), registered in the kit now
+  flow add <sid> <new> [--before LIFT] [--display NAME] [--sets N] [--identity JSON]
+      the owner ADDED a lift (never a swap): a new slot right before LIFT
+  flow repair <sid> <lift> <set>=<kg>x<reps>[@<rir>] ...
+      missed-set / wrong-value repair of ONE named lift as ONE frame
+  flow resend <sid>   (retry the saved undelivered frame; never write a set)
+  flow show <sid>
+Exit: 0 ok, 2 refused with a named code (FLOW_REFUSED code=...).
+"""
+import time
+_STARTED = time.perf_counter()
+
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+
+def main(argv=None):
+    from session_engine import selected
+    try:
+        if selected() == "v2":
+            print("FLOW_REFUSED code=V2_ROUTE detail=use authenticated service/health/session-route", file=sys.stderr)
+            return 2
+    except ValueError as exc:
+        print("FLOW_REFUSED code=CONFIG detail=" + str(exc), file=sys.stderr)
+        return 2
+    p = argparse.ArgumentParser(prog="flow")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("step")
+    s.add_argument("sid")
+    s.add_argument("--event", required=True)
+    s.add_argument("--args-json", default="{}")
+    s.add_argument("--no-post", action="store_true", help="compute and print the frame only")
+    s.add_argument("--now", type=float, default=None, help="epoch seconds (suites only)")
+    t = sub.add_parser("tap", help="route one flow button: flow tap 'flow|<sid>|<ver>|<event>|<arg>'")
+    t.add_argument("callback_data")
+    txt = sub.add_parser('text', help='route typed weight/reps, RIR, or prep equipment requests through the live flow')
+    txt.add_argument('sid')
+    txt.add_argument('--rack-json', help='agent-interpreted rack facts; raw text is evidence')
+    txt.add_argument('--result-json', help='agent-interpreted kg/reps with optional rir as requested by the card; preserve raw text as evidence')
+    txt.add_argument('raw', nargs='?', help='defaults to stdin')
+    txt.add_argument('--sent-at', type=float, default=None,
+                     help="epoch seconds the owner sent the message (binds a typed lift command "
+                          "to the lift on screen then)")
+    w = sub.add_parser("swap")
+    w.add_argument("sid")
+    w.add_argument("old")
+    w.add_argument("new")
+    w.add_argument("--display", default=None)
+    w.add_argument("--reason", default=None)
+    w.add_argument("--owner-words", default=None, help="quoted evidence for an explicit dislike reason")
+    w.add_argument("--identity", default=None, help="shaped identity JSON (unknown lift)")
+    ad = sub.add_parser("add", help="add a lift as a new slot (never a swap)")
+    ad.add_argument("sid")
+    ad.add_argument("new")
+    ad.add_argument("--before", default=None)
+    ad.add_argument("--display", default=None)
+    ad.add_argument("--sets", type=int, default=None)
+    ad.add_argument("--identity", default=None, help="shaped identity JSON (unknown lift)")
+    e = sub.add_parser('edit', help='edit active-session catalog variant/laterality')
+    e.add_argument('sid'); e.add_argument('name')
+    e.add_argument('--variant'); e.add_argument('--laterality', choices=['single', 'bilateral'])
+    e.add_argument('--weight', type=float, default=None)
+    r = sub.add_parser('repair', help='one-frame missed-set / wrong-value repair of ONE named lift')
+    r.add_argument('sid'); r.add_argument('lift')
+    r.add_argument('--rack-json', help='agent-interpreted missing/available rack facts')
+    r.add_argument('--owner-words', help='verbatim evidence for rack facts')
+    r.add_argument('rows', nargs='+', help='<set>=<kg>x<reps>[@<rir>] e.g. 2=22.5x8@2')
+    resend = sub.add_parser('resend', help='retry the saved frame without changing the ledger')
+    resend.add_argument('sid')
+    v = sub.add_parser("show")
+    v.add_argument("sid")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['repair'] and len(argv) > 3 and argv[3] != '--':
+        # Rack options precede result rows. Signed set identities are
+        # positional rows, not argparse switches.
+        import re
+        rows, options = [], []
+        i = 3
+        while i < len(argv):
+            if argv[i] in ('--rack-json', '--owner-words') and i + 1 < len(argv):
+                options.extend(argv[i:i + 2])
+                i += 2
+            else:
+                rows.append(argv[i])
+                i += 1
+        argv = argv[:3] + options + ['--'] + rows
+    if argv[:1] == ['text']:
+        # The optional raw positional must survive options between sid and
+        # raw as well as after raw. Parse that leaf without subparser limits.
+        a = txt.parse_intermixed_args(argv[1:])
+        a.cmd = 'text'
+    else:
+        a = p.parse_args(argv)
+    import session_flow
+    if a.cmd == 'text':
+        import flow_adapter
+        try:
+            return flow_adapter.text(a.sid, a.raw if a.raw is not None else sys.stdin.read(),
+                                     sent_at=a.sent_at,
+                                     rack=json.loads(a.rack_json) if a.rack_json else None,
+                                     interpreted=json.loads(a.result_json) if a.result_json else None)
+        except session_flow.FlowError as exc:
+            print('FLOW_REFUSED code=%s detail=%s' % (exc.code, exc.detail))
+            return 2
+    if a.cmd == "tap":
+        import flow_adapter
+        return flow_adapter.tap(a.callback_data)
+    if a.cmd == 'edit':
+        import flow_adapter
+        try:
+            flow_adapter.edit_exercise(a.sid, a.name, a.variant, a.laterality, weight_kg=a.weight)
+        except session_flow.FlowError as exc:
+            print('FLOW_REFUSED code=%s detail=%s' % (exc.code, exc.detail))
+            return 2
+        return 0
+    if a.cmd == 'repair':
+        import re
+        import flow_adapter
+        rows = []
+        for spec in a.rows:
+            m = re.fullmatch(r'(w[1-9]\d*|-?\d+)=(\d+(?:\.\d+)?)x(\d+)(?:@([0-4]|4\+))?', spec)
+            if not m:
+                print('FLOW_REFUSED code=repair_row_format detail=%s' % spec)
+                return 2
+            rows.append({'seq': m[1] if m[1].startswith('w') else int(m[1]),
+                         'kg': float(m[2]), 'reps': int(m[3]),
+                         'rir': m[4]})
+        try:
+            frame = flow_adapter.repair(a.sid, a.lift, rows,
+                                        rack=json.loads(a.rack_json) if a.rack_json else None,
+                                        owner_words=a.owner_words)
+        except session_flow.FlowError as exc:
+            print('FLOW_REFUSED code=%s detail=%s' % (exc.code, exc.detail))
+            return 2
+        print('FLOW_REPAIRED lift=%s rows=%d posted=%s -- one frame already on the '
+              "owner's screen; do NOT restate it or run another mutation in this reply"
+              % (a.lift, len(rows), 'yes' if (frame.get('delivery') or {}).get('posted') else 'no'))
+        return 0
+    if a.cmd == "swap":
+        import flow_adapter
+        try:
+            got = flow_adapter.swap_exercise(a.sid, a.old, a.new, a.display, a.reason,
+                                             owner_words=a.owner_words, shaped=json.loads(a.identity) if a.identity else None)
+        except session_flow.FlowError as exc:
+            print('FLOW_REFUSED code=%s detail=%s' % (exc.code, exc.detail))
+            return 2
+        if got is None:
+            print("FLOW_REFUSED code=unknown_lift detail=%s" % a.old)
+            return 2
+        if got.get("refused"):
+            print("\n".join(got["card"]))
+            print("FLOW_REFUSED code=swap_safety detail=%s" % got["refused"])
+            return 2
+        return 0
+    if a.cmd == "add":
+        import flow_adapter
+        try:
+            got = flow_adapter.add_lift(a.sid, a.new, before=a.before, display=a.display,
+                                        sets=a.sets,
+                                        shaped=json.loads(a.identity) if a.identity else None)
+        except (session_flow.FlowError, ValueError) as exc:
+            print('FLOW_REFUSED code=%s detail=%s' % (getattr(exc, 'code', 'identity'),
+                                                      getattr(exc, 'detail', exc)))
+            return 2
+        if got is None:
+            print("FLOW_REFUSED code=no_session detail=%s" % a.sid)
+            return 2
+        if (got.get('delivery') or {}).get('posted'):
+            # The card and its one question are on the owner's screen. A set typed
+            # with the lift's name is kept by close-out, never logged by hand here.
+            print('FLOW_ADDED lift=%s -- the engine posted its card and question; nothing '
+                  'is owed in chat. Do not enter, log or ask about the typed numbers: your '
+                  'whole reply is exactly NO_PUSH.' % a.new)
+        return 0
+    if a.cmd == 'resend':
+        import emit
+        receipt = emit.resend(a.sid)
+        if receipt is None:
+            print('FRAME_SKIPPED recovery=none')
+            return 0
+        print('\n'.join(emit.stdout_lines(receipt, {})))
+        return 0 if receipt.get('posted') else 2
+    if a.cmd == "show":
+        print(json.dumps(session_flow.show(a.sid), ensure_ascii=False, indent=1))
+        return 0
+    if a.event == 'prep_tick':
+        import prep_hold
+        return prep_hold.tick(a.sid)
+    if a.event == 'warmup_reclass' and not a.no_post:
+        import flow_adapter
+        state = session_flow.load(a.sid)
+        if state is not None:
+            return flow_adapter.tap('flow|%s|%s|warmup_reclass|' % (a.sid, state['version']))
+    try:
+        args = json.loads(a.args_json)
+        if a.event == 'skip_lift' and not args.get('lift') and args.get('sent_at') is None:
+            import flow_adapter
+            state = session_flow.load(a.sid)
+            args['input_lift'] = flow_adapter._inbound_lift(state) if state else None
+        frame = session_flow.locked_step(a.sid, a.event, args, a.now)
+    except session_flow.FlowError as exc:
+        print("FLOW_REFUSED code=%s detail=%s" % (exc.code, exc.detail))
+        return 2
+    if a.no_post:
+        print(json.dumps(frame, ensure_ascii=False))
+        return 0
+    import flow_adapter
+    import emit
+    receipt = flow_adapter.post(a.sid, frame, quiet=False)
+    if frame.get('state') == session_flow.S7 and a.event != 'question':
+        flow_adapter.start_post_blocks(a.sid)
+    elif frame.get('state') == session_flow.S8 and a.event in ('stop', 'tap'):
+        return flow_adapter.finish_stop(a.sid)
+    return 0
+
+
+if __name__ == "__main__":
+    timing = None
+    if os.environ.get('WARG_TAP_TIMING') == '1' and sys.argv[1:2] == ['tap']:
+        import tap_timing
+        timing = tap_timing.start(_STARTED, sys.argv[2] if len(sys.argv) > 2 else '',
+                                  os.path.abspath(os.path.join(HERE, '..', '..')))
+    rc = 1
+    try:
+        from legacy_retirement import refuse_retired
+        refuse_retired(__file__)
+        rc = main()
+    except SystemExit as exc:
+        rc = exc.code if isinstance(exc.code, int) else 1
+        raise
+    finally:
+        if timing is not None:
+            timing.finish(rc)
+    sys.exit(rc)

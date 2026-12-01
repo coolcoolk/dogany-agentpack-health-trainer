@@ -1,0 +1,10 @@
+#!/bin/bash
+# session-start [split] -- ONE call for a session start: install lane, session-open
+# (once), today's task gate. Relays session-open's own stdout (CARE / START_CARD /
+# NOTE / SPLIT_REFUSED lines) then the ensure lines (OPENED<TAB>id, EXISTS/CREATED).
+# Replaces the dry-run + session-open + session-ensure.sh + session-cursor chain.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="${PROJECT_ROOT:-$(cd "$HERE/../.." && pwd)}"
+export WARG_SESSION_ENSURE_RELAY=1
+exec bash "$ROOT/routines/bundle/session-ensure.sh" "" "${1:-}"

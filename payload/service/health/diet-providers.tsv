@@ -1,0 +1,10 @@
+# kit diet-provider registry: <module>\t<command>, the row shape of
+# retro-sections.tsv, but a SEPARATE table: a retro-sections row without a lane
+# is run as a daily/weekly card section, and this command prints JSON, not a
+# card line. The kit's meal card (audit step 4) reads this file, runs
+# `<command> --date D --json`, and falls back to its own target when the row is
+# absent, the command exits non-zero (3 = nothing to give) or times out.
+#
+# diet-target: the day's target with carry, the G6 floor, the settled base and
+# the owner-protein rule (daily_target.read), read-only.
+module_health	diet-target

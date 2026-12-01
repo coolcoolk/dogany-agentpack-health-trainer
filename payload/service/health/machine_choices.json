@@ -1,0 +1,160 @@
+{
+  "kinds": {
+    "dumbbell_rack": {"ko": "덤벨", "aliases": []},
+    "cable_station": {
+      "ko": "케이블 기구",
+      "aliases": [
+        "cable",
+        "cable machine",
+        "케이블"
+      ]
+    },
+    "lat_pulldown_machine": {
+      "ko": "랫 풀다운 기구",
+      "aliases": [
+        "lat pulldown",
+        "랫 풀다운",
+        "랫풀다운"
+      ]
+    },
+    "low_row_machine": {
+      "ko": "시티드 케이블 로우 기구",
+      "aliases": [
+        "seated cable row",
+        "시티드 케이블 로우"
+      ]
+    },
+    "pec_deck_machine": {
+      "ko": "펙덱 기구",
+      "aliases": [
+        "pec deck",
+        "펙덱",
+        "펙 덱"
+      ]
+    },
+    "leg_extension_machine": {
+      "ko": "레그 익스텐션 기구",
+      "aliases": [
+        "leg extension",
+        "레그 익스텐션"
+      ]
+    },
+    "lying_leg_curl_machine": {
+      "ko": "라잉 레그 컬 기구",
+      "aliases": [
+        "lying leg curl",
+        "라잉 레그 컬"
+      ]
+    },
+    "seated_leg_curl_machine": {
+      "ko": "시티드 레그 컬 기구",
+      "aliases": [
+        "seated leg curl",
+        "시티드 레그 컬"
+      ]
+    },
+    "leg_press_machine": {
+      "ko": "레그 프레스 기구",
+      "aliases": [
+        "leg press",
+        "레그 프레스"
+      ]
+    },
+    "hip_abduction_machine": {
+      "ko": "힙 외전 기구",
+      "aliases": [
+        "hip abduction",
+        "힙 외전"
+      ]
+    },
+    "hip_adduction_machine": {
+      "ko": "힙 내전 기구",
+      "aliases": [
+        "hip adduction",
+        "힙 내전"
+      ]
+    },
+    "chest_press_machine": {
+      "ko": "체스트 프레스 기구",
+      "aliases": [
+        "chest press",
+        "체스트 프레스"
+      ]
+    },
+    "shoulder_press_machine": {
+      "ko": "숄더 프레스 기구",
+      "aliases": [
+        "shoulder press",
+        "숄더 프레스"
+      ]
+    },
+    "lateral_raise_machine": {
+      "ko": "레터럴 레이즈 기구",
+      "aliases": [
+        "lateral raise machine",
+        "레터럴 레이즈 기구"
+      ]
+    },
+    "row_machine": {
+      "ko": "로우 기구",
+      "aliases": [
+        "seated row machine",
+        "시티드 로우 기구"
+      ]
+    },
+    "calf_raise_machine": {
+      "ko": "스탠딩 종아리 기구",
+      "aliases": [
+        "standing calf raise",
+        "스탠딩 카프"
+      ]
+    },
+    "seated_calf_raise_machine": {
+      "ko": "시티드 종아리 기구",
+      "aliases": [
+        "seated calf raise",
+        "시티드 카프"
+      ]
+    },
+    "crunch_machine": {
+      "ko": "복근 기구",
+      "aliases": [
+        "abdominal crunch",
+        "복근 기구"
+      ]
+    },
+    "v_squat_machine": {
+      "ko": "브이 스쿼트 기구",
+      "aliases": [
+        "v squat",
+        "브이 스쿼트"
+      ]
+    },
+    "smith_machine": {
+      "ko": "스미스 기구",
+      "aliases": [
+        "smith",
+        "스미스"
+      ]
+    },
+    "assisted_pullup_machine": {
+      "ko": "풀업 보조 기구",
+      "aliases": [
+        "assisted pullup",
+        "어시스트 풀업"
+      ]
+    },
+    "assisted_dip_machine": {
+      "ko": "딥 보조 기구",
+      "aliases": [
+        "assisted dip",
+        "어시스트 딥"
+      ]
+    }
+  },
+  "photo": "사용할 기구의 전체 모습과 무게 표시가 보이게 사진 한 장 보내주세요.",
+  "confirm": "지난번 그 기계({label})예요?",
+  "pick": "어느 기계예요?",
+  "unknown_label": "기구",
+  "pick_cable": "어느 케이블이에요?"
+}

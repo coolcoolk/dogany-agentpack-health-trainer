@@ -1,0 +1,4086 @@
+#!/usr/bin/env python3
+"""session_flow.py -- THE ledger of a live workout session (design sections 2-5).
+
+ONE entry (`step`), ONE place that computes the next screen, ONE frame out. The
+poster (emit.py) shows frames; nothing else posts a session surface. Every piece
+this module calls (cue, rest, implement, live_load) is a pure owner that posts
+nothing.
+
+States (design 3.1)
+  S1 PLAN  S2 PREP  S3 ENTRY  S4 SET_READY  S5 RESTING  S6 LIFT_DONE
+  S7 POST  S8 CLOSED          (S0 IDLE = no flow file)
+
+Events
+  flow events   start, enter, set_logged, rest_done, next_lift, undo, tap
+  owner intents (accepted in EVERY state S1-S7, design 3.2):
+                split_choose, claim, skip_lift, swap_lift, reorder, weight,
+                missing, minutes, warmup_reclass, pain, stop, question,
+                stack_unknown, stack_photo, stack_pick, correct
+  An unknown event is refused with a NAMED code (FlowError.code), never ignored.
+
+Frame (what `step` returns)
+  {version, state, lift, table, card:[lines], keyboard:[rows], say_slot:{kind,..},
+   timer:{sec,n}|None, facts:[...], repost}
+  table -> card -> keyboard is the only order (emit.py). The agent says one line
+  at most, and only when say_slot.kind is not "none"; it never restates the table,
+  card, weight, cue or next set.
+
+Memory of stated facts (R-T6/R-T7): a weight the owner named sticks for the lift,
+a weight the gym lacks never comes back (it is also taught to the venue profile),
+the start-weight line is said once per lift and never after the lift's first set.
+"""
+import json
+import math
+import os
+import re
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+S1, S2, S3, S4, S5, S6, S7, S8 = ("PLAN", "PREP", "ENTRY", "SET_READY",
+                                  "RESTING", "LIFT_DONE", "POST", "CLOSED")
+ACTIVE = (S1, S2, S3, S4, S5, S6, S7)
+
+FLOW_EVENTS = ("implement_choice", "variant_ask", "refresh", "start", "condition", "enter",
+               "set_logged", "rest_done", "next_lift", "undo", "tap", "prep", "text")
+INTENTS = ("split_choose", "claim", "skip_lift", "swap_lift", "swap_prep", "reorder",
+           "weight", "missing", "minutes", "warmup_reclass", "pain", "stop",
+           "question", "prep_equipment", "stack_unknown", "stack_photo", "fixed_bar_photo", "bar_weight_photo", "stack_pick", "correct", "capture_set",
+           "reopen_lift", "reopen_all", "repair", "rack_update", "finish_lift", "select",
+           "to_cooldown", "prep_redraw")
+
+# Korean and English kg words shared by every typed-weight parser (owner voice).
+KG_UNITS = 'kg|킬로그램|키로그램|킬로|키로'
+# An owner's end-of-session line ("집갈래", "그만할래", "오늘 여기까지"). The engine
+# matches it itself: it closes the session at once -- side steps (post blocks)
+# are skipped, unfinished lifts are not marked done, the summary goes out.
+END_LINE = re.compile(
+    r'(?:집\s*(?:에\s*)?갈\s*(?:래|게)(?:요)?|그만\s*할\s*래(?:요)?'
+    r'|오늘(?:은)?\s*여기\s*까지(?:\s*(?:할래|할게|하자))?(?:요)?)\s*[.!~]*', re.U)
+# "Let's stretch and go" mid-workout (owner 2026-11-25, AHLT-86): every lift
+# still open closes in one step and the cooldown starts. The end-of-session
+# lines above keep their own meaning (no cooldown).
+STRETCH_LINE = re.compile(
+    r"(?:(?:이제\s*)?(?:마무리\s*)?스트레칭\s*(?:하자|할래|할게|하고\s*(?:갈래|갈게|가자|끝낼래))(?:요)?"
+    r"|(?:let'?s stretch|i'?ll stretch)(?: and (?:go|leave))?)\s*[.!~]*", re.I)
+SKIP_WORDS = re.compile(r'(?:\uac74\ub108\ub6f0\uae30|\uc2a4\ud0b5)[.!]?', re.I)   # typed lift-skip words (owner 2026-11-09)
+SAY_NONE, SAY_ANSWER, SAY_LEAD, SAY_NOTICE = "none", "answer", "lead", "notice"
+ABANDON_SEC = 12 * 3600
+WARMUP_ASK_RIR = 3          # legacy fallback when the target RIR band is unknown
+DEFAULT_REST_SEC = 120
+
+
+class FlowError(Exception):
+    def __init__(self, code, detail=""):
+        Exception.__init__(self, "%s %s" % (code, detail))
+        self.code, self.detail = code, detail
+
+
+# ---------------------------------------------------------------------------
+# copy + state file
+# ---------------------------------------------------------------------------
+def _t(key, **kw):
+    try:
+        import ui_labels
+        return ui_labels.i18n(key, **kw)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _fmt(v):
+    import implement
+    return implement.fmt(v)
+
+
+def flow_dir():
+    base = (os.environ.get("LIFEKIT_HEALTH_STATE_DIR")
+            or os.path.join(HERE, "..", "..", "files", "program"))
+    return os.path.join(base, ".flow")
+
+
+def _path(sid):
+    return os.path.join(flow_dir(), "%s.json" % re.sub(r"[^A-Za-z0-9_.-]", "_", str(sid)))
+
+
+def load(sid, now=None):
+    """The session's flow state, or None (S0). A state untouched for 12 h is
+    abandoned: dropped, so a new session starts clean."""
+    from session_state import guard, identity, matches
+    if not guard(sid):
+        return None
+    try:
+        with open(_path(sid), encoding="utf-8") as fh:
+            st = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    db = (st.get('env') or {}).get('db')
+    if db and (st.get('_session_identity') or identity(db, sid)) and not matches(st, db, sid):
+        return None
+    if (now or time.time()) - float(st.get("touched", 0)) > ABANDON_SEC:
+        try:
+            os.remove(_path(sid))
+        except OSError:
+            pass
+        return None
+    if ((st.get('facts') or {}).get('prep_loads')
+            or isinstance((st.get('prep') or {}).get('primer'), dict)):
+        import step_engine
+        step_engine.migrate_flow_state(st)   # a dev.16 state resumes on the step engine
+    return st
+
+
+def save(sid, st, now=None):
+    from session_state import bind, bound, identity
+    db = (st.get('env') or {}).get('db')
+    if identity(db, sid):
+        bind(db, sid)
+        bound(st, db, sid)
+    st["touched"] = now or time.time()
+    os.makedirs(flow_dir(), exist_ok=True)
+    tmp = _path(sid) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, ensure_ascii=False)
+    os.replace(tmp, _path(sid))
+
+
+def lift_closed(sid, lift):
+    """True once the lift is finished or skipped in this session's ledger."""
+    st = load(sid)
+    return bool(st) and lift in st.get("closed", [])
+
+
+# ---------------------------------------------------------------------------
+# plan access
+# ---------------------------------------------------------------------------
+def _lift(st, name=None):
+    name = name or st.get("lift")
+    return (st.get("plan") or {}).get(name) or {}
+
+
+def _assisted(st, name=None):
+    return _lift(st, name).get("kind") == "assisted"
+
+
+def _disp(st, name):
+    import implement
+    ent = _lift(st, name)
+    if (ent.get('history_variant') or {}).get('exercise', '').startswith('smith_'):
+        # This execution inherits the related smith_machine identity; do not rebuild
+        # its approved display into a generic unilateral machine name.
+        return ent.get('display') or '스미스 시티드 카프 레이즈'
+    import ui_labels
+    # The card speaks the user's language; exercise_display defaults to Korean.
+    shown = ui_labels.exercise_display(_implement_identity(ent, name), ent.get('display'), slot=ent,
+                                       code=ui_labels.lang())
+    tempo = ui_labels.prescription_tempo(ent)
+    return shown + (' ' + tempo if tempo else '')
+
+
+def _day(st):
+    """The session's date (KST) -- half of the cue memory's key."""
+    import datetime
+    return (datetime.datetime.utcfromtimestamp(float(st.get("created") or time.time()))
+            + datetime.timedelta(hours=9)).date().isoformat()
+
+
+def _log(st, name):
+    return st["logs"].setdefault(name, [])
+
+
+def _working(st, name):
+    return [s for s in _log(st, name) if s["kind"] == "working"]
+
+
+def _warm(st, name):
+    return [s for s in _log(st, name) if s["kind"] == "warmup"]
+
+
+def typed_match(key, value):
+    from pathlib import Path
+    patterns = json.loads(Path(__file__).with_name('typed_input_patterns.json').read_text())
+    return re.fullmatch(patterns[key], str(value).strip(), re.I)
+
+
+def typed_leading_set(value):
+    """A set-like observation followed by trailing prose is still an owner
+    input that was not saved; it must not vanish from the unsaved list."""
+    from pathlib import Path
+    patterns = json.loads(Path(__file__).with_name('typed_input_patterns.json').read_text())
+    raw = str(value).strip()
+    return (re.match(patterns['load_reps_rir'], raw, re.I)
+            or re.match(patterns['load_reps'], raw, re.I)
+            or re.match(patterns['load_reps_words'], raw, re.I))
+
+
+LOAD_CONFIRM_RATIO = 2.0            # dev.12 (b): typed load > 2x the planned/last load
+DUMBBELL_MAX_PER_HAND_KG = 80.0     # dev.12 (b): absolute per-hand dumbbell bound
+
+
+def implausible_typed_load(st, name, kg):
+    """True when a typed load is far outside the lift's plausible range, so it
+    waits for the owner's confirmation before it is logged or planned from."""
+    if kg is None or not math.isfinite(float(kg)) or float(kg) <= 0:
+        return False
+    ent = _lift(st, name)
+    if ent.get('kind') in ('bodyweight', 'assisted'):
+        return False
+    if ent.get('kind') == 'dumbbell' and float(kg) > DUMBBELL_MAX_PER_HAND_KG:
+        return True
+    nxt = decide(st, name) or {}
+    refs = [r.get('kg') for r in _log(st, name)[-3:]]
+    if not (ent.get('est') or ent.get('estimate_confidence') not in (None, 'calibrated')):
+        refs += [ent.get('kg'), nxt.get('kg')]       # a planned load that is a guess is no yardstick
+    ref = max([float(v) for v in refs if v], default=0.0)
+    return ref > 0 and float(kg) > LOAD_CONFIRM_RATIO * ref
+
+
+def _heavier_rung_ahead(st, name, kg):
+    """True when a prescribed ladder warm-up heavier than `kg` exists."""
+    if kg is None:
+        return False
+    return any(w.get('kg') is not None and float(w['kg']) > float(kg)
+               for w in (_lift(st, name).get('warmups') or []))
+
+
+def typed_load_below_working(st, name, kg):
+    """True when a typed load sits below the lift's working load: a warm-up.
+
+    Every lift kind: a prescribed ladder warm-up heavier than the typed load
+    means the typed load is itself a warm-up, whatever the working load says
+    (an estimated working load can sit below the ladder's top rung, and a
+    calibration ramp's probe rows are ladder rungs too: live 2026-11-16 leg
+    curl, probes 22.5..40 kg, "35키로 12회" then "RIR 1"). R-NO-SILENT-REFILE-1116.
+    The amended row itself is on the ledger: probes count after one more.
+    """
+    ent = _lift(st, name)
+    if _heavier_rung_ahead(st, name, kg):
+        return True
+    top = decide(st, name, working_seq=1)
+    top_kg = float(top['kg'] or 0)
+    return top_kg > 0 and kg is not None and float(kg) < top_kg
+
+
+def typed_result_target(st, name, kg, rir=None, full=False):
+    """Typed observations use the lift's reserve target, never load or reps.
+
+    Without reserve, a prescribed warm-up keeps its row identity. A working
+    row waits on the existing RIR controls until reserve arrives.
+    """
+    ent = _lift(st, name)
+    active = decide(st, name)
+    # A full typed result (weight, reps and RIR in one message) sent while a
+    # prescribed warm-up is the active set is that warm-up's result: the row
+    # keeps its ladder place and its RIR; working sets are never touched
+    # (R-NO-SILENT-REFILE-1116, owner D5 2026-11-16).
+    if full and rir is not None and active and active['kind'] == 'warmup':
+        top_kg = decide(st, name, working_seq=1)['kg']
+        full = (top_kg > 0 and float(kg) < top_kg      # at/above the working load it is a working set
+                or _heavier_rung_ahead(st, name, kg))   # below a rung: still a warm-up
+    if (rir is None or full) and active and active['kind'] == 'warmup':
+        row = ent['warmups'][active['seq'] - 1]
+        return dict(active, kg=float(kg), owner_typed=True,
+                    db_seq=row.get('seq', -active['seq']))
+    target = ent.get('target_rir')
+    if not target:
+        raise FlowError('missing_rir_target', name)
+    upper = max(float(v) for v in target)
+    reserve = None if rir is None else float(str(rir).rstrip('+'))
+    working = reserve is None or (reserve <= upper and not
+        (str(rir).endswith('+') and reserve == upper))
+    if active and (active['kind'] == 'working' or reserve is not None and not full):
+        # R-NO-SILENT-REFILE-1116: the card served this row as WORKING; an
+        # off-band result goes to the set choice, never to the warm-up lane.
+        # A measured result at or above the working load, typed over a pending
+        # warm-up, is the first working set (owner 2026-10-09: its RIR decides).
+        working = True
+    seq = max((r.get('seq', 0) for r in _working(st, name)), default=0) + 1
+    nxt = dict(decide(st, name, working_seq=seq), kg=float(kg), owner_typed=True,
+               kind='working' if working else 'warmup', seq=seq, db_seq=seq)
+    if not working:
+        from flow_adapter import PREP_SEQ_BASE
+        used = [r['seq'] for r in _warm(st, name) if PREP_SEQ_BASE < r.get('seq', 0) <= 0]
+        db_seq = min([0] + used) - 1
+        nxt.update(seq=len(_warm(st, name)) + 1, db_seq=db_seq)
+    return nxt
+
+
+def _strip_exercise_prefix(raw, code, db=None, names=()):
+    """Resolve a spoken prefix through the shared catalog for any exercise."""
+    from exercise_catalog import resolve_name
+    words = str(raw).strip().split()
+    for end in range(len(words) - 1, 0, -1):
+        prefix = ' '.join(words[:end])
+        if prefix in names or resolve_name(prefix, db) == code:
+            return ' '.join(words[end:])
+    return str(raw).strip()
+
+
+def result_target(st, name, kg):
+    """Bind a reported load to its set, without recording or skipping anything.
+
+    The working target wins over an unfinished warm-up ladder, including
+    legacy calibration rows issued at the working load.
+    Otherwise a heavier planned rung keeps its own DB identity even if
+    lighter rungs were never performed.
+    """
+    nxt = decide(st, name)
+    if not nxt or nxt['kind'] != 'warmup' or kg is None:
+        return nxt
+    ent = _lift(st, name)
+    rows = ent.get('warmups') or []
+    index = nxt['seq'] - 1
+    current = rows[index]
+    target = dict(nxt, kg=float(kg), db_seq=current.get('seq', -nxt['seq']))
+    if ent.get('kind') in ('assisted', 'bodyweight'):
+        return target
+    # Owner 2026-11-09: a set at (or above) the working weight is a working set.
+    working = decide(st, name, working_seq=1)
+    if working['kg'] > 0 and float(kg) >= working['kg']:
+        return dict(working, kg=float(kg), db_seq=1)
+    for i, row in enumerate(rows[index:], index):
+        if abs(float(row['kg']) - float(kg)) < 1e-6:
+            return dict(target, seq=i + 1, db_seq=row.get('seq', -i - 1))
+    if float(kg) > float(current['kg']):
+        # An intermediate reported load is its own performed warm-up, not a
+        # completion of the lower prescription or the still-owed higher rung.
+        used = [row.get('seq', -i) for i, row in enumerate(rows, 1)]
+        used += [r['seq'] for r in ent.get('skipped_warmups') or []]
+        used += [r['seq'] for r in _warm(st, name) if r.get('seq') is not None]
+        return dict(target, db_seq=min([0] + used) - 1)
+    return target
+
+
+def _advance_warmups(st, name, kg=None, working=False, reason='heavier_log'):
+    """Close bypassed warm-ups as skipped; only real sets enter the log."""
+    ent = _lift(st, name)
+    rows = ent.get('warmups') or []
+    if not rows or (reason != 'owner_request' and not working
+                    and ent.get('kind') in ('assisted', 'bodyweight')):
+        return
+    logged = _warm(st, name)
+    done = {r.get('seq') for r in logged}
+    pending, skipped = [], ent.setdefault('skipped_warmups', [])
+    for i, row in enumerate(rows, 1):
+        seq = row.get('seq', -i)
+        if seq in done:
+            continue
+        if working or (kg is not None and float(row['kg']) < float(kg)):
+            if not any(r['seq'] == seq for r in skipped):
+                skipped.append(dict(row, seq=seq, state='skipped', reason=reason))
+        else:
+            pending.append(row)
+    # Keep the count-based cursor's completed prefix, but never manufacture a
+    # performed row for a skipped rung. Preserve check metadata on real rows.
+    by_seq = {row.get('seq', -i): row for i, row in enumerate(rows, 1)}
+    completed = [dict(by_seq.get(r.get('seq')) or {}, kg=r['kg'], reps=r['reps'],
+                      seq=r.get('seq')) for r in logged]
+    ent['warmups'] = completed + pending
+    if working:
+        ent['warmups_closed'] = True
+
+
+def _cap_warmups(st, name):
+    """Warm-ups stay below the work set, including the minimum grid point."""
+    if not name or name in st['closed'] or name not in st['plan'] or _working(st, name):
+        return
+    ent = _lift(st, name)
+    if ent.get('kind') not in ('barbell', 'dumbbell', 'stack'):
+        return
+    rows = ent.get('warmups') or []
+    done = len(_warm(st, name))
+    if done >= len(rows):
+        return
+    kg = float((decide(st, name, working_seq=1) or {}).get('kg') or 0)
+    if kg <= 0:
+        return
+    # An unmeasured lever's one-point grid is not a minimum: its warm-ups stay.
+    floor = 0 if ent.get('unmeasured_plate_grid') else min(_grid(st, name, kg) or [kg])
+    pending = rows[done:]
+    keep = [] if kg <= floor + 1e-9 else [r for r in pending if float(r['kg']) < kg - 1e-9]
+    if len(keep) != len(pending):
+        ent['warmups'] = rows[:done] + keep
+
+
+def _edit_next_warmup(st, name, kg):
+    """Owner-set load for the next pending warm-up row only (owner 2026-11-16
+    "next warm-up 60"). Later pending rungs are re-planned above it on the
+    shared barbell ramp, so the ladder stays monotonic below the work set.
+    Returns False when no warm-up is pending."""
+    ent = _lift(st, name)
+    rows = list(ent.get('warmups') or [])
+    done = len(_warm(st, name))
+    if _working(st, name) or done >= len(rows):
+        return False
+    work = float((decide(st, name, working_seq=1) or {}).get('kg') or 0)
+    kg = float(kg)
+    if not math.isfinite(kg) or kg <= 0 or (work and kg >= work - 1e-9):
+        raise FlowError('warmup_load_invalid', '%s >= work %s' % (kg, work))
+    seq = rows[done].get('seq', -(done + 1))
+    edited = dict(rows[done], kg=kg, seq=seq, owner_set=True)
+    later = [r for r in rows[done + 1:] if float(r['kg']) > kg + 1e-9]
+    bar = float(ent.get('bar_kg') or ent.get('base') or 0)
+    if ent.get('kind') == 'barbell' and work and bar and kg >= bar:
+        import light_load
+        db = (st.get('env') or {}).get('db')
+        plates = light_load.plate_inventory(db, st.get('sid'), ent.get('lattice'))
+        rungs = light_load.barbell_ramp(work, bar, plates, _grid(st, name, work), start=kg)[1:]
+        later = [dict(kg=w, reps=0) for w in rungs]
+    for i, row in enumerate(later, 1):
+        row['seq'] = seq - i
+    pending = [edited] + later
+    try:
+        import flow_adapter
+        table = flow_adapter._script('set-table')
+        full = rows[:done] + pending
+        taper = table.ramp_taper_reps(
+            [dict(weight_kg=float(r['kg']), label='bw' if r.get('seq') == 0 else 'r1') for r in full],
+            work, ent.get('reps'))
+        for row, reps in zip(pending, taper[done:]):
+            row['reps'] = int(reps)
+    except Exception:  # noqa: BLE001 -- keep the rows' own reps
+        for row in later:
+            row['reps'] = row.get('reps') or int(edited.get('reps') or 5)
+    ent['warmups'] = rows[:done] + pending
+    ent['ramp_managed'] = True
+    selected = st.get('selected_load') or {}
+    if selected.get('lift') == name and selected.get('kind') == 'warmup':
+        st.pop('selected_load', None)
+    return True
+
+
+def _remaining_order(st):
+    return [n for n in st["order"] if n not in st["closed"]]
+
+
+def _next_lift_name(st):
+    rest = [n for n in _remaining_order(st) if n != st.get("lift")]
+    return rest[0] if rest else None
+
+
+# ---------------------------------------------------------------------------
+# the load: ONE decider (facts + grid + guard)
+# ---------------------------------------------------------------------------
+def _grid(st, name, center=None):
+    """Settable weights for the lift: the dumbbell rack is the venue's (learned
+    set > learned step > default, minus gaps -- implement.venue_dumbbell_points);
+    stack points use rx-calc's shared reader; other implements use their step,
+    minus learned gaps."""
+    import implement
+    ent = _lift(st, name)
+    kind = ent.get("kind")
+    if ent.get('unmeasured_plate_grid'):
+        return [float(center)] if center and center > 0 else []
+    gaps = set(st["facts"]["gaps"].get(name, []))
+    if kind == implement.DUMBBELL:
+        pts = implement.venue_dumbbell_points(db_path=(st.get("env") or {}).get("db"),
+                                               session_id=st.get("sid"))
+    else:
+        lattice = ent.get("lattice") or {}
+        step = float(ent.get("step") or (5.0 if kind == implement.BARBELL else 2.5))
+        base = float(ent.get("base", 20.0 if kind == implement.BARBELL else 0))
+        top = max(float(ent.get("kg") or 0) * 2,
+                  float(center or 0) + 2 * step, 200.0)
+        if lattice.get("type") == "points" or lattice.get("plate_offsets"):
+            import flow_adapter
+            lattice = dict(lattice, gaps=list(gaps) + list(lattice.get("gaps") or []))
+            rx = flow_adapter._script("rx-calc")
+            pts = rx._lattice_points(lattice, top=top) if lattice.get("plate_offsets") else rx._lattice_points(lattice)
+        else:
+            pts = [round(base + step * k, 4) for k in range(int((top - base) // step) + 1)
+                   if base + step * k > 0]
+    return [p for p in pts if p not in gaps] or pts
+
+
+def _snap(st, name, kg, prefer="up"):
+    pts = _grid(st, name, kg)
+    if prefer == "down":
+        return min(pts, key=lambda p: (abs(p - kg), p))
+    return min(pts, key=lambda p: (abs(p - kg), -p))
+
+
+def decide(st, name, working_seq=None):
+    """The next set of `name`: {kind, kg, reps, display, seq} or None when the
+    lift has ended -- no load line is ever composed after that (R-E9/R-L1)."""
+    import implement
+    if name in st["closed"]:
+        return None
+    ent = _lift(st, name)
+    kind = ent.get("kind")
+    warm_done = len(_warm(st, name))
+    warms = ent.get("warmups") or []
+    if working_seq is None and warm_done < len(warms) and not _working(st, name):
+        w = warms[warm_done]
+        kg, reps, sk = float(w["kg"]), int(w.get("reps") or 5), "warmup"
+        seq = warm_done + 1
+    else:
+        sk, seq = "working", working_seq or max((r.get('seq', i) for i, r in enumerate(_working(st, name), 1)), default=0) + 1
+        target = (ent.get("targets") or {}).get(str(seq))
+        stated = st["facts"]["weights"].get(name)
+        ov = ent.get('projection_override') or {}
+        import rep_targets
+        adapted = rep_targets.adaptation(ent, seq)
+        if adapted and (ov.get('observed_capacity') or ov.get('capacity_from_seq')):
+            stated = None  # a prior observation cannot replace this set's prescription
+        if (stated is None and kind == implement.ASSISTED and not ent.get('kg')
+                and not (target and target[0])):
+            # Legacy ledgers keep the owner's counterweight outside the
+            # zero-load program slot, before the first set has any facts.
+            stated = ent.get('external_weight')
+            if stated is None:
+                stated = (ent.get('projection_override') or {}).get('weight_kg')
+        kg = float(stated if stated is not None else ent.get("kg") or 0)
+        reps = int(ent.get("reps") or 8)
+        adj = ent.get("preparation_adaptation") or {}
+        if seq in adj.get("set_seqs", []):
+            if stated is None:
+                kg = float(adj.get("weight_kg") or kg)
+            reps = int(adj.get("target_reps") or reps)
+        if target is not None:
+            kg = float(stated if stated is not None else target[0] or 0)
+            reps = int(target[1] or reps)
+        if (target is None and stated is None and seq not in adj.get("set_seqs", []) and kg
+                and kind not in (implement.ASSISTED, implement.BODYWEIGHT)):
+            kg = _snap(st, name, kg, "down")        # the prescription lands on THIS gym's grid
+    no_heavier = False
+    selected = st.get('selected_load') or {}
+    if (working_seq is None and selected.get('lift') == name
+            and selected.get('kind') == sk and selected.get('seq') == seq):
+        kg = selected['kg']
+    elif sk == "working":
+        ov = ent.get("projection_override") or {}
+        if (not adapted and ov.get("observed_capacity")
+                and seq >= int(ov.get("capacity_from_seq") or 1)):
+            import flow_adapter
+            import live_load
+            ov = live_load.capacity_override(flow_adapter._script("rx-calc"), ent, ov,
+                                             points=_grid(st, name, kg))
+            if ("no_heavier" in ov and ov.get("weight_kg") is not None
+                    and ov.get("reps") is not None):
+                kg, reps = float(ov["weight_kg"]), int(ov["reps"])
+                no_heavier = ov["no_heavier"]
+    if ent.get('unmeasured_plate_grid'):
+        no_heavier = False  # an unknown increment is not a measured maximum
+    import rep_targets
+    rep_slot = rep_targets.for_set(ent, seq) if sk == 'working' else ent
+    rr = rep_targets.band(rep_slot, reps) if sk == 'working' else [reps, reps]
+    if sk == 'working':
+        # An accepted keep choice serves its own band. Code projections still
+        # stay inside the plan band when no owner choice is active.
+        reps = rep_targets.clamp(rep_slot, reps)
+    # A registered assist stack is just as discrete as every other pin stack.
+    # Keep its counterweight positive internally, but snap every source of a
+    # prescription (base, warm-up, target, adaptation, or selected override)
+    # before any table/card surface can render it.  _snap preserves the shared
+    # nearest-point convention: ties go to the larger pin value.
+    lattice = ent.get('lattice') or {}
+    registered_stack = kind == implement.STACK and (lattice.get('type') == 'points' or lattice.get('machine'))
+    if kg and not st.get('selected_load') and not (st.get('pending') or {}).get('reps') and (kind in (implement.ASSISTED, implement.DUMBBELL) or registered_stack):
+        kg = _snap(st, name, kg)
+    if kind in (implement.ASSISTED, implement.BODYWEIGHT):
+        shown = implement.wt_text(kind, kg if kg else None)
+    elif kg:
+        shown = implement.display(kind, kg, exercise=_implement_identity(ent, name), bar_kg=ent.get('bar_kg'), loading_method=ent.get('loading_method'), mass_unknown=ent.get('bar_mass_unknown', False))
+    else:
+        shown = _t("health.flow.wt_open")       # no weight on file: never a made-up "0kg"
+    return {"kind": sk, "kg": kg, "reps": reps, "rep_range": list(rr),
+            "display": shown, "seq": seq,
+            "no_heavier": no_heavier,
+            "wt_plain": _t("health.flow.btn.weight", kg=_fmt(kg)) if kg else shown}
+
+
+def _implement_identity(ent, name):
+    from movement_semantics import get
+    identity = ent.get('cue_name') or name
+    from exercise_identity import resolve
+    return identity if resolve(identity).get('equipment') else None
+
+
+def _rest_sec(st, name):
+    return int(_lift(st, name).get("rest_sec") or DEFAULT_REST_SEC)
+
+
+# ---------------------------------------------------------------------------
+# rendering: table, keyboard, cards
+# ---------------------------------------------------------------------------
+COMMIT_TAPS = frozenset((
+    'rir', 'complete', 'prep', 'prep_start', 'post_start', 'preparation_skip',
+    'enter', 'next_lift', 'condition', 'fatigue', 'gear', 'plates', 'implement', 'variant',
+    'increase', 'swap_program', 'swap_today', 'add_scope', 'load_change',
+    'warmup_reclass', 'keep_working', 'stop', 'swap_lift', 'cardio_choice',
+    'resume_skipped', 'continue_planned', 'bar_weight_unknown',
+    'bar_kind', 'bar_kind_unknown', 'fixed_bar_weights_unknown',
+))
+
+
+def _cb(sid, st, event, arg="", frame_version=None, commit=None):
+    version = st["version"] + 1 if frame_version is None else frame_version
+    data = "flow|%s|%s|%s|%s" % (sid, version, event, arg)
+    is_commit = event in COMMIT_TAPS if commit is None else commit
+    # `|c` locks the WHOLE keyboard at the bridge until our card edit arrives;
+    # `|p` replaces only the tapped row. Every set-card tap (weight, reps, RIR)
+    # is `|c`: nothing can interleave (owner 2026-11-23 07:59). Only the RIR tap
+    # (or a plain warm-up's reps) writes a row.
+    data += '|c' if is_commit else '|p'
+    # Never truncate a routing key or its transport flag (Telegram counts bytes).
+    if len(data.encode('utf-8')) > 64:
+        raise FlowError('callback_too_long', event)
+    return data
+
+
+def _quote(lines):
+    """A cue's lines as ONE blockquote under the card's title line (owner
+    2026-10-13 06:44): every line, so the quote reads as a single block."""
+    return ["> %s" % ln for ln in lines if ln]
+
+
+TIP_MILESTONES = (30,)      # owner 2026-10-29: tip rides the 30s marker
+
+
+def _attach_tip(sid, st, tip, seq, rest_sec):
+    """An unconsumed tip rides the 30s marker, or rest-done for rests <=30s.
+
+    The later approved post-set card may consume it first (21-FINAL).
+    """
+    lines = [ln for ln in (tip or {}).get("lines", [])[:1] if ln]
+    avail = [m for m in TIP_MILESTONES if m < int(rest_sec or 0)]
+    if not lines:
+        return
+    if not avail:                  # rest <= 30s: no marker exists; rest-done carries it
+        st["rest"]["tip"] = {"text": "\n".join(lines), "at": "done", "sent": False}
+        return
+    st["rest"]["tip"] = {"text": "\n".join(lines), "at": 30, "sent": False}
+
+
+def tip_line(text):
+    """Plain `팁: <tip>` line (marker second line, rest-done line)."""
+    return _t("health.flow.tip_line", tip=text)
+
+
+def take_done_tip(st, raw=False):
+    """The rest-DONE `팁:` line for a rest with no 60/30s marker, once, or None."""
+    tip = (st.get("rest") or {}).get("tip")
+    if not tip or tip.get("sent") or tip.get("at") != "done":
+        return None
+    tip["sent"] = True
+    return tip["text"] if raw else tip_line(tip["text"])
+
+
+def take_tip(st, milestone):
+    """The tip text to append to the rest milestone message `milestone`
+    ("⏱ N초 전 ..."), once, or None. Legacy unsent 60s assignments also wait
+    for the 30s marker."""
+    tip = (st.get("rest") or {}).get("tip")
+    m = re.match(r"\s*\u23f1\s*(\d+)\ucd08 \uc804", milestone or "")
+    if not tip or tip.get("sent") or not m:
+        return None
+    n = int(m.group(1))
+    if n == 30 and tip["at"] in (30, 60):
+        return tip_line(tip["text"])
+    return None
+
+
+def _btn(text, data):
+    return {"text": text, "callback_data": data}
+
+
+# The frame carries a slot, not a table: set-table is the ONE table builder and
+# flow_adapter.post fills the slot with its render (drops it when that fails).
+TABLE_SLOT = "\u2063table"
+
+
+def _weight_row(sid, st, name, nxt, window=None):
+    """Q1 (owner 2026-10-09): the weight the engine chose, circled, among its
+    neighbours on this gym's grid. One tap overrides it (event `weight`)."""
+    if not nxt or _lift(st, name).get("kind") == "bodyweight":
+        return []
+    import implement
+    assisted = _lift(st, name).get("kind") == implement.ASSISTED
+    kg = nxt["kg"]
+    pts = _grid(st, name, kg)
+    if nxt.get('kind') == 'warmup' and _lift(st, name).get('kind') == implement.BARBELL:
+        import load_policy
+        coarse = load_policy.rules()['check']['easy_barbell_step_kg']
+        pts = [p for p in pts if abs(p / coarse - round(p / coarse)) < 1e-9]
+    if not kg:
+        # Item 19 (owner 2026-11-01, the button wall): no estimate means no
+        # basis, and a rack of every grid point is not one. The family estimate
+        # (swap_recommendation.estimate_family) supplies the centre when there
+        # is any basis; without one the weight is typed, never a button wall.
+        return []
+    if _lift(st, name).get('unmeasured_plate_grid'):
+        # The lever's sled and step are unknown, but plates still go on in
+        # pairs: offer one pair down and up of 2.5 kg a side (AHLT-80).
+        pts = sorted({p for p in (kg - 5, kg, kg + 5) if p > 0})
+    if kg not in pts:
+        pts = sorted(pts + [kg])
+    i = pts.index(kg)
+    # At a grid edge (an always-estimate start on the grid minimum, owner
+    # 2026-11-01) the row still shows three buttons: the window slides inward.
+    first = max(0, min(i - 1, len(pts) - 3))
+    near = list(window) if window and kg in window else pts[first:first + 3]
+    if _lift(st, name).get('stack_pending'):
+        # Unregistered pins: neighbours would invent a grid (owner
+        # 2026-11-16 07:48, 45/50/55 on a 5/15/25 stack). Offer the estimate.
+        near = [kg]
+    def label(p):
+        if assisted:
+            return ('● ' if p == kg else '') + _fmt(p) + 'kg'
+        plain = _t("health.flow.btn.weight", kg=_fmt(p))
+        return ("●" + plain) if p == kg else plain
+    return [[_btn(label(p),
+                  _cb(sid, st, "weight", _fmt(p), commit=True)) for p in near]]
+
+
+def _set_keyboard(sid, st, name, nxt, window=None):
+    if not nxt:
+        return []
+    import ui_labels
+    if ui_labels.prescription_is_hold(_lift(st, name)):
+        if st.get('hold_timer') == [name, nxt['seq']]:
+            return []
+        return [[_btn(_set_prompt(_lift(st, name), nxt, (st.get('env') or {}).get('db')), _cb(sid, st, 'hold_start'))]]
+    if st.get('set_choice'):
+        return _choice_keyboard(sid, st)
+    if not nxt['kg'] and _lift(st, name).get('kind') not in ('bodyweight', 'assisted'):
+        return _weight_row(sid, st, name, nxt)
+    rows = _weight_row(sid, st, name, nxt, window) + _reps_keyboard(sid, st, nxt)
+    # Warm-ups commit on reps at RIR 4+; only a working row asks RIR.
+    if _plain_warmup(_lift(st, name), nxt):
+        return rows
+    return rows + _rir_keyboard(sid, st)
+
+
+def _reps_window(st, nxt):
+    """The five reps the card's reps row shows."""
+    return [int(b['callback_data'].split('|')[4])
+            for b in _reps_keyboard('-', st, nxt)[0]]
+
+
+def _next_target_reps(nxt):
+    """The count preselected inside the next card's served rep band."""
+    return int(nxt['reps'])
+
+
+def _reps_keyboard(sid, st, nxt):
+    import rep_targets
+    reps = _next_target_reps(nxt)
+    # Owner 2026-11-11 06:02: center all five consecutive buttons on ●,
+    # independently of the prescription band; slide upward only below 1.
+    selected = int((st.get('pending') or {}).get('reps', reps))
+    window = rep_targets.button_window(selected)
+    buttons = [_btn(('● ' if r == selected else '')
+                    + _t('health.flow.btn.reps', n=r),
+                    _cb(sid, st, 'reps', str(r), commit=True)) for r in window]
+    return [buttons]
+
+
+def _reasoned(c):
+    """AHLT-84 / owner 2026-11-26 13:37: a rep/RIR raise or lower ask states
+    its reason. Assisted loads, holds and band-less lifts keep their copy."""
+    return bool(c.get('reason'))
+
+
+def _choice_ask(st):
+    c = st['set_choice']
+    if _reasoned(c):
+        why = c['reason']
+        down = c['next_kg'] < c['kg']
+        return '%s\n%s' % (
+            _t('health.flow.choice.why_target', reps=why['reps'], rir=why['rir'],
+               done_reps=why['done_reps'], done_rir=why['done_rir']),
+            _t('health.flow.choice.why_' + ('down' if down else 'up'),
+               kg=_choice_kg(st, c['next_kg'])))
+    if c.get('first_easy'):
+        return _t('health.flow.choice.first_easy')
+    if c.get('direction', 'up') == 'up':
+        return _t('health.flow.choice.ask_up')
+    return _t('health.flow.choice.ask_' + c.get('direction', 'up'),
+              a=c.get('more_lo', c['reps']), b=c.get('more_hi', c['reps']))
+
+
+def _choice_kg(st, kg):
+    """A choice button's load: assist keeps its minus display (-25 -> '-25')."""
+    return ('-' + _fmt(kg)) if _assisted(st) else _fmt(kg)
+
+
+def _choice_keyboard(sid, st):
+    """Owner #16 order: keep / working + change / warm-up + change."""
+    c = st['set_choice']
+    change = 'lighter' if c.get('direction') == 'down' else 'heavier'
+    next_kg = _choice_kg(st, c['next_kg'] if 'next_kg' in c else c['heavier'])
+    n = len(_working(st, st['lift']))
+    if _reasoned(c):
+        way = 'down' if c['next_kg'] < c['kg'] else 'up'
+        rows = [[_btn(_t('health.flow.choice.btn_' + way, kg=next_kg),
+                      _cb(sid, st, 'load_change'))],
+                [_btn(_t('health.flow.choice.btn_keep', kg=_choice_kg(st, c['kg'])),
+                      _cb(sid, st, 'keep_working'))]]
+        if way == 'up' and n == 1:
+            # Owner 13:37: only set 1 offers to re-file it as a warm-up.
+            rows.append([_btn(_t('health.flow.choice.btn_warmup_up', kg=next_kg),
+                              _cb(sid, st, 'warmup_reclass'))])
+        return rows
+    keep = [_btn(_t('health.flow.choice.more', kg=_choice_kg(st, c['kg']),
+                    n=n,
+                    reps=_prescription_reps(st, st['lift']),
+                    rir=_prescription_rir(st, st['lift'])), _cb(sid, st, 'keep_working'))]
+    if change == 'lighter':
+        # A too-hard set is never re-filed as a warm-up: keep or step down.
+        return [keep, [_btn(_t('health.flow.choice.lighter', kg=next_kg),
+                            _cb(sid, st, 'load_change'))]]
+    if c.get('first_easy'):
+        return [keep, [_btn(_t('health.flow.choice.heavier', kg=next_kg),
+                            _cb(sid, st, 'warmup_reclass'))]]
+    return [keep,
+            [_btn(_t('health.flow.choice.working_change_heavier', kg=next_kg, n=n),
+                  _cb(sid, st, 'load_change'))],
+            [_btn(_t('health.flow.choice.heavier', kg=next_kg),
+                  _cb(sid, st, 'warmup_reclass'))]]
+
+
+def _rir_db(st):
+    return (st.get("env") or {}).get("db")
+
+
+def _rir_keyboard(sid, st):
+    """Owner 2026-10-30: the working row is RIR 0 through RIR 4+."""
+    import ui_labels
+    buttons = [_btn(label,
+                    _cb(sid, st, 'rir', '4+' if v == '4' else v))
+               for label, v in ui_labels.rir_buttons(_rir_db(st))]
+    return [buttons]
+
+
+def _rir_ask(sid, st):
+    """THE RIR ask (health.rir.ask.rir, owner 2026-10-11) + the explainer for
+    the owner's first sessions -- ui_labels.rir_ask_text, one copy for every path."""
+    import ui_labels
+    return ui_labels.rir_ask_text(_rir_db(st), os.path.dirname(flow_dir()), sid)
+
+
+def _rir_shown(st, rir, lower_bound=False):
+    import ui_labels
+    return "-" if rir is None else ui_labels.rir_value(
+        ui_labels.observed_rir(dict(rir=rir, rir_is_lower_bound=lower_bound)), _rir_db(st))
+
+
+def _target_band(st, name, s=None):
+    """The served numbered rep target and the lift's RIR band."""
+    ent = _lift(st, name)
+    tr = ent.get("target_rir") or []
+    target = (s or {}).get("target_reps")
+    if target is None:
+        nxt = decide(st, name, working_seq=int((s or {}).get("seq") or len(_working(st, name)) or 1))
+        target = nxt["reps"] if nxt else ent.get("reps")
+    import rep_targets
+    rr = (s or {}).get('target_rep_range') or rep_targets.band(ent, target)
+    try:
+        lo, hi = int(rr[0]), int(rr[-1])
+        rlo, rhi = int(tr[0]), int(tr[-1])
+    except (TypeError, ValueError, IndexError):
+        return None
+    return (lo, hi), (rlo, rhi)
+
+
+def effort_verdict(st, name, s):
+    """How one logged working set compares with the target, reps AND RIR
+    together (owner 2026-10-19 R10: 33 x 20 @RIR 3 against 15 @RIR 0-1 is far
+    easier than the RIR alone says). None without a RIR or a target."""
+    if s.get("kind") != "working" or s.get("rir") is None:
+        return None
+    band = _target_band(st, name, s)
+    if band is None:
+        return None
+    (lo, hi), (_rlo, rhi) = band
+    capacity = int(s['reps']) + int(s['rir'])
+    low, high = lo + _rlo, hi + rhi
+    if low <= capacity <= high:
+        return 'on'
+    if capacity < low:
+        return 'harder'
+    return 'much_easier' if capacity - high >= 5 else 'easier'
+
+
+def _goal_text(st, name, s):
+    (lo, hi), (rlo, rhi) = _target_band(st, name, s)
+    goal = (_t("health.flow.goal_range", lo=lo, hi=hi) if lo != hi
+            else _t("health.flow.goal_one", n=lo))
+    rir = "%d-%d" % (rlo, rhi) if rlo != rhi else "%d" % rlo
+    return goal, rir
+
+
+def _effort_line(st, name, s):
+    """The reply states reps AND RIR against the target (R10)."""
+    verdict = effort_verdict(st, name, s)
+    if verdict is None:
+        return None
+    goal, rir_t = _goal_text(st, name, s)
+    import ui_labels
+    shown = _rir_shown(st, s.get("rir"), s.get("rir_is_lower_bound"))
+    return _t("health.flow.effort." + verdict, reps=int(s["reps"]),
+              rir=shown, p="은" if ui_labels._has_final(shown) else "는",
+              goal=goal, rt=rir_t)
+
+
+def _pace(st, name, s, nxt):
+    """R12: one coherent way to reach the target at the SAME weight after an
+    easier-than-target set -- more reps, or a slower tempo -- never "reps + push
+    to RIR 0-1". None when the weight changes or the set was not easier."""
+    verdict = effort_verdict(st, name, s)
+    if (verdict not in ("easier", "much_easier") or not nxt
+            or nxt["kind"] != "working" or abs(nxt["kg"] - float(s["kg"])) > 1e-6):
+        return None
+    (lo, hi), (rlo, rhi) = _target_band(st, name)
+    if lo + rlo <= int(s['reps']) + int(s['rir']) <= hi + rhi:
+        return None  # the next served band is already achieved; no extra push
+    top = hi
+    spare_lo, spare_hi = int(s["rir"]) - rhi, int(s["rir"]) - rlo
+    a, b = int(s["reps"]) + max(spare_lo, 1), int(s["reps"]) + max(spare_hi, 1)
+    if a <= top:
+        b = min(b, top)
+        return _t("health.flow.pace.reps", a=a, b=b) if a != b else \
+            _t("health.flow.pace.reps_one", n=a)
+    return _t("health.flow.pace.tempo", n=top)
+
+
+def _next_line(st, name, rest=True):
+    nxt = decide(st, name)
+    if not nxt:
+        return None
+    from rest import fmt_sec
+    tail = _t("health.flow.next_rest", rest=fmt_sec(_rest_sec(st, name))) if rest else ""
+    if nxt["kind"] != "working":
+        # R4: the card follows the table's FIRST UNLOGGED row, set-up and ramp
+        # rows included -- never the working weight while a ramp row is owed.
+        # The line names the kind (warm-up) and never borrows working RIR/rest.
+        line = _t('health.flow.next_warm', wt=nxt['display'], reps=nxt['reps'])
+    else:
+        line = _t('health.flow.next', lift=_disp(st, name), wt=_prescription_weight(st, name, nxt),
+                  reps=_prescription_reps(st, name, nxt), rir=_prescription_rir(st, name), rest=tail)
+    line = '**%s**' % line
+    if nxt.get("no_heavier"):
+        line += "\n" + _t("health.live.next.no_heavier")
+    delta = _plate_line(st, name, nxt)
+    return (delta + '\n' if delta else '') + line
+
+
+def _plate_line(st, name, nxt):
+    if _lift(st, name).get('bar_mass_unknown') or _lift(st, name).get('loading_method') == 'fixed':
+        return ''
+    if not nxt or _lift(st, name).get('kind') != 'barbell' or not st.get('env', {}).get('db'):
+        return ''
+    import flow_adapter as A
+    rows = _log(st, name)
+    import implement
+    bar = _lift(st, name).get('bar_kg')
+    previous = rows[-1]['kg'] if rows else (bar if bar is not None else implement.BAR_KG)
+    return A._script('set-arm').plate_cue_line(st['env']['db'], name, nxt['kg'],
+                                              'standard', prev_weight=previous, bar_kg=bar)
+
+
+def _rep_slot(st, name, nxt):
+    """The units of the lift with the exact band served by this decision."""
+    import rep_targets
+    ent = _lift(st, name)
+    rr = nxt.get('rep_range') or (rep_targets.band(ent, nxt['reps'])
+                                 if nxt.get('kind') == 'working'
+                                 else [nxt['reps'], nxt['reps']])
+    return dict(ent, rep_range=rr, owner_rep_range=None)
+
+
+def _prescription_reps(st, name, nxt=None):
+    import ui_labels
+    ent = _lift(st, name)
+    nxt = nxt or decide(st, name)
+    text = (ui_labels.prescription_reps(_rep_slot(st, name, nxt), nxt['reps'])
+            if nxt else ui_labels.prescription_reps(ent, ent.get('reps')))
+    if ent.get('last_set_max') and (not nxt or nxt.get('kind') == 'working'):
+        text += ' \u00b7 ' + _t('health.progression.last_set_max')
+    return text
+
+
+def _prescription_weight(st, name, nxt):
+    # Keep plate/per-hand/assist units; a pin's prescription is simply its kg.
+    return nxt['wt_plain'] if _lift(st, name).get('kind') == 'stack' else nxt['display']
+
+
+def _prescription_rir(st, name):
+    import ui_labels
+    ent = _lift(st, name)
+    if ui_labels.prescription_is_hold(ent):
+        return ''
+    return ui_labels.prescription_rir(ent.get('target_rir') or [_target_rir_text(st, name)],
+                                      (st.get('env') or {}).get('db'))
+
+
+def _target_rir_text(st, name):
+    import live_load
+    tr = _lift(st, name).get('target_rir') or [live_load.rules()['band']['rir_default']]
+    return str(tr[0]) if tr[0] == tr[-1] else '%s-%s' % (tr[0], tr[-1])
+
+
+def _target_effort_text(st, name):
+    import ui_labels
+    db = (st.get('env') or {}).get('db')
+    value = _target_rir_text(st, name)
+    return ('RIR ' + value if ui_labels.rir_mode(db) == 'rir'
+            else ui_labels.rir_value(value, db))
+
+
+def _record_line(st, name, s, seq):
+    import implement
+    ent = _lift(st, name)
+    kind = ent.get("kind")
+    shown = (implement.wt_text(kind, s["kg"] if s["kg"] else None)
+             if kind in ("assisted", "bodyweight") else
+             implement.display(kind, s["kg"], exercise=_implement_identity(ent, name), bar_kg=ent.get('bar_kg'), loading_method=ent.get('loading_method'), mass_unknown=ent.get('bar_mass_unknown', False)) if s["kg"] else _t("health.flow.wt_open"))
+    if s["kind"] == "warmup":
+        return _t("health.flow.record_warmup", lift=_disp(st, name), wt=shown, reps=s["reps"])
+    return _t("health.flow.record", lift=_disp(st, name), set=seq, wt=shown,
+              reps=s["reps"], rir=_rir_shown(st, s.get("rir"), s.get("rir_is_lower_bound")))
+
+
+# ---------------------------------------------------------------------------
+# frame assembly
+# ---------------------------------------------------------------------------
+def table_projection(st, name):
+    """Shared table inputs, including the conservative first-record guide."""
+    targets = {str(n): (decide(st, name, working_seq=n) or {})
+               for n in range(1, int(_lift(st, name).get('sets') or 0) + 1)}
+    return json.loads(json.dumps(dict(entry=_lift(st, name), logs=_log(st, name), targets=targets)))
+
+
+_SKIP_LABEL = re.compile(u"\uac74\ub108|\uc2a4\ud0b5|skip", re.IGNORECASE)
+
+
+def _guard_prep_skip(st, keyboard):
+    """R-SKIP1: decided by what the card is (the ledger holds a prep card:
+    mat prep, lift primer, warm-up or any future one), never by which builder
+    made it. Skip is chat-only, so no button may route to or be labelled a skip."""
+    if st.get('state') != S2 or not st.get('prep'):
+        return
+    for row in keyboard or []:
+        for b in row:
+            if ('|preparation_skip|' in b.get('callback_data', '')
+                    or _SKIP_LABEL.search(b.get('text', ''))):
+                raise FlowError('prep_skip_button', 'preparation cards carry no skip button (R-SKIP1)')
+
+
+def _frame(sid, st, card, keyboard=None, say=None, timer=None, table_for=None,
+           facts=None, repost=False):
+    """Bump the version and build the frame. The ledger is saved by the caller
+    (step) after this returns, so a frame is never emitted for an unsaved state."""
+    _guard_prep_skip(st, keyboard)
+    st["version"] += 1
+    name = table_for if table_for is not None else st.get("lift")
+    table = TABLE_SLOT if (table_for is not None and name in st["plan"]) else None
+    projection = None
+    if table_for is not None and name in st['plan']:
+        projection = table_projection(st, name)
+        if name not in st['closed'] and st.get('env', {}).get('db'):
+            import flow_adapter
+            projection['decision_line'] = flow_adapter._script('set-table').load_decision_line(
+                sid, name, override=projection['entry'].get('projection_override') or {})
+    return {"version": st["version"], "state": st["state"], "lift": st.get("lift"),
+            "table": table, "card": [c for c in card if c],
+            "projection": projection,
+            "keyboard": keyboard or [],
+            "say_slot": say or {"kind": SAY_NONE},
+            "timer": timer, "facts": facts or [], "repost": repost}
+
+
+def _pending_swap(st, name):
+    return next((r for r in reversed(st.get('swaps') or [])
+                 if r['new'] == name and not r.get('decision')), None)
+
+
+BAR_QUESTIONS = frozenset(('bar_kind_question', 'fixed_bar_weights_question', 'bar_weight_question'))
+
+
+def _bar_entry_offer(sid, st, name, entering=False):
+    # A saved question cannot leave condition/prep or interrupt another lift.
+    if st.get('prep') or (not entering and
+            (st['state'] != S3 or st.get('lift') != name)):
+        return None
+    import ui_labels
+    import equipment_registry as ER
+    import machine_capture as MC
+    from exercise_identity import resolve
+    if not name or name in st['closed'] or not entering and st['state'] in (S7, S8):
+        for key in BAR_QUESTIONS:
+            st.pop(key, None)
+        return None
+    db = (st.get('env') or {}).get('db')
+    if not db:
+        return None
+    ent = _lift(st, name)
+    equipment = resolve(name, slot=ent).get('equipment')
+    gym = MC.session_gym(db, sid)
+    if equipment not in ER.FREE_BARS or gym is None:
+        return _bar_weight_offer(sid, st, name)
+    ent['bar_gym'] = gym
+    method = ER.bar_loading(db, gym, equipment, slot=ent)
+    bundle = ui_labels._bundle(ui_labels.lang())
+    rec = ER.equipment_facts(db, gym, equipment)
+    key = None
+    template = None
+    if not method:
+        template = bundle.get('health.gear.bar_kind_ask')
+        if (isinstance(template, dict) and all(template.get(k) for k in ('text', *ER.BAR_KINDS))
+                and (st.get('bar_kind_question') or not rec.get('bar_kind_asked'))):
+            key = 'bar_kind_question'
+    else:
+        changed = ent.get('loading_method') != method
+        ent['loading_method'] = method
+        if method == 'fixed':
+            st.pop('bar_weight_question', None)
+            ent.pop('bar_kg', None)
+            ent.pop('base', None)
+            ent.pop('step', None)
+            if int(sid) not in rec.get('sessions', []):
+                ER.record_bar(db, gym, equipment, loading_method=method, sid=sid)
+            ent['lattice'] = ER.bar_lattice(db, sid, name, equipment, slot=ent)
+            if changed:
+                _rebuild_bar_load(sid, st, name)
+            template = bundle.get('health.gear.fixed_bar_weights_ask')
+            if (isinstance(template, str) and template and not ent['lattice']['points']
+                    and (st.get('fixed_bar_weights_question') or not rec.get('fixed_bar_weights_asked'))):
+                key = 'fixed_bar_weights_question'
+    if key:
+        for other in BAR_QUESTIONS - {key}:
+            st.pop(other, None)
+        if not st.get(key):
+            ER.record_bar(db, gym, equipment, asked=('bar_kind_asked' if key == 'bar_kind_question' else 'fixed_bar_weights_asked'))
+        st[key] = dict(lift=name, gym=gym, equipment=equipment)
+        st.update(lift=name, state=S3, pending=None, rest=None)
+        params = dict(lift=_disp(st, name), equipment=_t('health.exercise.equipment.' + equipment),
+                      bar=_t('health.exercise.equipment.' + equipment))
+        if key == 'bar_kind_question':
+            rows = [[_btn(template[k].format(**params), _cb(sid, st, 'bar_kind', k))] for k in ER.BAR_KINDS]
+            text = template['text'].format(**params)
+            unknown = 'bar_kind_unknown'
+        else:
+            rows = []
+            text = template.format(**params)
+            unknown = 'fixed_bar_weights_unknown'
+        rows.append([_btn(_t('health.plan.c_tools_unknown'), _cb(sid, st, unknown))])
+        return _frame(sid, st, [text], rows, facts=[key])
+    for key in ('bar_kind_question', 'fixed_bar_weights_question'):
+        st.pop(key, None)
+    unknown = (rec.get('bar_load_unknown')
+               or (not method and rec.get('bar_kind_asked')
+                   and bundle.get('health.gear.bar_kind_ask')))
+    offer = None if unknown else _bar_weight_offer(sid, st, name)
+    if offer is not None:
+        return offer
+    # A missing or declined tare answer cannot authorize an assumed tare. Kind-unknown
+    # answers and fixed racks also use this same measured-total calibration.
+    lat = ER.bar_lattice(db, sid, name, equipment, slot=ent)
+    if method != 'fixed' and (rec.get('bar_load_unknown')
+            or (not method and rec.get('bar_kind_asked') and bundle.get('health.gear.bar_kind_ask'))
+            or (method == 'plate_loaded' and lat is None
+            and bundle.get('health.gear.bar_kind_ask'))):
+        if not rec.get('bar_load_unknown'):
+            ER.record_bar(db, gym, equipment, asked='bar_load_unknown', sid=sid)
+        import flow_adapter
+        lat = flow_adapter._script('rx-calc').resolve_lattice(dict(ent, name=name), db, sid)[0]
+        ent['bar_mass_unknown'] = True
+        ent.pop('bar_kg', None)
+        ent['lattice'] = lat
+        if lat.get('base') is not None:
+            ent.update(base=lat['base'], step=lat['step'])
+            ent.pop('bar_calibration', None)
+        elif not _log(st, name):
+            _clear_bar_estimate(st, name)
+    elif method == 'fixed' and not ent.get('lattice', {}).get('points'):
+        _clear_bar_estimate(st, name)
+    elif lat is not None and lat.get('base') is not None:
+        import flow_adapter
+        lat = flow_adapter._script('rx-calc').resolve_lattice(dict(ent, name=name), db, sid)[0]
+        ent.pop('bar_mass_unknown', None)
+        ent.pop('bar_calibration', None)
+        ent.update(lattice=lat, base=lat['base'], step=lat['step'], bar_kg=lat['base'])
+    return None
+
+
+def _clear_bar_estimate(st, name):
+    ent = _lift(st, name)
+    for key in ('bar_kg', 'base', 'step', 'targets', 'estimate', 'start_formula',
+                'start_rung', 'projection_override', 'preparation_adaptation'):
+        ent.pop(key, None)
+    ent.update(kg=None, est=False, warmups=[], bar_calibration=True)
+    st['facts']['weights'].pop(name, None)
+    st.pop('selected_load', None)
+    st.pop('set_choice', None)
+
+
+def _bar_calibration_frame(sid, st, name):
+    st.update(lift=name, state=S3, pending=None, rest=None, prep=None)
+    return _frame(sid, st, [_t('health.flow.entry_head', lift=_disp(st, name)),
+                            _t('health.swap.ask')], facts=['bar_calibration'])
+
+
+def _observe_bar_load(sid, st, name, kg):
+    import equipment_registry as ER
+    from exercise_identity import resolve
+    import flow_adapter as A
+    ent = _lift(st, name)
+    equipment = resolve(name, slot=ent).get('equipment')
+    db = (st.get('env') or {}).get('db')
+    if not db or equipment not in ER.FREE_BARS:
+        return
+    rec = ER.record_bar_load(db, sid, name, equipment, kg, slot=ent)
+    if not rec:
+        return
+    lat = ER.bar_lattice(db, sid, name, equipment, slot=ent)
+    if lat is not None:
+        ent['lattice'] = lat
+        if lat.get('anchor_only'):
+            # Resolve through rx-calc so the owner's light plates refine step.
+            lat = A._script('rx-calc').resolve_lattice(dict(ent, name=name), db, sid)[0]
+            ent.update(lattice=lat, base=lat['base'], step=lat['step'], bar_mass_unknown=True)
+        ent.pop('bar_calibration', None)
+
+
+def _rebuild_bar_load(sid, st, name):
+    import flow_adapter as A
+    ent = _lift(st, name)
+    rx = A._script('rx-calc')
+    if ent.get('loading_method') == 'fixed':
+        for key in ('bar_kg', 'base', 'step'):
+            ent.pop(key, None)
+    ent.pop('lattice', None)
+    ent.pop('bar_calibration', None)
+    ent['lattice'] = rx.resolve_lattice(dict(ent, name=name), st['env']['db'], sid)[0]
+    origin = ent.get('swap_origin')
+    if origin:
+        import swap_recommendation
+        old_ent = dict(st['plan'].get(origin['old']) or {}, **origin['entry'])
+        swap_recommendation.apply(ent, old_ent, origin['old'], name, st['env']['db'], sid, None, rx, ent)
+        A.plan_swap_warmups(st['env']['db'], sid, name, ent)
+    else:
+        for key in ('start_formula', 'start_rung', 'estimate', 'targets'):
+            ent.pop(key, None)
+        ent['warmups'] = []
+        if ent.get('kg') and ent['lattice'].get('points'):
+            ent['kg'] = rx.snap_to_lattice(ent['kg'], ent['lattice'])
+        elif ent.get('est'):
+            ent['kg'] = None
+        A.estimate_now(st, name)
+    ent.pop('recommendation_shown', None)
+
+
+def _answer_bar_kind(sid, st, method, now):
+    import equipment_registry as ER
+    q = st.pop('bar_kind_question', None)
+    if not q:
+        raise FlowError('bar_kind_not_pending')
+    if not method:
+        ER.record_bar(st['env']['db'], q['gym'], q['equipment'], asked='bar_load_unknown', sid=sid)
+    if method:
+        if method not in ER.BAR_KINDS:
+            raise FlowError('bad_bar_kind')
+        ER.record_bar(st['env']['db'], q['gym'], q['equipment'], loading_method=method, sid=sid)
+        _lift(st, q['lift'])['loading_method'] = method
+        _rebuild_bar_load(sid, st, q['lift'])
+    return _begin_lift(sid, st, q['lift'], now)
+
+
+def _answer_fixed_bar_weights(sid, st, points, now):
+    import equipment_registry as ER
+    q = st.get('fixed_bar_weights_question')
+    if not q:
+        raise FlowError('fixed_bar_weights_not_pending')
+    if points is not None:
+        try:
+            ER.record_bar(st['env']['db'], q['gym'], q['equipment'], loading_method='fixed', points=points, sid=sid)
+        except (TypeError, ValueError):
+            raise FlowError('bad_fixed_bar_weights')
+        _rebuild_bar_load(sid, st, q['lift'])
+    st.pop('fixed_bar_weights_question', None)
+    return _begin_lift(sid, st, q['lift'], now)
+
+
+def _bar_weight_offer(sid, st, name):
+    """Ask at load entry only; absent local approved copy preserves legacy flow.
+
+    No English fallback can activate another locale's question.
+    """
+    import ui_labels
+    template = ui_labels._bundle(ui_labels.lang()).get('health.gear.bar_weight_ask')
+    if not template or not name or name in st['closed']:
+        st.pop('bar_weight_question', None)
+        return None
+    import equipment_registry as ER
+    import machine_capture as MC
+    from exercise_identity import resolve
+    db = (st.get('env') or {}).get('db')
+    if not db:
+        return None
+    equipment = resolve(name, slot=_lift(st, name)).get('equipment')
+    gym = MC.session_gym(db, sid)
+    if (equipment not in ('ez_bar', 'smith_machine', 'barbell') or gym is None
+            or ER.bar_loading(db, gym, equipment, slot=_lift(st, name)) == 'fixed'
+            or equipment == 'barbell' and ER.bar_loading(db, gym, equipment, slot=_lift(st, name)) != 'plate_loaded'):
+        return None
+    if ER.bar_lattice(db, sid, name, equipment, slot=_lift(st, name)) is not None:
+        st.pop('bar_weight_question', None)
+        return None
+    pending = st.get('bar_weight_question')
+    if not pending or pending.get('lift') != name:
+        if ER.equipment_facts(db, gym, equipment).get('bar_weight_asked'):
+            return None
+        ER.note_bar_weight_asked(db, gym, equipment)
+        st['bar_weight_question'] = dict(lift=name, gym=gym, equipment=equipment)
+    st.update(lift=name, state=S3, pending=None, rest=None)
+    question = template.format(lift=_disp(st, name),
+                               equipment=_t('health.exercise.equipment.' + equipment),
+                               bar=_t('health.exercise.equipment.' + equipment))
+    rows = [[_btn(_t('health.plan.c_tools_unknown'),
+                  _cb(sid, st, 'bar_weight_unknown'))]]
+    return _frame(sid, st, [question], rows, facts=['bar_weight_question'])
+
+
+def _answer_bar_weight(sid, st, args, now):
+    import equipment_registry as ER
+    import flow_adapter as A
+    question = st.get('bar_weight_question')
+    if not question:
+        raise FlowError('bar_weight_not_pending')
+    name = question['lift']
+    ent = _lift(st, name)
+    if args.get('kg') is not None:
+        kg = float(args['kg'])
+        if not math.isfinite(kg) or kg < 0:
+            raise FlowError('bad_bar_weight')
+        db = st['env']['db']
+        # Reuse this resource's existing total-load increment; no inventory guess.
+        rx = A._script('rx-calc')
+        lat, _ = rx.resolve_lattice(dict(ent, name=name), db, sid)
+        step = rx._lattice_step(lat) if lat else None
+        if lat and lat.get('plate_offsets'):
+            step = (lat.get('base', 0), lat['plate_period'])
+        ER.record_equipment(db, question['gym'], question['equipment'], kg,
+                            step[1] if step else 2.5)
+        ent.pop('lattice', None)
+        lat, _ = rx.resolve_lattice(dict(ent, name=name), db, sid)
+        ent.update(lattice=lat, base=kg, bar_kg=kg)
+        origin = ent.get('swap_origin')
+        if origin:
+            import swap_recommendation
+            old_ent = dict(st['plan'].get(origin['old']) or {}, **origin['entry'])
+            swap_recommendation.apply(ent, old_ent, origin['old'], name, db, sid,
+                                      None, rx, ent)
+            A.plan_swap_warmups(db, sid, name, ent)
+        else:
+            for key in ('start_formula', 'start_rung', 'estimate', 'targets'):
+                ent.pop(key, None)
+            ent['warmups'] = []
+            if ent.get('est'):
+                ent['kg'] = None
+            A.estimate_now(st, name)
+        ent.pop('recommendation_shown', None)
+    elif question['equipment'] in ER.FREE_BARS:
+        ER.record_bar(st['env']['db'], question['gym'], question['equipment'], asked='bar_load_unknown', sid=sid)
+    st.pop('bar_weight_question', None)
+    return _begin_lift(sid, st, name, now)
+
+
+def _stack_ask(st, name):
+    """The photo ask for an unregistered pin stack, or None once said.
+
+    Owner 2026-11-25 07:47: asked every time the lift is entered, as its own
+    message (never beside the reps ask), with the machines of the same class
+    already on record. Owner 2026-11-16: never a gate; the set stays playable
+    on the estimate and a registered photo re-snaps the pending rows."""
+    ent = _lift(st, name)
+    if not ent.get('stack_pending') or ent.get('stack_asked'):
+        return None
+    ent['stack_asked'] = True
+    import equipment_registry
+    import machine_capture
+    db = (st.get('env') or {}).get('db')
+    known = equipment_registry.same_class_labels(
+        db, machine_capture.session_gym(db, st.get('sid')),
+        _implement_identity(ent, name) or name)
+    return '\n'.join([_t('health.swap.stack_photo', name=_disp(st, name))]
+                     + ['• ' + label for label in known])
+
+
+def _stack_photo_frame(sid, st, name, lead=None):
+    import flow_adapter
+    st['facts']['stacks'][name] = {'state': 'unknown'}
+    flow_adapter.estimate_now(st, name)
+    _cap_warmups(st, name)
+    nxt = decide(st, name)
+    card = [lead] if isinstance(lead, str) else list(lead or [])
+    ask = _stack_ask(st, name)
+    playable = bool(nxt and nxt['kg'])
+    if playable:
+        card = _after(card, _set_card(st, name, nxt))
+    elif ask:
+        card.append(ask)
+    fr = _frame(sid, st, card, _set_keyboard(sid, st, name, nxt), table_for=name)
+    if ask and playable:
+        fr['notice'] = [ask]
+    return fr
+
+
+def _swap_program_frame(sid, st, lead=None):
+    """A load/stack answer precedes this independent program question."""
+    import swap_recommendation
+    name = st['lift']
+    ent = _lift(st, name)
+    rec = dict(_pending_swap(st, name))
+    # The program slot still names the chain's first lift (AHLT-83).
+    if rec.get('origin') and rec.get('origin_display'):
+        rec.update(old=rec['origin'], old_display=rec['origin_display'])
+    import ui_labels
+    from exercise_identity import resolve
+    for role in ('old', 'new'):
+        slot = _lift(st, rec[role])
+        identity = resolve(_implement_identity(slot, rec[role]), slot=slot)
+        rec[role + '_display'] = ui_labels.exercise_laterality_name(
+            rec[role + '_display'], identity.get('laterality'))
+    card = list(lead) if isinstance(lead, list) else ([lead] if lead else [])
+    question = [_t('health.flow.swap_ask' if _ends_open(rec['new_display'])
+                   else 'health.flow.swap_ask_euro', new=rec['new_display'])]
+    if ent.get('swap_check') and not ent.get('recommendation_shown') and ent.get('kg'):
+        # The program question below already says "<new> changed"; the
+        # recommendation's own "changed" line would say it twice in one card
+        # (owner 2026-11-16 07:48, R-NO-DUP-QUESTION-1116).
+        changed = swap_recommendation.i18n('health.swap.changed', name=ent.get('display'))
+        card = [line for line in swap_recommendation.lines(ent)[:2]
+                if line != changed] + card
+        ent['recommendation_shown'] = True
+    question += _quote([st.get('split') or '',
+                       '• %s → %s' % (rec['old_display'], rec['new_display'])])
+    # emit already supports a separate decision message. Only its own answer
+    # buttons are active; set entry resumes after that answer.
+    yes = _t('health.flow.btn.swap_program')
+    if rec.get('recommend'):
+        yes += _t('health.flow.btn.recommended')
+    fr = _frame(sid, st, card or question, [], table_for=name)
+    if card:
+        fr['decision'] = question
+    fr['keyboard'] = [[_btn(yes, _cb(sid, st, 'swap_program', frame_version=fr['version']))],
+                      [_btn(_t('health.flow.btn.swap_today'),
+                            _cb(sid, st, 'swap_today', frame_version=fr['version']))]]
+    return fr
+
+
+def _logged_working_card(sid, st, name, s, seq, nxt, tip):
+    """Owner-confirmed set end (2026-11-09 08:16): returns (done block, next
+    card). The done block and the next-set card are separate messages."""
+    coaching = (_t('health.live.next.no_heavier') if nxt.get('no_heavier') else
+                (st.get('pace') or {}).get(name) or next(iter(tip.get('lines') or []), None))
+    view = dict(style='logged', rest=s.get('kind') == 'working', coaching=coaching)
+    return ('\n'.join(_done_block(st, name, s, seq)),
+            _logged_next_card(sid, st, name, nxt, view))
+
+
+def _shown_load(st, name, nxt, entry=True):
+    """The set card's load bullet text for `nxt` -- the ONE place it is built."""
+    import implement
+    ent = _lift(st, name)
+    if ent.get('kind') == 'stack':
+        return '%skg' % _fmt(nxt['kg'])
+    shown = implement.display(ent.get('kind'), nxt['kg'], exercise=_implement_identity(ent, name),
+                              bar_kg=ent.get('bar_kg'), loading_method=ent.get('loading_method'),
+                              mass_unknown=ent.get('bar_mass_unknown', False))
+    return (nxt.get('display') or shown) if entry else shown
+
+
+def _card_with_load(st, name, nxt, card):
+    """The issued card with its load line (and plate cue) and its reps line
+    following the selection -- the engine's reps for that load, the same count
+    the reps rail marks; the tip and the ask stay as issued. None when the card
+    has no set block to edit."""
+    out = list(card or [])
+    for i, item in enumerate(out):
+        lines = item.split('\n')
+        head = next((k for k, ln in enumerate(lines) if ln.startswith('\u27a1\ufe0f ')), None)
+        if head is None:
+            continue
+        bullet = next((k for k in range(head + 1, len(lines)) if lines[k].startswith('\u00b7 ')), None)
+        if bullet is None:
+            return None
+        lines[bullet] = '\u00b7 ' + _shown_load(st, name, nxt)
+        if bullet + 1 < len(lines) and lines[bullet + 1].startswith('\u00b7 ') and nxt.get('reps'):
+            import ui_labels
+            lines[bullet + 1] = '\u00b7 ' + (
+                ui_labels.prescription_reps(dict(_lift(st, name), rep_range=[nxt['reps']] * 2), nxt['reps'])
+                if nxt.get('kind') == 'warmup' else _prescription_reps(st, name, nxt))
+        delta = _plate_line(st, name, nxt)
+        if bullet - head == 2:
+            lines[head + 1:bullet] = [delta] if delta else []
+        elif delta:
+            lines.insert(head + 1, delta)
+        out[i] = '\n'.join(lines)
+        return out
+    return None
+
+
+def _logged_next_card(sid, st, name, nxt, view):
+    """Owner-authored 2026-10-30 next-set card, preserving explicit line breaks.
+
+    Entry, repair, rest completion and set logs share this builder.
+    Warm-up and working logs retain the owner 2026-11-01 held
+    warmup-card-shape: next head -> bullets -> rest -> tip -> ask.  21-FINAL:
+    the next-set bullets attach to the tip, then one blank line, then the ask.
+    There is no second one-line next row."""
+    import implement
+    import ui_labels
+    from rest import fmt_sec
+    ent = _lift(st, name)
+    next_warm = nxt.get('kind') == 'warmup'
+    entry = view.get('style') == 'entry'
+    bar = next_warm and (_lift(st, name).get('warmups') or [{}] * nxt['seq'])[nxt['seq'] - 1].get('seq') == 0
+    lines = [_t('health.flow.logged.next_warmup_bar' if bar else
+                'health.flow.logged.next_warmup' if next_warm else 'health.flow.logged.next',
+                lift=_disp(st, name), n=_warm_no(st, name, bar, 1) if next_warm else nxt['seq'])]
+    delta = _plate_line(st, name, nxt)
+    if delta:
+        lines.append(delta)
+    shown = _shown_load(st, name, nxt, entry)
+    reps = (ui_labels.prescription_reps(dict(ent, rep_range=[nxt['reps']] * 2), nxt['reps'])
+            if next_warm and not entry else _prescription_reps(st, name, nxt))
+    bullets = [shown, reps]
+    if not next_warm and not ui_labels.prescription_is_hold(ent):
+        bullets.append(_target_effort_text(st, name))
+    lines += [_t('health.flow.logged.bullet', text=b) for b in bullets]
+    if view.get('rest'):
+        # Only a working set arms a rest (R-E12); a warm-up never shows one.
+        lines.append(_t('health.flow.logged.rest', rest=fmt_sec(_rest_sec(st, name))))
+    if view.get('coaching'):
+        lines.append(_t('health.flow.logged.tip', tip=view['coaching']))
+    if (entry and ent.get('warmup_unavailable') and not next_warm
+            and not _working(st, name) and not ent.get('warmups_closed')):
+        lines.append(_t('health.flow.warmup_unavailable'))
+    db = (st.get('env') or {}).get('db')
+    lines += ['', _set_prompt(ent, nxt, db)]
+    explain = (not next_warm if entry else not _plain_warmup(ent, nxt)) and not (
+        nxt and nxt.get('kind') == 'warmup')
+    if (explain and not ui_labels.prescription_is_hold(ent)
+            and ui_labels.rir_mode(db) == 'rir'
+            and ui_labels.rir_explainer_due(os.path.dirname(flow_dir()), sid)):
+        lines.append(_t('health.flow.logged.gloss'))
+    return '\n'.join(lines)
+
+
+def _warm_no(st, name, bar=False, ahead=0):
+    """A warm-up's number in done order, the table's w1, w2. The empty-bar rung
+    is the table's "set" row: it has no number (0), so no two rungs share one.
+    The one numbering for the table, the card and the done line."""
+    return 0 if bar else sum(1 for r in _warm(st, name) if r.get('seq') != 0) + ahead
+
+
+def _done_block(st, name, s, seq):
+    """Owner 2026-11-09 08:16: head and one detail line; warm-ups omit RIR.
+    The next card alone states the target."""
+    import implement
+    import ui_labels
+    ent = _lift(st, name)
+    if ent.get('kind') in ('assisted', 'bodyweight'):
+        shown = implement.wt_text(ent.get('kind'), s['kg'] if s['kg'] else None)
+    elif ent.get('kind') == 'stack':
+        shown = '%skg' % _fmt(s['kg'])
+    else:
+        shown = implement.display(ent.get('kind'), s['kg'], exercise=_implement_identity(ent, name), bar_kg=ent.get('bar_kg'), loading_method=ent.get('loading_method'), mass_unknown=ent.get('bar_mass_unknown', False))
+    bullets = [shown, ui_labels.prescription_reps(
+        dict(ent, rep_range=[s['reps'], s['reps']]), s['reps'])]
+    if s.get('kind') != 'warmup' and not ui_labels.prescription_is_hold(ent):
+        value = ui_labels.observed_rir(s)
+        db = _rir_db(st)
+        bullets.append('RIR ' + value if ui_labels.rir_mode(db) == 'rir'
+                       else ui_labels.rir_value(value, db))
+    head = ('health.flow.logged.head' if s.get('kind') != 'warmup' else
+            'health.flow.logged.head_warmup' if seq else 'health.flow.logged.head_warmup_bar')
+    return [_t(head, lift=_disp(st, name), n=seq),
+            _t('health.flow.logged.done_bullet', text=' · '.join(bullets))]
+
+
+def _current_frame(sid, st, lead=None):
+    """Re-render the current screen (stale tap, correct, weight change)."""
+    import flow_adapter
+    if st.get('prep_swap'):
+        import prep_swap
+        return prep_swap.frame(sid, st, lead)
+    if st.get('prep'):
+        return _prep_frame(sid, st, lead)
+    if st['state'] == S1:
+        return _on_start(sid, st, {}, time.time())
+    if st.get('equipment_resolution'):
+        import flow_adapter
+        return flow_adapter.equipment_choice_frame(sid, st)
+    if any(st.get(key) for key in BAR_QUESTIONS):
+        question = next(st[key] for key in BAR_QUESTIONS if st.get(key))
+        offer = _bar_entry_offer(sid, st, question['lift'])
+        if offer is not None:
+            return offer
+    if st.get('skipped_offer'):
+        offer = _skipped_offer(sid, st, st['skipped_offer'].get('lead'))
+        if offer is not None:
+            return offer
+    if st.get('plate_question'):
+        return _plate_question_frame(sid, st)
+    if (st.get('prep') or {}).get('gear_question'):
+        return _prep_frame(sid, st)
+    name = st.get('lift')
+    if name and _lift(st, name).get('bar_calibration') and not _log(st, name) and not st['facts']['weights'].get(name):
+        return _bar_calibration_frame(sid, st, name)
+    if (name and _lift(st, name).get('stack_pending') and not _lift(st, name).get('stack_asked')
+            and not (decide(st, name) or {}).get('kg')):
+        return _stack_photo_frame(sid, st, name, lead)
+    # A swapped-in lift skipped before any set owes no program question (QA
+    # 2026-11-25): it is never raised later out of place. Resuming the lift
+    # and finishing its sets asks it in its own turn.
+    if (name in st['closed'] and _pending_swap(st, name)
+            and (name not in st.get('skipped', []) or _working(st, name))):
+        return _swap_program_frame(sid, st, lead)
+    if st.get('set_choice'):
+        return _frame(sid, st, [_choice_ask(st)], _choice_keyboard(sid, st))
+    if _increase_pending(st, name):
+        return _increase_frame(sid, st, name)
+    if st.get("variant"):
+        import entry_setup
+        question = entry_setup.question(st["env"]["db"], sid, name, _disp(st, name),
+                                        slot=_lift(st, name))
+        if question:
+            return _variant_frame(sid, st, question, lead)
+    if name:
+        import flow_adapter
+        flow_adapter.estimate_now(st, name)   # always estimate (owner 2026-11-01)
+        _cap_warmups(st, name)
+    nxt = decide(st, name) if name else None
+    card = [lead]
+    if nxt and (nxt['kg'] or _lift(st, name).get('kind') in ('bodyweight', 'assisted')):
+        # A loaded-hand choice made mid-lift reaches the very next card as its tip.
+        import cue
+        side_tip = cue.take_side_tip(sid, _lift(st, name).get('cue_name') or name) if name else None
+        # a re-render of the live card keeps the tip it was issued with
+        side_tip = side_tip or _card_tip((st.get('current_frame') or {}).get('card'))
+        card = _after(card, _set_card(st, name, nxt, tip=side_tip))
+    fr = _frame(sid, st, card, _set_keyboard(sid, st, name, nxt) if st["state"] in (S3, S4, S5) else [],
+                table_for=name, repost=True)
+    return flow_adapter.add_scope_frame(sid, st, fr)
+
+
+def _card_tip(card):
+    """The tip text of an issued set card (the one `health.flow.logged.tip`
+    line), or None."""
+    head, _, tail = _t('health.flow.logged.tip', tip='\0').partition('\0')
+    for item in card or []:
+        for line in str(item).split('\n'):
+            if line.startswith(head) and line.endswith(tail) and len(line) > len(head) + len(tail):
+                return line[len(head):len(line) - len(tail) if tail else None]
+    return None
+
+
+def _plain_warmup(ent, nxt):
+    """Every warm-up row commits on its reps (no RIR row, no check row)."""
+    return bool(nxt and nxt.get('kind') == 'warmup')
+
+
+def _set_prompt(ent, nxt, db_path=None):
+    import ui_labels
+    if ui_labels.prescription_is_hold(ent):
+        import flow_adapter
+        return flow_adapter._script('set-arm').HOLD_SET_NEXT_BTN % (nxt['seq'], nxt['reps'])
+    if nxt and nxt.get('kind') == 'warmup':
+        # Owner 2026-11-12 14:49: every warmup card asks the reps only.
+        text = _t('health.flow.set_ask.warmup')
+    else:
+        text = _t('health.flow.logged.ask')
+    return text if ui_labels.rir_mode(db_path) == 'rir' else text.replace('RIR', ui_labels.rir_word(db_path))
+
+
+def _after(card, block):
+    """Append a set-card block under a lead-in with the one blank line between
+    (empty list items are filtered from frames, so the blank rides the text)."""
+    card = [c for c in card if c]
+    if not card:
+        return list(block)
+    return card[:-1] + [card[-1] + '\n\n' + block[0]] + list(block[1:])
+
+
+def _set_card(st, name, nxt, tip=None):
+    """Render the current target through the shared next-set card builder."""
+    pending = st.get('pending') or {}
+    if (nxt['kind'] == 'warmup' and pending.get('kind') == 'warmup'
+            and pending.get('seq') == nxt['seq']):
+        nxt = dict(nxt, reps=pending['reps'], rep_range=[pending['reps']] * 2)
+    return [_logged_next_card(st['sid'], st, name, nxt,
+                              dict(style='entry', coaching=tip))]
+
+
+def _new_state(sid, args, now):
+    plan = {}
+    order = []
+    for ent in args.get("lifts") or []:
+        ent = dict(ent)
+        plan[ent["name"]] = ent
+        order.append(ent["name"])
+    return {"sid": sid, "version": int(args.get('version_floor', 0)), "state": S1, "lift": None, "plan": plan,
+            "order": order, "closed": [], "logs": {}, "rest": None,
+            "pending": None, "split": args.get("split"), "free": bool(args.get("free")),
+            "claim": None, "minutes": None, "created": now,
+            "env": dict(args.get("env") or {}),
+            "said": {"start_weight": [], "pain": []},
+            "facts": {"weights": {}, "gaps": {}, "stacks": {}, "pain": [], "questions": 0}}
+
+
+# ---------------------------------------------------------------------------
+# step: the one entry
+# ---------------------------------------------------------------------------
+def step(sid, event, args=None, now=None):
+    """Apply one event to the session ledger and return the Frame to show.
+    Raises FlowError with a named code for an unknown event or a violated gate."""
+    args = args or {}
+    now = now or time.time()
+    if event not in FLOW_EVENTS and event not in INTENTS:
+        raise FlowError("unknown_event", event)
+    st = load(sid, now)
+    if st is None:
+        if event != "start":
+            raise FlowError("no_session", "send event=start first")
+        st = _new_state(sid, args, now)
+    elif event == "start":
+        raise FlowError("already_started", str(sid))
+    if st.get('repair') and event != 'repair':
+        raise FlowError('repair_in_progress', str(sid))
+    if event == 'tap' and int(args.get('ver', st['version'])) != st['version']:
+        return stale_tap(sid, st, args)
+    if st["state"] == S8 and event not in ("claim", "reopen_lift", "question", "stop",
+                                            "reopen_all") and not (
+            event == "undo" and (args or {}).get("seq") is not None):
+        raise FlowError("session_closed", str(sid))
+    if st.get("env") and event != "prep":
+        import flow_adapter
+        # A just-committed row must reach the handler as an event, not a replay.
+        flow_adapter.refresh_prescriptions(st, restore_warmups=event != 'set_logged')
+        _cap_warmups(st, st.get('lift'))
+    tap_identity = tap_key(args, st['version']) if event == 'tap' else None
+    handler = globals().get("_on_" + event)
+    lift_before = st.get('lift')
+    frame = handler(sid, st, args, now)
+    if event in ('enter', 'next_lift') and (st.get('step') or {}).get('last_done'):
+        # candidate B: the last prep set's done quote leads the lift's card
+        last = st['step'].pop('last_done')
+        if not frame.get('done'):
+            frame['done'] = [last]
+    if st.get('lift') != lift_before and st.get('lift'):
+        # When each lift's card opened: a typed lift command sent before it
+        # belongs to the previous lift (owner 2026-11-09 08:21). Delivery
+        # later moves the stamp to the time the card reached the owner.
+        st['lift_prev'] = lift_before
+        st.setdefault('lift_since', {})[st['lift']] = now
+        st.pop('lift_delivered', None)
+    import ui_labels
+    frame["keyboard"] = ui_labels.keyboard_rows(frame.get("keyboard") or [])
+    if event == 'tap' and 'prescribed_completion' not in frame.get('facts', []):
+        st['last_applied_tap'] = tap_identity
+    if frame.get('card'):
+        st['current_frame'] = frame
+    save(sid, st, now)
+    return frame
+
+
+class _Lock(object):
+    """One writer at a time per session: a tap, a set-add hook and the detached
+    rest-done worker can all call `step` in the same second."""
+    def __init__(self, sid):
+        self.sid = sid
+        self.fh = None
+
+    def __enter__(self):
+        import fcntl
+        os.makedirs(flow_dir(), exist_ok=True)
+        self.fh = open(_path(self.sid) + ".lock", "a")
+        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        import fcntl
+        try:
+            fcntl.flock(self.fh, fcntl.LOCK_UN)
+        finally:
+            self.fh.close()
+
+
+def locked_step(sid, event, args=None, now=None):
+    """`step` under the session lock -- the entry every live caller uses."""
+    # Post controls always take the post lock before the flow lock, including
+    # an owner stop that entered through flow rather than session-post.
+    stopping = event == 'stop' or (event == 'tap' and (args or {}).get('event') == 'stop')
+    if stopping and not (args or {}).get('post_stopped'):
+        import flow_adapter
+        mod = flow_adapter._script('session-post')
+        import post_blocks as PB
+        with mod.post_lock(sid):
+            with _Lock(sid):
+                flow = load(sid, now)
+                if event == 'tap' and flow and int((args or {}).get('ver', flow['version'])) != flow['version']:
+                    return step(sid, event, args, now)
+                state = PB.read(sid)
+                if state is not None:
+                    PB.stop(state, now)
+                    PB.write(state)
+                return step(sid, event, dict(args or {}, post_stopped=True), now)
+    with _Lock(sid):
+        return step(sid, event, args, now)
+
+
+def add_lifts(sid, entries, env=None, now=None):
+    """Register plan entries the ledger does not hold yet (a free session's
+    lift, a lift added mid-session). Not an owner event: no frame, no version.
+    Returns the names added."""
+    with _Lock(sid):
+        st = load(sid, now)
+        if st is None:
+            raise FlowError("no_session", "send event=start first")
+        added = []
+        for ent in entries:
+            ent = dict(ent)
+            if ent["name"] in st["plan"]:
+                continue
+            st["plan"][ent["name"]] = ent
+            st["order"].append(ent["name"])
+            added.append(ent["name"])
+        if env:
+            st.setdefault("env", {}).update(env)
+        save(sid, st, now)
+        return added
+
+
+def show(sid):
+    st = load(sid)
+    if st is None:
+        return None
+    return {"state": st["state"], "version": st["version"], "lift": st.get("lift"),
+            "closed": st["closed"], "order": st["order"], "facts": st["facts"],
+            "rest": st["rest"], "logs": st["logs"]}
+
+
+# ---- flow events ----------------------------------------------------------
+def _on_start(sid, st, args, now):
+    st["state"] = S1
+    n = len(st["order"])
+    st['implement_question'] = args.get('implement_question', st.get('implement_question'))
+    st['start_card'] = args.get('start_card', st.get('start_card'))
+    move = args.get('start_move') or st.get('start_move') or {}
+    st['start_move'] = move
+    # A saved pre-2026-11-01 ledger may still hold the opening implement ask;
+    # new opens never set it (the halo's own prep card asks, flow_adapter).
+    question = st['implement_question']
+    if question:
+        kb = [[_btn(label, _cb(sid, st, 'implement', choice))]
+              for choice, label in question['choices']]
+        return _frame(sid, st, [question['say']], kb)
+    card = list(move.get('lines') or st.get('start_card') or
+                [_t('health.flow.plan', split=st.get('split') or '', n=n)])
+    if move.get('say'):
+        card.append(('> ' if move.get('say_quote') else '') + move['say'])
+    choices = move.get('choices') or []
+    if choices:
+        kb = [[_btn(c['label'], _cb(sid, st, 'fatigue', c['pick']))] for c in choices]
+    else:
+        card.append(_t('health.start.condition_question'))
+        kb = _condition_keyboard(sid, st)
+    return _frame(sid, st, card, kb)
+
+
+def _on_implement_choice(sid, st, args, now):
+    """Resume today's start flow after the pre-mat implement question."""
+    if not st.get('implement_question') or args.get('choice') not in ('dumbbell', 'kettlebell'):
+        raise FlowError('implement_choice_not_pending', str(args.get('choice')))
+    st['implement_question'] = None
+    return _on_start(sid, st, args, now)
+
+
+def _condition_keyboard(sid, st):
+    return [[_btn(_t('health.start.condition_pain'), _cb(sid, st, 'condition', 'pain'))],
+            [_btn(_t('health.start.condition_fatigue'), _cb(sid, st, 'condition', 'fatigue'))],
+            [_btn(_t('health.start.condition_clear'), _cb(sid, st, 'condition', 'clear'))]]
+
+
+def _on_condition(sid, st, args, now):
+    """Owner 2026-07-31 / buttons 2026-08-22: condition is a distinct turn."""
+    choice = args.get('choice')
+    if choice == 'show':
+        return _frame(sid, st, [_t('health.start.condition_question')],
+                      _condition_keyboard(sid, st))
+    if choice == 'clear' and st['order']:
+        return _on_enter(sid, st, {'lift': st['order'][0]}, now)
+    if choice == 'pain':
+        return _frame(sid, st, [_t('health.start.condition_pain_route')], [])
+    if choice == 'fatigue':
+        return _frame(sid, st, [_t('health.start.condition_fatigue_route')], [])
+    raise FlowError('bad_condition', str(choice))
+
+
+def _plate_question_frame(sid, st):
+    # An older persisted ledger may still contain the retired entry gate.
+    st.pop('plate_question', None)
+    return _begin_lift(sid, st, st['lift'], time.time())
+
+
+def _entry_plates(sid, st, name):
+    # Plate availability is deferred until workout wrap-up (owner 11:36).
+    import training_gear as gear
+    db = st.get('env', {}).get('db')
+    if db:
+        gear.queue_blocked(db, sid, _lift(st, name))
+    return None
+
+
+def _begin_lift(sid, st, name, now):
+    """S3 ENTRY: table + FULL cue (once) + the start-weight line (once) + what
+    to do now + the first set's keyboard."""
+    import cue
+    import entry_setup
+    import flow_adapter
+    # Query the existing prep gate before entry questions have side effects.
+    # post() delivers the owed drill outside the flow lock; this empty frame
+    # is internal and never becomes the owner's next action.
+    if flow_adapter.entry_prep_pending(sid, st, name):
+        st.update(lift=name, state=S3, pending=None, rest=None)
+        return _frame(sid, st, [], facts=['entry_prep_pending'])
+    st['prep'] = None
+    st.pop('skipped_offer', None)
+    for key in BAR_QUESTIONS:
+        if (st.get(key) or {}).get('lift') != name:
+            st.pop(key, None)
+    import machine_capture
+    execution_name = ((_lift(st, name).get('history_variant') or {}).get('exercise')
+                      or name)
+    if machine_capture.stack_entry_pending(_lift(st, name),
+            (st.get('env') or {}).get('db'), sid, execution_name,
+            flow_adapter._script('rx-calc')):
+        # Unregistered pins never gate the entry: the normal entry below
+        # carries the estimate guide plus the one photo ask (_stack_ask).
+        st['facts']['stacks'][name] = {'state': 'unknown'}
+    offer = _bar_entry_offer(sid, st, name, entering=True)
+    if offer is not None:
+        return offer
+    if _lift(st, name).get('bar_calibration') and not _log(st, name):
+        return _bar_calibration_frame(sid, st, name)
+    db = (st.get("env") or {}).get("db")
+    question = entry_setup.question(db, sid, name, _disp(st, name),
+                                    slot=_lift(st, name)) if db else None
+    if question:
+        return _on_variant_ask(sid, st, dict(question, lift=name), now)
+    st.pop("variant", None)
+    st['lift'], st['state'] = name, S3
+    st.pop('set_choice', None)
+    st.pop('selected_load', None)
+    st['pending'] = None
+    st['rest'] = None
+    st["prep"] = None
+    plate_frame = _entry_plates(sid, st, name)
+    if plate_frame:
+        return plate_frame
+    if _increase_pending(st, name):
+        return _increase_frame(sid, st, name)
+    import flow_adapter
+    flow_adapter.estimate_now(st, name)       # always estimate (owner 2026-11-01)
+    _cap_warmups(st, name)
+    nxt = decide(st, name)
+    c = cue.card(sid, _lift(st, name).get("cue_name") or name, 0, day=_day(st),
+                 slot=_lift(st, name).get("cue_slot"))
+    card = [_t("health.flow.entry_head", lift=_disp(st, name))] + _quote(c["lines"])
+    if _lift(st, name).get('training_gear'):
+        card.append(_t('health.gear.use', items=_t('health.gear.use_sep').join(
+            _t('health.gear.item.' + value) for value in _lift(st, name)['training_gear'])))
+    if _lift(st, name).get("caution_notice"):
+        card.insert(0, _lift(st, name)["caution_notice"])
+    evidence = _lift(st, name).get("estimate")
+    if evidence and not _lift(st, name).get("swap_check") and not _lift(st, name).get("start_formula"):
+        import live_load
+        card.append(live_load.estimate_say(_disp(st, name), evidence, ""))
+    elif _lift(st, name).get("start_rung") and not _lift(st, name).get("swap_check"):
+        import start_estimate
+        basis = start_estimate.basis_line(_lift(st, name))
+        if basis:
+            card.append(basis)
+    ent = _lift(st, name)
+    # Owner 2026-11-16 / 11-25 07:47: EVERY entry of an unread-stack machine
+    # asks for the photo again and keeps its estimate line.
+    ent.pop('stack_asked', None)
+    stack_ask = _stack_ask(st, name)
+    if (ent.get('swap_check') and ent.get('recommendation_shown') and ent.get('stack_pending')
+            and ent.get('start_rung')):
+        import start_estimate
+        basis = start_estimate.basis_line(ent)
+        if basis:
+            card.append(basis)
+    if ent.get('swap_check') and not ent.get('recommendation_shown'):
+        import swap_recommendation
+        recommendation = swap_recommendation.lines(ent)
+        if _pending_swap(st, name):
+            # Guide only: the "<new> changed" line and the weight-reps-RIR ask
+            # would be a second question beside the reps ask (AHLT-77).
+            changed = swap_recommendation.i18n('health.swap.changed', name=ent.get('display'))
+            card = [l for l in recommendation[:2] if l != changed] + card
+        else:
+            card = [recommendation[0]] + card if not ent.get('kg') else recommendation + card
+        ent['recommendation_shown'] = True
+    # the "now" line below carries the weight: one weight per instruction (R-T5)
+    if nxt and (nxt['kg'] or _lift(st, name).get('kind') in ('bodyweight', 'assisted')):
+        card = _after(card, _set_card(st, name, nxt))
+    fr = _frame(sid, st, card, _set_keyboard(sid, st, name, nxt), table_for=name)
+    if stack_ask:
+        fr['notice'] = [stack_ask]          # its own message, after the card
+    return flow_adapter.add_scope_frame(sid, st, fr)
+
+
+def _increase_pending(st, name):
+    ent = _lift(st, name)
+    return ((ent.get('increase_guard') or {}).get('status') == 'awaiting_choice'
+            and not ent.get('increase_answer') and not st['logs'].get(name))
+
+
+def _increase_frame(sid, st, name):
+    decision = _lift(st, name)['increase_guard']
+    values = dict(new=_fmt(decision['attempted_load']), prev=_fmt(decision['previous_load']))
+    rows = [[_btn(_t('health.progression.choose_previous', **values),
+                  _cb(sid, st, 'increase', 'previous'))],
+            [_btn(_t('health.progression.choose_planned', **values),
+                  _cb(sid, st, 'increase', 'planned'))]]
+    return _frame(sid, st, [_t('health.progression.floor_question', **values)], rows)
+
+
+def _prep_frame(sid, st, lead=None):
+    """S2 PREP: the stored prep drill as a frame -- the prep table, then ONE card
+    (title outside, the cue quoted) with its one, bare done button. The prescribed
+    load remains in the card and argv, but load choices belong to working sets.
+    Built from `st["prep"]`, so a stale tap re-renders it."""
+    p = st["prep"]
+    if p.get('gear_question'):
+        question = p['gear_question']
+        rows = [[_btn(c['label'], _cb(sid, st, 'gear', c['pick']))]
+                for c in question['choices']]
+        fr = _frame(sid, st, [question['say']], rows)
+        fr['lift'] = None
+        return fr
+    if p.get('implement_question'):
+        # The halo's own prep card asks the implement, only when none is recorded.
+        question = p['implement_question']
+        rows = [[_btn(label, _cb(sid, st, 'implement', choice))]
+                for choice, label in question['choices']]
+        fr = _frame(sid, st, ([lead] if lead else []) + list(p['card']) + [question['say']],
+                    rows, repost=bool(lead))
+        fr['table'] = p.get('table') or None
+        fr['lift'] = None
+        return fr
+    hold = '--hold-sec' in p['argv']
+    rows = [[_btn(_t('health.post.btn.start') if hold else p['button'],
+                  _cb(sid, st, 'prep_start' if hold else 'prep', ''))]]
+    # Owner rule: the prep card carries no skip buttons (skip taps stay handled
+    # in flow_adapter for stale cards only).
+    fr = _frame(sid, st, ([lead] if lead else []) + list(p["card"]), rows, repost=bool(lead))
+    fr["table"] = p.get("table") or None
+    fr["lift"] = None                  # the table is the prep table: never swapped for a lift's
+    if p.get('done'):
+        fr['done'] = list(p['done'])   # candidate B: the done quote leads the next card
+    return fr
+
+
+def _on_prep(sid, st, args, now):
+    """One prep drill's card (R-PR3/R-PR4/R-PR5). The drill's literal set-add
+    argv rides the ledger, so its done button is code-routed (no model turn):
+    tap -> set-add prep row -> the next drill's card."""
+    if (st["state"] == S2 and (st.get("prep") or {}).get("seq") == int(args["seq"])
+            and (st["prep"].get("lift") == args.get("lift"))):
+        import emit
+        if emit.last_emitted(sid) >= st['version']:
+            return _silent(st, 'prep_refire')
+        return _prep_frame(sid, st)  # retry the undelivered saved drill
+    st["state"] = S2
+    st["rest"] = None
+    st["prep"] = {"argv": [str(a) for a in args["argv"]], "seq": int(args["seq"]),
+                  "lift": args.get("lift"), "table": args.get("table"),
+                  "card": list(args["card"]), "button": args["button"],
+                  "near": [float(w) for w in args.get("near") or []],
+                  "gear_question": args.get('gear_question'),
+                  "implement_question": args.get('implement_question'),
+                  "primer": bool(args.get("primer")), "step": args.get("step"),
+                  "done": list(args.get("done") or [])}
+    st.pop('variant', None)  # a held setup question must be rebuilt after prep
+    lead = _t("health.preparation.skip_say") if st.pop("preparation_skip_notice", False) else None
+    return _prep_frame(sid, st, lead=lead)
+
+
+def _on_variant_ask(sid, st, args, now):
+    name = args["lift"]
+    if st.get("variant") == name:
+        return _silent(st, "variant_pending")
+    st["variant"], st["lift"], st["state"] = name, name, S2
+    st["prep"], st["rest"] = None, None
+    return _variant_frame(sid, st, args)
+
+
+def _variant_frame(sid, st, question, lead=None):
+    rows = [[_btn(label, _cb(sid, st, "variant", variant))]
+            for variant, label in question["options"]]
+    return _frame(sid, st, ([lead] if lead else []) + question["card"], rows)
+
+
+def _on_enter(sid, st, args, now):
+    name = args.get("lift") or (_remaining_order(st) or [None])[0]
+    if name not in st["plan"]:
+        raise FlowError("unknown_lift", str(name))
+    if name in st["closed"]:
+        raise FlowError("lift_closed", name)
+    frame = _begin_lift(sid, st, name, now)
+    skipped = st.pop("preparation_skip_notice", False) or args.get("preparation_skipped")
+    if skipped and not _increase_pending(st, name):
+        frame["card"].insert(0, _t("health.preparation.skip_say"))
+    return frame
+
+
+def _on_next_lift(sid, st, args, now):
+    if st.get('skipped_offer') and not args.get('lift'):
+        return _current_frame(sid, st)
+    nxt = args.get("lift") or _next_lift_name(st)
+    if nxt is None:
+        return _post_lifts(sid, st, st.get("lift"), [])
+    return _begin_lift(sid, st, nxt, now)
+
+
+def _unfinished_skipped(st, exclude=()):
+    """Closed by skip, still owed work; completed lifts never reappear, and a
+    lift skipped in this same step is never offered back (owner 2026-11-09)."""
+    return [n for n in st['order'] if n in st.get('skipped', []) and n not in exclude
+            and n in st['closed']
+            and len(_working(st, n)) < int(_lift(st, n).get('sets') or 0)]
+
+
+def _skipped_offer(sid, st, lead=None, exclude=()):
+    """Pause before advancing, gated on owner-approved, locale-local copy.
+
+    The owner selected candidate 1 and its line breaks on 2026-11-04 08:51.
+    A missing locale-local key still keeps this flow inert.
+    """
+    # A passed-over lift is offered at most once (AHLT-85); a re-render of the
+    # open offer keeps it.
+    open_names = (st.get('skipped_offer') or {}).get('names') or []
+    names = [n for n in _unfinished_skipped(st, exclude)
+             if n not in st.get('passed_offered', []) or n in open_names]
+    if not names:
+        st.pop('skipped_offer', None)
+        return None
+    import ui_labels
+    template = ui_labels._bundle(ui_labels.lang()).get('health.flow.skipped_ask')
+    if not template:
+        return None
+    question = template.format(names=', '.join(_disp(st, n) for n in names))
+    nxt = _next_lift_name(st)
+    st['passed_offered'] = sorted(set(st.get('passed_offered', []))
+                                  | (set(names) & set(st.get('passed', []))))
+    st.update(state=S6, rest=None, pending=None, prep=None)
+    st['skipped_offer'] = dict(names=names, next=nxt, lead=list(lead or []))
+    rows = [[_btn(_disp(st, n), _cb(sid, st, 'resume_skipped', n))] for n in names]
+    rows.append([_btn(_disp(st, nxt) if nxt else _t('health.post.btn.next'),
+                      _cb(sid, st, 'continue_planned'))])
+    # Keep exactly one empty line after the completed block. _frame filters
+    # empty card entries, so the separator belongs to the question string.
+    return _frame(sid, st, list(lead or []) + [("\n" if lead else "") + question], rows,
+                  table_for=st.get('lift'), facts=['skipped_offer'])
+
+
+def _lift_finished(sid, st, name, now, record):
+    """S6: the lift ends. From here `decide` answers None for it, so no load
+    line, start weight or closer can be composed about it again."""
+    st["closed"].append(name)
+    st["state"] = S6
+    st["rest"] = None
+    offer = _skipped_offer(sid, st, [record])
+    if offer is not None:
+        return offer
+    if _pending_swap(st, name):
+        # AHLT-77: the program question is its own message, after the sets.
+        st['lift'] = name
+        return _swap_program_frame(sid, st, [record])
+    nxt = _next_lift_name(st)
+    if nxt is None:
+        return _post_lifts(sid, st, name, [record])
+    # The transition is itself the next lift's entry.  Do not stop at an S6
+    # start button: that made the owner acknowledge a transition the ledger
+    # can perform deterministically.  _begin_lift keeps the R-L2-selected OPEN
+    # lift and gives this same message its first outstanding row (warm-up when
+    # one exists) and the normal set controls.
+    transition = _t("health.flow.lift_done", lift=_disp(st, name), next=_disp(st, nxt))
+    frame = _begin_lift(sid, st, nxt, now)
+    frame["card"][:0] = [record, transition]
+    frame['entry_lead'] = [record, transition]
+    return frame
+
+
+def _post_lifts(sid, st, name, lead, offer_skipped=True, exclude=()):
+    """S7 POST: every lift is done or skipped. The cooldown / cardio cards are
+    session-post's; this frame only says the sets are over and offers the close."""
+    for key in BAR_QUESTIONS:
+        st.pop(key, None)
+    if offer_skipped:
+        offer = _skipped_offer(sid, st, lead, exclude)
+        if offer is not None:
+            return offer
+    st["state"] = S7
+    st["rest"] = None
+    card = list(lead) + [_t("health.flow.all_done")]
+    return _frame(sid, st, card, [], table_for=name)
+
+
+def _on_set_logged(sid, st, args, now):
+    import cue
+    import rest as R
+    name = args.get("lift") or st.get("lift")
+    if st["state"] in (S1, S2, S6, S7) or not name or name in st["closed"]:
+        raise FlowError("no_open_lift", str(st["state"]))
+    if _increase_pending(st, name):
+        _lift(st, name)['increase_answer'] = 'typed'
+    nxt = decide(st, name)
+    if args.get('kind') is None and args.get('kg') is not None and nxt['kind'] == 'warmup':
+        nxt = result_target(st, name, args['kg'])
+        args = dict(args, seq=nxt.get('db_seq', args.get('seq')))
+    kind = args.get("kind") or nxt["kind"]
+    seq_in = args.get("seq")
+    if kind == 'warmup' and seq_in is None and nxt['kind'] == 'warmup':
+        # Explicit warmup events still need the planned row's durable identity.
+        # Otherwise rebuilding the ladder leaves the performed row pending.
+        target = result_target(st, name, args.get('kg'))
+        current = _lift(st, name)['warmups'][nxt['seq'] - 1]
+        seq_in = (target.get('db_seq') if target['kind'] == 'warmup' else None) or current.get('seq', -nxt['seq'])
+    reclass_warmup = args.get("reclass_from_seq") is not None and kind == "warmup"
+    if args.get("reclass_from_seq") is not None and 'stored_rows' not in args:
+        old = int(args["reclass_from_seq"])
+        old_kind = "working" if old >= 1 else "warmup"
+        st["logs"][name] = [r for r in _log(st, name)
+                            if not (r["kind"] == old_kind and r.get("seq") == old)]
+    reclass_working = kind == 'working' and any(
+        r['kind'] == 'warmup' and r.get('row_id') == args.get('row_id')
+        for r in _log(st, name)) if args.get('row_id') is not None else False
+    reconciled = False
+    if 'stored_rows' in args:
+        stored = {r['id']: r['set_seq'] for r in args['stored_rows']}
+        by_seq = {seq: rid for rid, seq in stored.items()}
+        kept = []
+        before_rows = json.dumps(_log(st, name), sort_keys=True)
+        for row in _log(st, name):
+            rid = row.get('row_id') or by_seq.get(row.get('seq'))
+            if rid not in stored:
+                continue
+            row.update(row_id=rid, seq=stored[rid],
+                       kind='working' if stored[rid] >= 1 else 'warmup')
+            if not any(r['row_id'] == rid for r in kept):
+                kept.append(row)
+        st['logs'][name] = kept
+        reconciled = json.dumps(kept, sort_keys=True) != before_rows
+    if seq_in is not None:
+        # The DB row's set_seq (set-add's key). A re-fire of the same row, or a
+        # correction of it, rewrites the ledger row in place -- never a second row.
+        for row in _log(st, name):
+            if ((args.get('row_id') is not None and row.get('row_id') == args['row_id'])
+                    or (row['kind'] == kind and row.get('seq') == int(seq_in))):
+                if reclass_working:
+                    # A missing-RIR probe was completed in place by the writer.
+                    # Rebuild that one flow row with its final working identity.
+                    _log(st, name).remove(row)
+                    break
+                changed = reconciled
+                if reconciled and kind == 'warmup':
+                    st['rest'] = None
+                    st['state'] = S4
+                    st.pop('set_choice', None)
+                for key, cast in (("kg", float), ("reps", int), ("rir", int),
+                                  ("rir_is_lower_bound", int)):
+                    if args.get(key) is not None and row.get(key) != cast(args[key]):
+                        row[key] = cast(args[key])
+                        changed = True
+                _observe_bar_load(sid, st, name, row['kg'])
+                if reclass_warmup:
+                    return _on_warmup_reclass(sid, st,
+                        {"ledger_done": True, "next_kg": args.get("next_kg")}, now)
+                return _current_frame(sid, st) if changed else _silent(st, "set_refire")
+    if st["rest"]:
+        st["rest"]["spoke"] = True          # the owner is past this rest (R-R3)
+    kg = float(args["kg"]) if args.get("kg") is not None else nxt["kg"]
+    s = {"kind": kind, "kg": kg, "reps": int(args.get("reps") or nxt["reps"]),
+         "rir": args.get("rir"), "rir_is_lower_bound": int(args.get("rir_is_lower_bound") or 0),
+         "at": args.get("recorded_at", now)}
+    if args.get('saved_kind'):
+        s['saved_kind'] = args['saved_kind']
+    if (st.get('pending') or {}).get('owner_typed'):
+        s['owner_typed'] = True
+    import ui_labels
+    if ui_labels.prescription_is_hold(_lift(st, name)):
+        s.update(hold_sec=s['reps'], rir=None, rir_is_lower_bound=0)
+        st.pop('hold_timer', None)
+    if seq_in is not None:
+        s['seq'] = int(seq_in)
+    if args.get('row_id') is not None:
+        s['row_id'] = args['row_id']
+    work_rx = decide(st, name, int(seq_in) if seq_in is not None else len(_working(st, name)) + 1) \
+        if kind == "working" else None
+    if work_rx:
+        # Capture before this observation can update the next-set capacity.
+        s["target_reps"] = work_rx["reps"]
+        s['target_rep_range'] = list(work_rx['rep_range'])
+    if (work_rx and args.get("kg") is not None
+            and abs(kg - work_rx["kg"]) > 1e-6
+            and (seq_in is None or _lift(st, name).get("load_from_seq") != int(seq_in))):
+        # A new code decision derived FROM this logged row belongs to the next
+        # set. Otherwise the actual load the owner named still sticks (R-T6).
+        st["facts"]["weights"][name] = kg
+        import flow_adapter
+        flow_adapter.persist_weight(st, name, kg)
+    selected = st.get('selected_load') or {}
+    s['owner_named'] = ((selected.get('lift') == name and selected.get('kind') == 'working')
+                        or (_lift(st, name).get('projection_override') or {}).get('by') == 'owner')
+    if kind == 'working' and _lift(st,name).get('owner_rep_range'):
+        _lift(st,name).pop('owner_rep_range')
+    _log(st, name).append(s)
+    _observe_bar_load(sid, st, name, kg)
+    ent = _lift(st, name)
+    if (kind == 'warmup' and s.get('owner_typed') and s.get('rir') is not None
+            and not s['rir_is_lower_bound']
+            and not _working(st, name) and kg >= float(ent.get('kg') or 0)):
+        # Measured capacity still informs the next prescription when RIR
+        # classifies the observation as warmup. Never revert a heavier typed
+        # load to an old light target or file this row as a working set.
+        import flow_adapter
+        flow_adapter.persist_reserve(st, name, dict(s, seq=0),
+                                     decide(st, name, working_seq=1))
+    if reclass_warmup:
+        return _on_warmup_reclass(sid, st,
+            {"ledger_done": True, "next_kg": args.get("next_kg")}, now)
+    _advance_warmups(st, name, kg=kg, working=kind == 'working')
+    if kind == "working":
+        ent = _lift(st, name)
+        if ent.get('estimate_confidence') == 'estimate' and s.get('rir') is not None:
+            # An estimated load, measured by this first working set (R-INSESSION-RAISE-1116).
+            s['calibration_set'] = True
+            ent.update(estimate_confidence='lower_bound' if s['rir_is_lower_bound'] else 'calibrated',
+                       calibrated_from=dict(kg=kg, reps=s['reps'], rir=s['rir']))
+        import flow_adapter
+        flow_adapter.persist_reserve(st, name, s, work_rx)
+    st['pending'] = None
+    st.pop('selected_load', None)
+    st.pop('set_choice', None)
+    if kind == 'warmup':
+        # A completed probe can lower the working load. Publish the remaining
+        # ladder from that decision before offering another weight button.
+        import flow_adapter
+        flow_adapter.refresh_prescriptions(st)
+        _cap_warmups(st, name)
+    seq = int(s.get('seq') or len(_working(st, name))) if kind == "working" else _warm_no(st, name, s.get('seq') == 0)
+    # Owner layout (2026-10-23 07:32): the completed set stays in the quote;
+    # the next-set line sits below it, outside the quote, in bold.
+    record = '\n'.join(_done_block(st, name, s, seq))
+    if kind == "working" and len(_working(st, name)) >= int(_lift(st, name).get("sets") or 0):
+        return _finish_with_table(sid, st, name, now, record)
+    nxt2 = decide(st, name)
+    tip = cue.card(sid, _lift(st, name).get("cue_name") or name,
+                   ("w" if nxt2["kind"] == "warmup" else "s") + str(nxt2["seq"]),
+                   day=_day(st), slot=_lift(st, name).get("cue_slot"), tip_only=True)
+    st.setdefault("pace", {}).pop(name, None)
+    if kind == "working":
+        pace = _pace(st, name, s, nxt2)
+        if pace:
+            st["pace"][name] = pace
+    ask = _build_set_choice(st, name, s, seq)
+    # Owner-confirmed set end (2026-11-09 08:16): the done block, the table and
+    # the next card (or the choice question) are three separate messages.
+    done, card = '\n'.join(_done_block(st, name, s, seq)), []
+    if not ask:
+        # One builder for warm-up and working logs; its next-set bullets are
+        # the only next row (no _set_card + _next_line duplicate).
+        done, nxt_card = _logged_working_card(sid, st, name, s, seq, nxt2, tip)
+        card = [nxt_card]
+    timer = None
+    if kind == "working":                      # a warm-up never arms a rest (R-E12)
+        sec = _rest_sec(st, name)
+        st["rest"] = R.arm(len(_working(st, name)), sec, s["at"])
+        _attach_tip(sid, st, tip, len(_working(st, name)), sec)
+        if not ask and st['rest'].get('tip'):
+            # Owner 2026-10-30 / 21-FINAL (2026-11-01): the approved card
+            # already carries this set's one tip; markers must not repeat it.
+            # See docs/reports/2026-11-01-set-ledger-and-card-r2/REPORT.md.
+            st['rest']['tip']['sent'] = True
+        st["state"], timer = S5, {"sec": sec, "n": len(_working(st, name)),
+                                 "due_at": s["at"] + sec}
+    else:
+        st["state"] = S4
+    kb = _set_keyboard(sid, st, name, nxt2)
+    fr = _frame(sid, st, card, kb, timer=timer, table_for=name)
+    fr['done'] = [done]
+    if ask:
+        fr['decision'] = [_choice_ask(st)]
+    return fr
+
+
+def _build_set_choice(st, name, s, seq):
+    """Ordinary and recovered observations use the same load/classification choice."""
+    kg, kind = s['kg'], s['kind']
+    band = _target_band(st, name, s)
+    # One grid step, one explicit answer, on every working-set boundary.
+    # Reps + reserve describe capacity; a short rep count alone cannot lower it.
+    ask = False
+    if kind == 'working' and band and s.get('rir') is not None:
+        (lo, hi), (rlo, rhi) = band
+        capacity = int(s['reps']) + int(s['rir'])
+        # Only an estimated first set asks warm-up-or-main; an owner-named
+        # load keeps the plain ask (owner 10/20, 10/30).
+        first_easy = (seq == 1 and int(s['rir']) >= WARMUP_ASK_RIR
+                      and s.get('calibration_set')
+                      and (int(s['rir']) > rhi or s.get('rir_is_lower_bound') and int(s['rir']) >= rhi))
+        direction = ('up' if first_easy or capacity > hi + rhi else
+                     'down' if capacity < lo + rlo - 2 else None)
+        points = _grid(st, name, kg)
+        # Assist is inverse: a harder next set is LESS assistance (owner #16).
+        harder = [p for p in points if (p < kg if _assisted(st, name) else p > kg)]
+        easier = [p for p in points if (p > kg if _assisted(st, name) else p < kg)]
+        candidates = harder if direction == 'up' else easier if direction == 'down' else []
+        if candidates:
+            proposed = min(candidates, key=lambda p: abs(p - kg))
+            if direction == 'down' and not _assisted(st, name):
+                # AHLT-84: the proposed load is the one predicted to land in
+                # the range (band floor, band-high RIR), not just one step.
+                import live_load
+                fits = live_load.set_e1rm(kg, int(s['reps']), int(s['rir'])) / (1 + (lo + rhi) / 30.0)
+                proposed = max((p for p in candidates if p <= fits + 1e-9),
+                               default=min(candidates))
+            if direction == 'up' and not _assisted(st, name):
+                proposed = _measured_raise(st, name, s, band, candidates, proposed)
+            more_lo = max(1, int(s['reps']) + int(s['rir']) - rhi)
+            more_hi = max(more_lo, int(s['reps']) + int(s['rir']) - rlo)
+            st['set_choice'] = dict(kg=kg, heavier=proposed, next_kg=proposed,
+                direction=direction, reps=more_lo, more_lo=more_lo, more_hi=more_hi,
+                row_id=s.get('row_id'), first_easy=bool(first_easy))
+            import ui_labels
+            if not (_assisted(st, name) or ui_labels.prescription_is_hold(_lift(st, name))):
+                st['set_choice']['reason'] = dict(
+                    reps=_t('health.flow.btn.reps', n=lo if lo == hi else '%s-%s' % (lo, hi)),
+                    rir=rlo if rlo == rhi else '%s-%s' % (rlo, rhi),
+                    done_reps=int(s['reps']),
+                    # "4+" is the open-ended RIR button; a typed 5 stays 5.
+                    done_rir=str(s['rir']) + ('+' if int(s['rir']) == 4 else ''))
+            ask = True
+    elif (kind == 'working' and not band and s.get('rir') is not None
+          and seq == 1 and s['rir'] >= WARMUP_ASK_RIR):
+        # Preserve the existing first-set calibration when the program has no
+        # target band; there is no known capacity interval to compare against.
+        heavier = [p for p in _grid(st, name, kg)
+                   if (p < kg if _assisted(st, name) else p > kg)]
+        if heavier:
+            step_up = min(heavier, key=lambda p: abs(p - kg))
+            st['set_choice'] = dict(kg=kg, heavier=step_up, next_kg=step_up,
+                direction='up', reps=int(s['reps']), more_lo=int(s['reps']),
+                more_hi=int(s['reps']), row_id=s.get('row_id'), first_easy=True)
+            ask = True
+    return ask
+
+
+def _measured_raise(st, name, s, band, heavier, one_step):
+    """Owner 2026-11-16 07:37: a load measured in THIS session jumps to the
+    load its set predicts; next-session progression stays one grid step.
+
+    In-session measurement = a set logged while the lift was calibrating
+    (first record), or a working set whose reps + RIR exceed the band top by
+    more than the existing calibration margin. The set's e1RM (the pack's
+    one formula) is back-solved at the band floor with the band-high RIR,
+    the back-solve the calibration rules use, bounded by the existing
+    next-weight search window (live_load.json next.search_high) and
+    snapped DOWN onto the reachable grid. Within one step the one step
+    stays. Owner example: 18 kg x 15 @ RIR 3, band 5-8 @ RIR 2-3 ->
+    e1RM 28.8 -> 22.7 -> 22 kg on a 2 kg grid.
+    """
+    import live_load as LL
+    (lo, hi), (rlo, rhi) = band
+    rules = LL.rules()
+    capacity = int(s['reps']) + int(s['rir'])
+    # R-OLD-R3: once a working set of this lift already landed in the band
+    # this session the load is established; a later easy set is not a new
+    # measurement (one step stays).
+    established = any(lo <= int(r['reps']) <= hi and r.get('seq') != s.get('seq')
+                      for r in _working(st, name) if r.get('reps') is not None)
+    measuring = (s.get('calibration_set')
+                 or (not established
+                     and capacity > hi + rhi + int(rules['calibration']['margin_reps'])))
+    if not measuring:
+        return one_step
+    kg = float(s['kg'])
+    predicted = LL.set_e1rm(kg, int(s['reps']), int(s['rir'])) / (1 + (lo + rhi) / 30.0)
+    cap = kg * float(rules['next']['search_high'])
+    reach = [p for p in heavier if p <= min(predicted, cap) + 1e-9]
+    best = max(reach) if reach else one_step
+    return best if best > one_step else one_step
+
+
+def _silent(st, fact):
+    """A frame that posts nothing (a re-fired write, a stale rest-done)."""
+    return {"version": st["version"], "state": st["state"], "lift": st.get("lift"),
+            "table": None, "card": [], "keyboard": [], "say_slot": {"kind": SAY_NONE},
+            "timer": None, "facts": [fact], "repost": False}
+
+
+STALE_TAP_NOTICE = '지난 카드 버튼이에요. 지금 카드를 다시 보내 드릴게요.'
+
+
+def tap_key(args, version):
+    return [int(args.get('ver', version)), args.get('event'), str(args.get('arg', ''))]
+
+
+def stale_tap(sid, st, args):
+    """An applied tap is idempotent; a different old button gets a visible answer.
+
+    Reuse the saved card so prep/start/decision screens keep their own controls.
+    Reposting does not invalidate selections already queued for this version.
+    """
+    if st.get('last_applied_tap') == tap_key(args, st['version']):
+        return _silent(st, 'tap_replay')
+    frame = st.get('current_frame')
+    # The transport's receipt also covers post-block and free-session cards,
+    # plus ledgers created before frame snapshots. Prefer what actually shipped.
+    import inplace_delivery as D
+    delivered = []
+    for key, rec in D.session_actions(os.path.dirname(flow_dir()), sid):
+        if ':retire:' in key:
+            continue
+        callbacks = [b['callback_data'].split('|') for row in rec['buttons'] for b in row]
+        if any(len(c) >= 4 and c[0] == 'flow' and c[1] == str(sid)
+               and c[2] == str(st['version']) for c in callbacks):
+            delivered.append(rec)
+    if delivered:
+        rec = max(delivered, key=lambda r: r.get('sent_at', 0))
+        frame = dict(_silent(st, 'stale_tap'), card=[rec['body']], keyboard=rec['buttons'])
+    if not frame:
+        # Ledgers created before current-frame snapshots were introduced.
+        frame = (_prep_frame(sid, st) if st.get('prep') else
+                 _on_start(sid, st, {}, time.time()) if st['state'] == S1 else
+                 _current_frame(sid, st))
+        st['current_frame'] = frame
+        save(sid, st)
+    frame = json.loads(json.dumps(frame))
+    frame.update(version=st['version'], table=None, timer=None,
+                 card=[STALE_TAP_NOTICE] + list(frame.get('card') or []),
+                 facts=['stale_tap'], stale_tap=True)
+    return frame
+
+
+def _on_rest_done(sid, st, args, now):
+    import rest as R
+    # n comes from the ledger's own timer (emit spawns the worker with it), never
+    # from set-arm's DB set_seq: the two counts differ whenever a warm-up rung or
+    # a prep row precedes the working sets, which used to silence rest-done.
+    n = int((st["rest"] or {}).get("n", -1)) if args.get("n") is None else int(args["n"])
+    text = R.fire(st["rest"], n, now) if st["state"] == S5 else None
+    if text is None:                           # stale or already spoken: silence
+        return _silent(st, "rest_done_suppressed")
+    st["state"] = S4
+    name = st["lift"]
+    nxt = decide(st, name)
+    if st.get('set_choice'):
+        dtip = take_done_tip(st)
+        fr = _frame(sid, st, [text] + ([dtip] if dtip else []), _choice_keyboard(sid, st))
+        fr['decision'] = [_choice_ask(st)]
+        fr['rest_done'] = True
+        return fr
+    dtip = take_done_tip(st, raw=True)
+    # The set card IS the next set; the old one-line bold next row under it
+    # was a duplicate (owner 2026-11-01 held warmup-card-shape).
+    card = _after([text], _set_card(st, name, nxt, tip=dtip))
+    # No table: nothing was logged since the last one, so the owner's latest table
+    # is still the newest; re-posting it would be a duplicate message (R-T1 is
+    # "after each logged row").
+    fr = _frame(sid, st, card, _set_keyboard(sid, st, name, nxt))
+    fr['rest_done'] = True
+    return fr
+
+
+def _on_tap(sid, st, args, now):
+    """Route a live keyboard tap; distinguish duplicates from old cards."""
+    ver = int(args.get("ver", st["version"]))
+    ev, arg = args.get("event"), args.get("arg", "")
+    if ver != st["version"]:
+        return stale_tap(sid, st, args)
+    if ev == 'rest_done':
+        return _on_rest_done(sid, st, {}, now)
+    if ev == 'bar_kind':
+        return _answer_bar_kind(sid, st, arg, now)
+    if ev == 'bar_kind_unknown':
+        return _answer_bar_kind(sid, st, None, now)
+    if ev == 'fixed_bar_weights_unknown':
+        return _answer_fixed_bar_weights(sid, st, None, now)
+    if (st['state'] == S3 and not st.get('prep')
+            and (st.get('bar_kind_question') or st.get('fixed_bar_weights_question'))
+            and ev not in ('stop', 'enter', 'next_lift')):
+        return _current_frame(sid, st)
+    if ev == 'bar_weight_unknown':
+        return _answer_bar_weight(sid, st, {}, now)
+    if ev in ('resume_skipped', 'continue_planned'):
+        offer = st.get('skipped_offer')
+        if not offer:
+            raise FlowError('skipped_choice_not_pending', str(ev))
+        if ev == 'resume_skipped':
+            if arg not in offer['names'] or arg not in _unfinished_skipped(st):
+                raise FlowError('skipped_choice_not_pending', str(arg))
+            return _on_reopen_lift(sid, st, {'lift': arg}, now)
+        nxt = offer['next']
+        st.pop('skipped_offer', None)
+        return (_begin_lift(sid, st, nxt, now) if nxt else
+                _post_lifts(sid, st, st.get('lift'), [], offer_skipped=False))
+    if st.get('plate_question') and ev != 'plates':
+        return _plate_question_frame(sid, st)
+    if ev == 'plates':
+        q = st.get('plate_question')
+        if not q or arg not in ('place', 'carry', 'no'):
+            raise FlowError('gear_choice_not_pending', str(arg))
+        import training_gear as gear
+        import flow_adapter
+        db = st['env']['db']
+        gear.load_step(db, q['place'])
+        if gear.known(db, q['place'], q['item']) is not None:
+            return _plate_question_frame(sid, st)
+        gear.record(db, q['place'], q['item'], arg,
+                    flow_adapter._session_date(db, sid), args.get('step_kg'))
+        flow_adapter.resolve_plate_answer(st, q)
+        st.pop('plate_question')
+        return _begin_lift(sid, st, st['lift'], now)
+    if ev == 'gear':
+        question = (st.get('prep') or {}).get('gear_question')
+        if not question or arg not in ('place', 'carry', 'no'):
+            raise FlowError('gear_choice_not_pending', str(arg))
+        import training_gear as gear
+        import flow_adapter
+        db = st['env']['db']
+        if question.get('items'):
+            if arg != 'no':
+                raise FlowError('gear_choice_not_pending', str(arg))
+            gear.record_list(db, question, day=flow_adapter._session_date(db, sid))
+        else:
+            gear.record(db, question['place'], question['item'], arg,
+                        flow_adapter._session_date(db, sid))
+        st['prep'].pop('gear_question')
+        return _prep_frame(sid, st)
+    if ev == 'complete':
+        nxt = decide(st, st['lift'])
+        if not nxt or (not nxt['kg'] and _lift(st).get('kind') not in ('bodyweight', 'assisted')):
+            return _current_frame(sid, st)
+        st['pending'] = dict(nxt, completion=True)
+        return _silent(st, 'prescribed_completion')
+    if ev == "reps":
+        nxt = decide(st, st['lift'])
+        nxt = result_target(st, st['lift'], nxt['kg'])
+        if not nxt['kg'] and _lift(st, st['lift']).get('kind') not in ('bodyweight', 'assisted'):
+            return _current_frame(sid, st)
+        # A value on the issued set card is past exercise entry. Reposting
+        # ENTRY would run the preparation gate again and replace this card.
+        previous_reps = (st.get('pending') or {}).get('reps', nxt['reps'])
+        st['state'] = S4
+        st['pending'] = dict(nxt, reps=int(arg))
+        if _plain_warmup(_lift(st), nxt):
+            warms = _lift(st).get('warmups') or []
+            seq = nxt.get('db_seq', warms[nxt['seq'] - 1].get('seq', -nxt['seq']))
+            return _on_set_logged(sid, st, dict(kind='warmup', seq=seq,
+                kg=nxt['kg'], reps=int(arg), rir=4, rir_is_lower_bound=1), now)
+        if st.get('current_frame') and int(arg) == previous_reps:
+            # Re-selecting the already circled count changes nothing visible.
+            # Keep this generation and its active RIR buttons; do not post the
+            # identical card again (including typed "8회").
+            return _silent(st, 'reps_selected')
+        return _inplace_card(sid, st, st['lift'], nxt)
+    if ev == "rir":
+        p = st.get('pending') or decide(st, st['lift'])
+        if not p or p['kind'] not in ('working', 'warmup'):
+            return _current_frame(sid, st, lead=_t('health.flow.moved'))
+        return _on_set_logged(sid, st, {'kg': p['kg'], 'kind': p['kind'],
+                                       'seq': p.get('db_seq'),
+                                       'reps': p['reps'], 'rir': int(str(arg).rstrip('+')),
+                                       'rir_is_lower_bound': int(str(arg) == '4+')}, now)
+    if ev == "set_logged" and str(arg).startswith("w:"):
+        raise FlowError('input_required', 'weight -> reps -> RIR')
+    if ev == "enter" or ev == "next_lift":
+        return _on_next_lift(sid, st, {"lift": arg or None}, now) if ev == "next_lift" \
+            else _on_enter(sid, st, {"lift": arg}, now)
+    if ev == 'condition':
+        return _on_condition(sid, st, {'choice': arg}, now)
+    if ev == "weight":
+        return _on_weight(sid, st, {"kg": float(arg)}, now)
+    if ev == 'increase':
+        name = st.get('lift')
+        if not _increase_pending(st, name) or arg not in ('previous', 'planned'):
+            return _current_frame(sid, st)
+        import flow_adapter
+        flow_adapter.choose_increase(st, name, arg)
+        return _begin_lift(sid, st, name, now)
+    if ev in ("swap_program", "swap_today"):
+        return _on_swap_answer(sid, st, {"choice": ev.split("_", 1)[1]}, now)
+    if ev == 'load_change':
+        choice = st.pop('set_choice', None)
+        if choice:
+            name = st['lift']
+            st['facts']['weights'][name] = choice['next_kg']
+            import flow_adapter
+            flow_adapter.persist_weight(st, name, choice['next_kg'])
+        return _current_frame(sid, st)
+    if ev == "warmup_reclass":
+        # The button sets exactly the load its label names (owner 13:37).
+        choice = st.get('set_choice') or {}
+        return _on_warmup_reclass(sid, st, {'next_kg': choice['next_kg']}
+                                  if choice.get('next_kg') is not None else {}, now)
+    if ev == 'keep_working':
+        choice = st.pop('set_choice', None)
+        if choice:
+            name = st['lift']
+            st['facts']['weights'][name] = choice['kg']
+            ent = _lift(st, name)
+            seq = len(_working(st, name)) + 1
+            if _reasoned(choice) and choice.get('direction') == 'down':
+                # Keeping the load keeps the programmed rep target; the set
+                # just done never shrinks it out of range.
+                planned = int((decide(st, name, seq) or {}).get('reps') or ent.get('reps')
+                              or ent['rep_range'][0])
+                band = ent.get('rep_range')
+                if band:
+                    planned = min(max(planned, int(band[0])), int(band[-1]))
+                ent.pop('owner_rep_range', None)
+            else:
+                ent['owner_rep_range'] = [choice.get('more_lo',choice['reps']), choice.get('more_hi',choice['reps'])]
+                ent['reps'] = planned = choice['reps']
+            for n in range(seq, int(ent.get('sets') or 0) + 1):
+                ent.setdefault('targets', {})[str(n)] = (choice['kg'], planned)
+            if st.get('env', {}).get('db'):
+                import flow_adapter as A
+                ov = A._script('set-table').read_override(sid, name)
+                ov.update(weight_kg=choice['kg'], reps=planned, by='owner')
+                ov.pop('owner_rep_range', None)
+                if ent.get('owner_rep_range'):
+                    ov['owner_rep_range'] = ent['owner_rep_range']
+                A._script('set-arm').write_override(sid, name, ov)
+                ent['projection_override'] = ov
+        return _current_frame(sid, st)
+    if ev == "stop":
+        return _on_stop(sid, st, {'post_stopped': args.get('post_stopped')}, now)
+    raise FlowError("unknown_tap", str(ev))
+
+
+def prose_weight_kg(raw):
+    """One weight stated inside a sentence ("빈 바 무게 20키로야"): exactly one
+    number, and it carries a unit. Anything with a second number is not prose
+    this parser may guess at (a set, a time, a count)."""
+    text = str(raw).strip()
+    nums = re.findall(r'\d+(?:\.\d+)?', text)
+    mass = re.search(r'(?<![\w.])(\d+(?:\.\d+)?)\s*(kg|킬로그램|키로그램|킬로|키로|lb|파운드)(?![a-z])', text, re.I)
+    if len(nums) != 1 or not mass:
+        return None
+    if re.match(r'\s*(?:단위|간격|증분)', text[mass.end():]):
+        return None   # "5키로단위" is a stack's step, never a load
+    kg = float(mass[1])
+    if mass[2].lower() in ('lb', '파운드'):
+        kg = round(kg * 0.45359237, 1)
+    return kg if math.isfinite(kg) and kg > 0 else None
+
+
+def _bar_mass_kg(raw, *, photo=False):
+    """Text defaults to kg; a photo must show one printed number and unit."""
+    pattern = r'(\d+(?:\.\d+)?)\s*(kg|킬로그램|키로그램|킬로|키로|lb|파운드)'
+    if photo:
+        matches = list(re.finditer(r'(?<![\w.])' + pattern + r'(?!\w)', str(raw), re.I))
+        mass = matches[0] if len(matches) == 1 else None
+    else:
+        mass = re.fullmatch(pattern + '?', str(raw).strip(), re.I)
+    if not mass:
+        return None if photo else prose_weight_kg(raw)
+    kg = float(mass[1])
+    if (mass[2] or '').lower() in ('lb', '파운드'):
+        kg = round(kg * 0.45359237, 1)
+    return kg if math.isfinite(kg) else None
+
+
+def prep_equipment_target(st):
+    """Identity of the pending drill action, independent of its host lift."""
+    prep = st.get('prep') or {}
+    argv = prep.get('argv') or []
+    if (prep.get('gear_question') or prep.get('implement_question')
+            or '--drill-code' not in argv or len(argv) < 5):
+        return None
+    return dict(drill_code=argv[argv.index('--drill-code') + 1],
+                slot=argv[2], prep_seq=int(argv[3]))
+
+
+def _bare_weight(raw):
+    return re.fullmatch(
+        r'(\d+(?:\.\d+)?)\s*(?:%s)\s*(?:야|이야|요|이에요|예요)?[.!]?' % KG_UNITS,
+        str(raw).strip(), re.I)
+
+
+def parse_text(st, raw):
+    """Complete set input or an explicit warm-up skip in a known input phase."""
+    if st.get('prep'):
+        prep = st['prep']
+        # A stated load belongs to the visible preparation drill, even when an
+        # older ledger still carries a deferred question for the main lift.
+        if prep.get('gear_question') or prep.get('implement_question'):
+            return None
+        # A measured result is stored as typed even when the drill carried no
+        # estimated load; only the bare-weight form needs that load slot.
+        has_weight = '--weight' in prep.get('argv', [])
+        value = str(raw).strip()
+        argv = prep['argv']
+        code = argv[argv.index('--drill-code') + 1] if '--drill-code' in argv else None
+        value = _strip_exercise_prefix(value, code, (st.get('env') or {}).get('db'))
+        performed = typed_match('prep_result', value)
+        if performed and float(performed[1]) > 0 and int(performed[2]) > 0:
+            return dict(prep_result=True, kg=float(performed[1]), reps=int(performed[2]))
+        target = prep_equipment_target(st)
+        increment = re.fullmatch(
+            r'(\d+(?:\.\d+)?)\s*(?:%s)\s*(?:단위|씩|간격|증분)\s*'
+            r'(?:야|이야|요|이에요|예요)?[.!]?' % KG_UNITS, value, re.I)
+        if (target and increment and math.isfinite(float(increment[1]))
+                and float(increment[1]) > 0):
+            return dict(event='prep_equipment', step_kg=float(increment[1]), **target)
+        weight = _bare_weight(value) or re.fullmatch(
+            r'(\d+(?:\.\d+)?)\s*(?:kg|킬로그램|키로그램|킬로|키로)\s*(?:로\s*)?'
+            r'(?:할게(?:요)?|할래(?:요)?)?[.!]?', value, re.I)
+        if has_weight and weight and math.isfinite(float(weight[1])) and float(weight[1]) > 0:
+            if target:
+                return dict(event='prep_equipment', kg=float(weight[1]), **target)
+            return {'kg': float(weight[1])}
+        return None
+    if st.get('state') not in (S3, S4, S5) or not st.get('lift'):
+        return None
+    raw = str(raw).strip()
+    # A named observation is accepted only for the card's own lift.
+    raw = _strip_exercise_prefix(raw, st['lift'], (st.get('env') or {}).get('db'),
+                                names=(_disp(st, st['lift']), _lift(st).get('display')))
+    if any(st.get(key) for key in BAR_QUESTIONS) and re.fullmatch(
+            r'(?:잘\s*)?모르겠(?:어요|습니다|음)[.!]?|둘\s*다\s*(?:잘\s*)?모르겠어요[.!]?', raw):
+        key = next(key for key in BAR_QUESTIONS if st.get(key))
+        return {'bar_unknown': key}
+    if st.get('bar_kind_question'):
+        from exercise_catalog import named_axes
+        method = named_axes(raw).get('loading_method')
+        return {'bar_kind': method} if method else None
+    if st.get('fixed_bar_weights_question'):
+        if not re.fullmatch(r'(?:[0-9]+(?:\.[0-9]+)?\s*(?:kg|킬로그램|키로그램|킬로|키로)?[\s,/]*)+', raw, re.I):
+            return None
+        points = [float(n) for n in re.findall(r'[0-9]+(?:\.[0-9]+)?', raw)]
+        return {'fixed_bar_weights': points} if points and all(n > 0 for n in points) else None
+    if st.get('bar_weight_question'):
+        kg = _bar_mass_kg(raw)
+        return {'kg': kg} if kg is not None else None
+    nxt_kind = (decide(st, st['lift']) or {}).get('kind')
+    if nxt_kind == 'warmup' and re.fullmatch(
+            r'(?:바로\s*본\s*세트|웜업\s*그만|건너뛰기|\uc2a4\ud0b5)[.!]?', raw):
+        return {'event': 'skip_warmups'}
+    gap = re.fullmatch(r'(\d+(?:\.\d+)?)\s*(?:%s)\s*(?:은|는|이|가)?\s*'
+                       r'(?:없(?:어|어요|음|네|네요|습니다|다)|안\s*돼(?:요)?)[.!]?' % KG_UNITS, raw, re.I)
+    if gap and math.isfinite(float(gap[1])) and float(gap[1]) > 0:
+        # "10키로 없어": the gym lacks that load. It is a gap, never a selection.
+        return {'event': 'missing', 'kg': float(gap[1]), 'owner_words': raw}
+    later = typed_match('next_load', raw)
+    if later and math.isfinite(float(later[2])) and float(later[2]) > 0:
+        # Owner 2026-11-16 "next warm-up 60": a later set's load, not a result.
+        return {'event': 'next_load', 'load': float(later[2]),
+                'target': 'set' if '\uc138\ud2b8' in later[1] else 'warmup'}
+    if nxt_kind == 'working' and SKIP_WORDS.fullmatch(raw):
+        # Owner 2026-11-09: on a working row the same word skips the lift.
+        return {'event': 'skip_lift'}
+    if st.get('pending') and re.fullmatch(r'(?:[0-4]|4\+)', raw):
+        return {'event': 'rir', 'arg': raw}
+    working = re.fullmatch(
+        r'(?:워킹\s*세트|본\s*세트|working\s*sets?)\s*'
+        r'(\d+(?:\.\d+)?)\s*(?:kg|킬로그램|키로그램|킬로|키로)?\s*'
+        r'(?:(?:로\s*)?(?:할거야|할\s*거야|할게(?:요)?|할래(?:요)?))?[.!]?', raw, re.I)
+    if working and math.isfinite(float(working[1])) and float(working[1]) > 0:
+        return {'kg': float(working[1]), 'scope': 'working'}
+    # Until another set is logged, an effort-only reply corrects the last
+    # warm-up. A pending reps selection keeps its existing bare-RIR meaning.
+    effort = (re.fullmatch(r'RIR\s*([0-4])\s*(\+)?', raw, re.I)
+              or re.fullmatch(r'([0-4])\s*개\s*남았어(?:요)?[.!]?', raw)
+              or re.fullmatch(r'([0-3])', raw))
+    log = _log(st, st['lift'])
+    if effort and log and log[-1]['kind'] == 'warmup':
+        if not (raw.endswith('+') and effort[1] != '4'):
+            return {'event': 'warmup_rir', 'arg': effort[1],
+                    'rir_is_lower_bound': int(raw.endswith('+'))}
+    triple = typed_match('load_reps_rir', raw)
+    if triple and (float(triple[1]) > 0 or _empty_machine(st)) and (not triple[3].endswith('+') or triple[3] == '4+'):
+        return {'kg': float(triple[1]), 'reps': int(triple[2]), 'rir': triple[3]}
+    pair = typed_match('load_reps', raw)
+    if pair and (float(pair[1]) > 50 or '/' in raw or 'x' in raw.lower() or '.' in pair[1]):
+        return {'kg': float(pair[1]), 'reps': int(pair[2])}
+    # At an armed prescription the owner may report only the outcome.  Do not
+    # reinterpret `8-2` as a weight: it is reps-RIR at the card's shown load.
+    outcome = (re.fullmatch(r'([1-9]\d*)\s*-\s*([0-4]\+?)', raw)
+               or re.fullmatch(r'([1-9]\d*)\s*(?:%s)\s*[,/]?\s*(?:rir\s*)?([0-4]\+?)'
+                               % _t('health.flow.typed.reps_word'), raw, re.I))
+    if outcome and (not outcome[2].endswith('+') or outcome[2] == '4+'):
+        nxt = decide(st, st['lift'])
+        if nxt and nxt.get('kg') is not None:
+            return {'kg': float(nxt['kg']), 'reps': int(outcome[1]), 'rir': outcome[2]}
+    pair = typed_match('load_reps_words', raw)
+    if pair and int(pair[2]) > 0:
+        return {'kg': float(pair[1]), 'reps': int(pair[2])}
+    weight = _bare_weight(raw)
+    if weight:
+        return {'kg': float(weight[1])}
+    said = prose_weight_kg(raw)
+    if said is not None:
+        return {'kg': said}
+    if (re.fullmatch(r'\d+(?:\.\d+)?', raw)
+            and float(raw) > 4 and (st.get('pending') or st.get('selected_load'))):
+        # Outside the selected reps window a bare number replaces the load.
+        nxt = decide(st, st['lift'])
+        if nxt and (not raw.isdigit() or int(raw) not in _reps_window(st, nxt)):
+            return {'kg': float(raw)}
+    if not st.get('pending'):
+        if st.get('selected_load') and re.fullmatch(r'[1-9]\d*\s*(?:회)?', raw):
+            return {'reps': int(raw.removesuffix('회').strip())}
+        nxt = decide(st, st['lift'])
+        visible = nxt and (nxt.get('kg') or _lift(st).get('kind') in ('bodyweight', 'assisted'))
+        only = re.fullmatch(r'([1-9]\d*)\s*(?:%s)' % _t('health.flow.typed.reps_word'), raw, re.I)
+        if visible and only:
+            # Reps-only at the card's prescribed weight (owner #18).
+            return {'kg': float(nxt['kg'] or 0), 'reps': int(only[1])}
+        if not st.get('selected_load') and re.fullmatch(r'\d+(?:\.\d+)?', raw):
+            # A bare integer inside the card's own reps row is that reps
+            # button typed; any other number keeps the weight shortcut.
+            if visible and re.fullmatch(r'[1-9]\d*', raw) and int(raw) in _reps_window(st, nxt):
+                return {'kg': float(nxt['kg'] or 0), 'reps': int(raw)}
+            return {'kg': float(raw)}
+    return None
+
+
+def _empty_machine(st):
+    """The current lift is a machine that is moved with nothing on it (an empty
+    sled): a typed 0 kg set is a real warm-up there (AHLT-81)."""
+    ent = (st.get('plan') or {}).get(st.get('lift')) or {}
+    if ent.get('kind') != 'stack':
+        return False
+    from exercise_identity import resolve
+    identity = resolve(st['lift'], slot=ent)
+    equipment = identity.get('equipment') or ''
+    return (identity.get('loading_method') == 'plate_loaded' and equipment != 'smith_machine'
+            and (equipment == 'machine' or equipment.endswith('_machine')))
+
+
+def _on_text(sid, st, args, now):
+    if args.get('input_lift') and args['input_lift'] != st.get('lift'):
+        return _silent(st, 'skip_superseded')
+    parsed = parse_text(st, args.get('raw', ''))
+    if parsed and parsed.get('event') == 'prep_equipment':
+        return _on_prep_equipment(sid, st, parsed, now)
+    if parsed and 'bar_kind' in parsed:
+        return _answer_bar_kind(sid, st, parsed['bar_kind'], now)
+    if parsed and 'bar_unknown' in parsed:
+        key = parsed['bar_unknown']
+        if key == 'bar_kind_question':
+            return _answer_bar_kind(sid, st, None, now)
+        if key == 'fixed_bar_weights_question':
+            return _answer_fixed_bar_weights(sid, st, None, now)
+        return _answer_bar_weight(sid, st, {}, now)
+    if parsed and 'fixed_bar_weights' in parsed:
+        return _answer_fixed_bar_weights(sid, st, parsed['fixed_bar_weights'], now)
+    if (parsed and parsed.get('event') in ('skip_lift', 'skip_warmups')
+            and args.get('sent_at') is not None and _skip_target_at(st, args['sent_at'])[1]):
+        # Typed before the current lift's card reached the owner: the word
+        # belongs to the lift he was looking at, never to this newer one.
+        return _on_skip_lift(sid, st, {'sent_at': args['sent_at']}, now)
+    if parsed and parsed.get('event') == 'missing':
+        import flow_adapter
+        db = (st.get('env') or {}).get('db')
+        return _on_missing(sid, st, dict(parsed, date=flow_adapter._session_date(db, sid) if db else None), now)
+    if parsed and parsed.get('event') == 'skip_lift':
+        return _on_skip_lift(sid, st, {'sent_at': args.get('sent_at')}, now)
+    if parsed and parsed.get('event') == 'finish_lift':
+        return _on_finish_lift(sid, st, {}, now)
+    if parsed and parsed.get('event') == 'skip_warmups':
+        _advance_warmups(st, st['lift'], working=True, reason='owner_request')
+        st['pending'] = None
+        st.pop('selected_load', None)
+        return _current_frame(sid, st)
+    if parsed and parsed.get('event') == 'next_load':
+        if _edit_next_warmup(st, st['lift'], parsed['load']):
+            st['pending'] = None
+            frame = _current_frame(sid, st)
+            frame['inplace'] = False
+            return frame
+        if parsed['target'] == 'set':
+            return _on_weight(sid, st, {'kg': parsed['load']}, now)
+        raise FlowError('no_pending_warmup', str(st.get('lift')))
+    if parsed and parsed.get('event') == 'warmup_rir':
+        row = _log(st, st['lift'])[-1]
+        return _on_set_logged(sid, st, dict(row, rir=int(parsed['arg']),
+            rir_is_lower_bound=parsed['rir_is_lower_bound']), now)
+    if not parsed or parsed.get('event') == 'rir':
+        raise FlowError('text_input_required', 'use flow text <sid> <weight/reps or RIR>')
+    return _on_select(sid, st, parsed, now)
+
+
+def _on_undo(sid, st, args, now):
+    """Remove a logged set. With `seq` (set-undo's DB set_seq: >=1 working, <=0
+    warm-up) the matching ledger row goes; without it, the lift's last row. A
+    seq the ledger never held is a silent no-op (the row was not a ledger set)."""
+    name = args.get("lift") or st.get("lift")
+    log = _log(st, name) if name else []
+    if args.get("seq") is not None:
+        kind = "working" if int(args["seq"]) >= 1 else "warmup"
+        hit = [r for r in log if r["kind"] == kind and r.get("seq") == int(args["seq"])]
+        if not hit:
+            return _silent(st, "undo_unknown_row")
+        log.remove(hit[0])
+        if st["state"] == S8:
+            # set-undo after the close: the DB row is gone, so the ledger row
+            # goes too; the closed session keeps its screen (no reopen).
+            return _silent(st, "undo_closed_session")
+    elif log:
+        log.pop()
+    else:
+        raise FlowError("nothing_to_undo", str(name))
+    if name in st["closed"]:
+        st["closed"].remove(name)
+    st["lift"] = name
+    st["state"] = S4
+    st["rest"] = None
+    st["pending"] = None
+    return _current_frame(sid, st)
+
+
+# ---- owner intents (every state) -------------------------------------------
+def _on_refresh(sid, st, args, now):
+    # Retry an undelivered start card without trying to birth the ledger again.
+    if st.get('implement_question'):
+        return _on_start(sid, st, args, now)
+    if st['state'] == S1 and not st.get('prep') and args.get('start_card'):
+        return _on_start(sid, st, args, now)
+    st['order'] = list(dict.fromkeys(st['order']))
+    return _current_frame(sid, st, lead=args.get('lead'))
+
+
+def _on_weight(sid, st, args, now):
+    """Owner says a weight ("use 20"): the owner's number becomes the lift's weight and STAYS it
+    (R-T6) until the owner changes it. No arguing back."""
+    if st.get('prep'):
+        prep = st['prep']
+        argv = prep.get('argv', [])
+        if (prep.get('gear_question') or prep.get('implement_question')
+                or '--weight' not in argv):
+            raise FlowError('prep_weight_not_pending', 'no weighted preparation card')
+        kg = float(args.get('kg', args.get('weight_kg')))
+        if not math.isfinite(kg) or kg <= 0:
+            raise FlowError('prep_weight_invalid', str(kg))
+        i = argv.index('--weight') + 1
+        old = float(argv[i])
+        argv[i] = str(kg)
+        # Keep the existing preparation copy; only its displayed load changes.
+        prep['card'] = [re.sub(r'(?<![\d.])' + re.escape(_fmt(old)) + r'\s*kg\b',
+                               _fmt(kg) + 'kg', line) for line in prep['card']]
+        code = argv[argv.index('--drill-code') + 1] if '--drill-code' in argv else None
+        import step_engine as E
+        E.weight(E.ensure_state(st), dict(code=code or prep['lift']), kg)
+        if prep.get('primer'):
+            # The checklist, card and done-tap actions are rebuilt by the step
+            # engine from the prescription + the stated load: table row, card,
+            # button and the next set all follow it (D1/D2).
+            import flow_adapter
+            env = st.get('env') or {}
+            fresh = flow_adapter.lift_primer_snapshot(
+                sid, prep['lift'], env.get('db'), env.get('program'), state=st)
+            if fresh and not fresh['complete']:
+                prep.update(table=fresh['table'], card=fresh['card'], button=fresh['button'],
+                            step=fresh['step'])
+        # The table row and the card both show the new load: re-send them.
+        return _prep_frame(sid, st)
+    if st.get('bar_kind_question') or st.get('fixed_bar_weights_question'):
+        return _current_frame(sid, st)
+    if st.get('bar_weight_question'):
+        return _answer_bar_weight(sid, st, args, now)
+    name = args.get("lift") or st.get("lift")
+    kg = float(args["kg"])
+    if _increase_pending(st, name):
+        _lift(st, name)['increase_answer'] = 'typed'
+    nxt = decide(st, name)
+    if args.get('scope') == 'working':
+        import flow_adapter
+        ent = _lift(st, name)
+        same = (st['facts']['weights'].get(name) == kg
+                and ent.get('external_weight') == kg)
+        if same and not st.get('pending') and not st.get('selected_load'):
+            return _silent(st, 'working_weight_unchanged')
+        ent['kg'] = kg
+        st['facts']['weights'][name] = kg
+        st.pop('selected_load', None)
+        st.pop('set_choice', None)
+        st['pending'] = None
+        # An explicit target supersedes the estimate. Completed warm-ups
+        # remain measurements; only the remaining ramp is rebuilt.
+        ent.pop('estimate_confidence', None)
+        flow_adapter.persist_weight(st, name, kg, reset_capacity=True)
+        if not _working(st, name):
+            flow_adapter._refresh_ramp(st, name, ent, ent, (st.get('env') or {}).get('db'),
+                                       flow_adapter._script('rx-calc'),
+                                       override=ent.get('projection_override'))
+        return _current_frame(sid, st)
+    if args.get('scope') == 'working' and nxt['kind'] == 'warmup':
+        # A named working-load override is different from choosing the load
+        # of the issued warm-up row. Rebuild its remaining approach ladder.
+        import flow_adapter
+        st['facts']['weights'][name] = kg
+        flow_adapter.persist_weight(st, name, kg)
+        st.pop('selected_load', None)
+        st['pending'] = None
+        flow_adapter.refresh_prescriptions(st)
+        return _current_frame(sid, st)
+    if st.get('rest'):
+        st['rest']['spoke'] = True
+    if st['state'] in (S3, S4, S5):
+        # Typed and tapped loads answer the same issued card as reps.
+        st['state'] = S4
+    st['selected_load'] = dict(lift=name, kind=nxt['kind'], seq=nxt['seq'], kg=kg)
+    if st.get('pending'):
+        st['pending']['kg'] = kg
+    if nxt['kind'] == 'working':
+        st.pop('set_choice', None)
+        st['facts']['weights'][name] = kg
+        import flow_adapter
+        flow_adapter.persist_weight(st, name, kg)
+        if (_lift(st, name).get('warmup_on_stated_weight') and not _working(st, name)
+                and not _warm(st, name) and not _lift(st, name).get('warmups')
+                and flow_adapter.plan_stated_warmups(st, name, kg)):
+            # Item 25: the skeleton's first weight was the owner's; its warm-ups
+            # come before set one, so the stated load is the working target.
+            st.pop('selected_load', None)
+    nxt = decide(st, name)
+    # The owner's load changes every pending row as well as the active card;
+    # the card itself is edited in place (owner 2026-11-09).
+    return _inplace_card(sid, st, name, nxt)
+
+
+def _inplace_card(sid, st, name, nxt):
+    """A weight / reps selection on the live set card (owner 2026-11-23 07:59):
+    the card text and the keyboard are rebuilt from the engine's one view of
+    the set -- the same builder as a fresh card -- so the text can never name
+    a load the mark is not on. The weight row keeps the three loads on screen
+    and only the mark moves; the reps row recenters. A load outside the rail
+    posts the rebuilt card as a new one."""
+    current = st.get('current_frame') or {}
+    offered = [float(b['callback_data'].split('|')[4])
+               for row in current.get('keyboard') or [] for b in row
+               if b.get('callback_data', '').split('|')[3:4] == ['weight']]
+    on_rail = bool(current.get('card') and current.get('keyboard')
+                   and not current.get('decision')
+                   and (nxt['kg'] in offered if _weight_row(sid, st, name, nxt) else True))
+    card = _card_with_load(st, name, nxt, current.get('card')) or _set_card(st, name, nxt)
+    fr = _frame(sid, st, card,
+                _set_keyboard(sid, st, name, nxt, window=offered if on_rail else None),
+                table_for=name if nxt['kind'] == 'working' else None, repost=not on_rail)
+    # a selection edits the posted table in place, on or off the rail: the
+    # table is never a new message (typed and tapped take the same path)
+    fr['inplace'], fr['table_edit'] = on_rail, True
+    # the message text is re-sent only when the card text itself moved (a new
+    # load); a mark-only change keeps the issued body untouched
+    fr['replace_body'] = fr['card'] != list(current.get('card') or [])
+    return fr
+
+
+def _on_select(sid, st, args, now):
+    """A typed load and/or reps on the set card is the same selection as the
+    weight / reps taps (owner 2026-11-23: typed and tapped take one path): the
+    load becomes the lift's load, the reps mark moves, one card is rebuilt by
+    the one builder. It commits nothing; only the RIR (or a plain warm-up's
+    reps) does."""
+    frame = None
+    if args.get('kg') is not None:
+        frame = _on_weight(sid, st, {'kg': args['kg'], 'scope': args.get('scope')}, now)
+    if args.get('reps') is not None:
+        frame = _on_tap(sid, st, {'event': 'reps', 'arg': str(args['reps'])}, now)
+        if not frame.get('card'):
+            # the circled count typed again: the same card goes out again, so
+            # the delivery receipt says "nothing changed" instead of no receipt
+            frame = _inplace_card(sid, st, st['lift'], decide(st, st['lift']))
+    # typed is one NEW card at the typed load, on the rail or off it
+    return dict(frame, inplace=False, repost=True) if args.get('typed') else frame
+
+
+def _on_missing(sid, st, args, now):
+    """Owner says "no 15, 14 or 16": the gym lacks it. Learn it, re-decide the SAME set at
+    the load that fits the target reps and RIR from the previous set's record (owner
+    2026-11-23: 28 kg x 15 RIR 3, target 8 RIR 2, "30 없어" -> 34), and give a fresh
+    keyboard now (R-T7)."""
+    import implement
+    name = args.get("lift") or st.get("lift")
+    kg = float(args["kg"])
+    ent = _lift(st, name)
+    shown = (decide(st, name) or {}).get('kg')         # the card's load before the gap
+    gaps = st["facts"]["gaps"].setdefault(name, [])
+    if kg not in gaps:
+        gaps.append(kg)
+    alts = args.get("alts")
+    if ent.get("kind") == implement.DUMBBELL:
+        if not (st.get('env') or {}).get('db'):
+            # Pure ledger consumers have no kit/gym context. Retain their
+            # legacy local grid; DB-backed owner sessions always use the kit.
+            implement.mark_gap("dumbbell", kg, alts)
+        else:
+            import dumbbell_rack
+            try:
+                dumbbell_rack.apply(st, dict(missing=[kg], available=alts or []),
+                                    args.get('owner_words'), args.get('date'))
+            except ValueError as exc:
+                raise FlowError('rack_fact', str(exc))
+    # The missing load leaves the row and the rack above; the SAME card is
+    # re-armed, only when the card was on that load, at the rack load nearest
+    # the one the previous set's record says the target needs (no record: the
+    # nearest load left).
+    if args.get("pick") is not None:
+        new = float(args["pick"])
+    elif shown is None or float(shown) == kg:
+        prev = next((r for r in reversed(_working(st, name)) if r.get('rir') is not None and r.get('kg')), None)
+        want = kg
+        if prev:
+            import e1rm_rx
+            import live_load
+            tr = ent.get('target_rir') or [live_load.rules()['band']['rir_default']]
+            want = e1rm_rx.backsolve_load(e1rm_rx.set_e1rm(float(prev['kg']), int(prev['reps']), int(prev['rir']))[0],
+                                          int((decide(st, name) or {}).get('reps') or prev['reps']), tr[0])
+        new = _snap(st, name, want, "down")
+    else:
+        new = float(shown)
+    if float(shown or 0) == kg or args.get("pick") is not None:
+        st.pop('selected_load', None)
+        st['pending'] = None
+    st["facts"]["weights"][name] = new
+    import flow_adapter
+    flow_adapter.persist_weight(st, name, new)
+    lead = _t("health.flow.gap", kg=_fmt(kg), new=_t("health.flow.btn.weight", kg=_fmt(new)))
+    fr = _current_frame(sid, st, lead=lead)
+    fr["facts"] = ["gap:%s" % _fmt(kg)]
+    return fr
+
+
+def _on_warmup_reclass(sid, st, args, now):
+    """Owner says the last set was a warm-up: re-file the last working set as a warm-up; the next
+    set goes to the next weight."""
+    st.pop('set_choice', None)
+    name = st.get("lift")
+    work = _working(st, name)
+    if args.get("ledger_done") and _warm(st, name) and (
+            not work or _warm(st, name)[-1].get("at", 0) >= work[-1].get("at", 0)):
+        # the DB verb (set-reclass) already re-filed the row, and its set-add hook
+        # logged it as a warm-up on this ledger: only the next load is owed
+        last = _warm(st, name)[-1]
+    else:
+        if not work:
+            raise FlowError("nothing_to_reclass", str(name))
+        last = work[-1]
+        last["kind"] = "warmup"
+    ent = _lift(st, name)
+    new_kg = st["facts"]["weights"].get(name) or ent.get("kg") or last["kg"]
+    if args.get('next_kg') is not None:
+        chosen = float(args['next_kg'])
+        not_harder = chosen >= last['kg'] if _assisted(st, name) else chosen <= last['kg']
+        if not_harder or chosen not in _grid(st, name, chosen):
+            raise FlowError('invalid_next_load', str(chosen))
+        new_kg = chosen
+        st['facts']['weights'][name] = new_kg
+    elif _assisted(st, name) and last["kg"] <= float(ent.get("kg") or 0):
+        lower = [p for p in _grid(st, name, last["kg"]) if p < last["kg"]]
+        if lower:
+            new_kg = lower[-1]
+            st["facts"]["weights"][name] = new_kg
+    elif not _assisted(st, name) and last["kg"] >= float(ent.get("kg") or 0):
+        pts = _grid(st, name, last["kg"])
+        higher = [p for p in pts if p > last["kg"]]
+        if higher:
+            new_kg = higher[0]
+            st["facts"]["weights"][name] = new_kg
+    # The removed working observation cannot prescribe the remaining sets,
+    # even when the rack has no heavier load.
+    ent.pop("targets", None)
+    import flow_adapter
+    flow_adapter.persist_weight(st, name, new_kg, reset_capacity=True)
+    flow_adapter.refresh_prescriptions(st)
+    if args.get('next_kg') is not None:
+        # Capacity/target recomputation may retire cached weight facts. The
+        # owner's validated next load still wins over that refreshed estimate.
+        st['facts']['weights'][name] = new_kg
+    st["state"] = S4
+    st["rest"] = None
+    st["pending"] = None
+    return _current_frame(sid, st)
+
+
+def _skip_target_at(st, sent_at):
+    """The lift whose card was on screen when the owner SENT a typed lift
+    command (owner 2026-11-09 08:21: a slow tap opened the next lift between
+    the send and the turn). Returns (lift or None, superseded)."""
+    if sent_at is None:
+        return st.get('lift'), False
+    screens = st.get('lift_screens') or []
+    shown = [r for r in screens if float(r['at']) <= float(sent_at)]
+    if shown:
+        target = max(shown, key=lambda r: float(r['at']))['lift']
+    else:
+        since = (st.get('lift_since') or {}).get(st.get('lift'))
+        if since is None or float(sent_at) >= float(since):
+            return st.get('lift'), False
+        target = st.get('lift_prev')
+    if target == st.get('lift'):
+        return target, False
+    if (target and target in st['plan'] and target not in st['closed']
+            and len(_working(st, target)) < int(_lift(st, target).get('sets') or 0)):
+        return target, True
+    return None, True
+
+
+def _on_finish_lift(sid, st, args, now):
+    name = st['lift']
+    if st.get('pending'):
+        raise FlowError('pending_set', name)
+    rows = _log(st, name)
+    if not rows:
+        return _on_skip_lift(sid, st, args, now)
+    row = rows[-1]
+    import flow_adapter
+    stored = flow_adapter._input_rows(st, sid)
+    if st.get('env', {}).get('db') and not any(
+            r[1:3] == (name, row['seq']) and r[4:6] == (row['reps'], row.get('rir'))
+            and flow_adapter._reported_load_matches(st, name, r[3], row['kg']) for r in stored):
+        raise FlowError('set_not_stored', name)
+    flow_adapter.close_remaining(st, name)
+    record = '\n'.join(_done_block(st, name, row, row['seq'] if row['kind'] == 'working' else _warm_no(st, name, row.get('seq') == 0)))
+    return _finish_with_table(sid, st, name, now, record)
+
+
+def _finish_with_table(sid, st, name, now, record):
+    fr = _lift_finished(sid, st, name, now, record)
+    completed = dict(table=TABLE_SLOT,
+                     projection=table_projection(st, name), table_lift=name)
+    if fr.get('table') and fr.get('lift') != name:
+        # Entry ownership follows the incoming lift. Keep the completed
+        # observation separately for the existing three-message delivery.
+        fr['completed_table'] = completed
+    else:
+        fr.update(completed)
+    fr['done'] = [record]
+    if st.get('skipped_offer'):
+        st['skipped_offer']['lead'] = []
+    fr['card'] = [line for line in fr['card'] if line != record]
+    if fr['card']:
+        fr['card'][0] = fr['card'][0].lstrip('\n')
+    return fr
+
+
+def _on_skip_lift(sid, st, args, now):
+    if args.get('input_lift') and args['input_lift'] != st.get('lift'):
+        target = args['input_lift']
+        if target not in st['plan'] or target in st['closed']:
+            return _silent(st, 'skip_superseded')
+        args = dict(args, lift=target)
+    if args.get('sent_at') is not None and not args.get('lift'):
+        target, superseded = _skip_target_at(st, args['sent_at'])
+        if superseded and target is None:
+            # The lift the owner meant is already finished: never skip the
+            # newer lift that appeared after he sent the message.
+            return _silent(st, 'skip_superseded')
+        if superseded:
+            args = dict(args, lift=target)
+    name = args.get("lift")
+    if not name:
+        current = st.get('lift')
+        name = current if current in _remaining_order(st) else next(iter(_remaining_order(st)), None)
+    elif name not in st['plan']:
+        matches = [n for n in st['order'] if args['lift'] in (n, _disp(st, n))]
+        name = matches[0] if len(matches) == 1 else name
+    if name in st['closed']:
+        raise FlowError('lift_already_closed', str(name))
+    if name is None:
+        return _post_lifts(sid, st, st.get('lift'), [])
+    if name not in st["plan"]:
+        raise FlowError("unknown_lift", str(name))
+    left = 0
+    if name not in st["closed"]:
+        # owner 2026-10-19 R5: skipping with sets still owed closes THOSE sets as
+        # skipped at once (the set table and the close card show [-], never an open
+        # [\u25ba] or a held row), and the next exercise's card rides this same reply.
+        left = max(int(_lift(st, name).get("sets") or 0) - len(_working(st, name)), 0)
+        if left and _working(st, name):
+            import flow_adapter
+            flow_adapter.close_remaining(st, name)
+        st["closed"].append(name)
+        st.setdefault('skipped', []).append(name)
+        st["rest"] = None
+        st['pending'] = None
+        if _working(st, name) and _pending_swap(st, name):
+            # A swapped-in lift ended after sets still owes its one program
+            # question (AHLT-83), however it was closed.
+            st['lift'], st['state'] = name, S6
+            lead = [_t("health.flow.skipped_sets_last", lift=_disp(st, name), n=left)] if left else []
+            return _swap_program_frame(sid, st, lead)
+    nxt = next(iter(_remaining_order(st)), None)
+    if nxt is None:
+        st['lift'] = name
+        fr = _post_lifts(sid, st, name, [_t('health.post.skipped', name=_disp(st, name))],
+                         exclude=(name,))
+        if left and _working(st, name):
+            fr["card"].insert(0, _t("health.flow.skipped_sets_last", lift=_disp(st, name), n=left))
+        return fr
+    fr = _begin_lift(sid, st, nxt, now)
+    if left and _working(st, name):
+        fr["card"].insert(0, _t("health.flow.skipped_sets", lift=_disp(st, name), n=left,
+                                next=_disp(st, nxt)))
+    else:
+        fr["card"].insert(0, _t("health.flow.skipped", lift=_disp(st, name), next=_disp(st, nxt)))
+    fr['entry_lead'] = fr['card'][:1]
+    return fr
+
+
+def _on_reopen_lift(sid, st, args, now):
+    name = args.get('lift')
+    if name not in st['plan']:
+        raise FlowError('unknown_lift', str(name))
+    if name not in st['closed']:
+        return _current_frame(sid, st)
+    if len(_working(st, name)) >= int(_lift(st, name).get('sets') or 0):
+        raise FlowError('lift_already_complete', name)
+    st['closed'].remove(name)
+    st['skipped'] = [n for n in st.get('skipped', []) if n != name]
+    if args.get('sets') is not None:
+        sets = int(args['sets'])
+        if sets <= len(_working(st, name)):
+            raise FlowError('invalid_dose', str(sets))
+        _lift(st, name)['sets'] = sets
+    import flow_adapter
+    flow_adapter.reopen_resolution(st, name)
+    return _begin_lift(sid, st, name, now)
+
+
+def _ends_open(word):
+    """True when the word's last syllable has no final consonant or a final
+    rieul (the short particle); false for any other final consonant."""
+    ch = (word or "x")[-1]
+    code = ord(ch) - 0xAC00
+    jong = code % 28 if 0 <= code < 11172 else 0
+    return jong in (0, 8)
+
+
+def _on_swap_lift(sid, st, args, now):
+    """The new lift is its OWN exercise on the slot (F4), remaining sets carried
+    over; never a display-only rename. Owner-named swaps are always allowed (the
+    safety gate is flow_adapter.swap_exercise's, before this event). The new lift
+    gets every surface a planned one has (R9). The stack/load question is
+    answered before the separate program question (owner 2026-10-30)."""
+    old = args.get("old") or st.get("lift")
+    import flow_adapter
+    new, catalog_display = flow_adapter.resolve_catalog(args['new'])
+    if new in st['order'] and (old not in st['order'] or old == new):
+        st['order'] = list(dict.fromkeys(st['order']))
+        return _current_frame(sid, st)
+    if old not in st['order']:
+        raise FlowError('swap_source_replaced', str(old))
+    reason = args.get('reason')
+    # A stated dislike outlives this session and this program. Record before
+    # changing the slot so a failed preference write cannot silently lose it.
+    import exercise_preferences
+    import sqlite3
+    try:
+        exercise_preferences.note_swap((st.get('env') or {}).get('db'), old,
+                                       reason, args.get('owner_words'), now)
+    except (ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
+        raise FlowError('exercise_preference', str(exc)) from exc
+    st.pop('equipment_resolution', None)
+    old_ent = _lift(st, old)
+    # only the SLOT carries over (position, sets, rep target, rest); the old
+    # lift's weight, grid, ramp and prescription belong to the old lift
+    ent = {k: old_ent[k] for k in ("slot", "sets", "reps", "rep_range", "target_rir",
+                                   "rest_sec", "kind") if k in old_ent}
+    ent.update(args.get("plan") or {})
+    ent["name"] = new
+    done = len(_working(st, old))
+    # Item 23 (owner 2026-11-01 "왜 한세트애"): the swapped-in lift keeps the
+    # owner's stated count, else the slot's count, else the role default --
+    # never a one-set remainder.
+    try:
+        import rep_roles
+        ent["sets"] = rep_roles.swap_set_count(old_ent, args.get("sets"))
+    except ImportError:          # a copied engine tree without rep_roles
+        ent["sets"] = int(args.get("sets") or old_ent.get("sets") or 3)
+    ent['display'] = args.get('display') or ent.get('display') or catalog_display
+    if re.search(r'[a-z]+_[a-z]', ent['display']):
+        ent['display'] = catalog_display
+    old_disp = _disp(st, old)
+    ent.pop('stack_asked', None)            # every entry asks again (11-25 07:47)
+    st["plan"][new] = ent
+    if new in st["closed"]:
+        st["closed"].remove(new)
+    if old in st["order"]:
+        st['order'] = [new if n == old else n for n in st['order']]
+    st['order'] = list(dict.fromkeys(st['order']))
+    if old not in st["closed"] and not done:
+        st["closed"].append(old)
+    st["rest"] = None
+    new_disp = _disp(st, new)
+    # One live swap record per slot (#12). The slot's ORIGINAL lift is carried
+    # along the chain (bench -> lat -> chinup -> lat -> bench): a new swap
+    # supersedes every older undecided row of that slot, and a swap whose new
+    # lift IS the slot original closes every undecided row with no question.
+    prior_rows = [r for r in st.get("swaps") or [] if r.get("new") == old]
+    origin = (prior_rows[-1].get("origin") or prior_rows[-1].get("old")) if prior_rows else old
+    if prior_rows and prior_rows[-1].get('decision') == 'program':
+        origin = old                    # the program slot already names `old`
+    origin_display = (prior_rows[-1].get('origin_display') or prior_rows[-1].get('old_display')
+                      if origin != old else old_disp)
+    rec = {"origin_display": origin_display, "old": old, "new": new, "old_display": old_disp, "new_display": new_disp,
+           "reason": reason, "day": st.get("split"), "at": now, "origin": origin}
+    back_to_origin = new == origin
+    for prior in st.get("swaps") or []:
+        if prior.get("decision") or (prior.get("origin") or prior.get("old")) != origin:
+            continue
+        prior["decision"] = "reverted" if back_to_origin else "superseded"
+    ask = reason != "occupied" and not back_to_origin
+    if ask:
+        import flow_adapter
+        rec["recommend"] = flow_adapter.note_swap(st, origin, new) >= 1
+    elif back_to_origin:
+        rec["decision"] = "reverted"       # back on the slot original: nothing to ask
+    else:
+        rec["decision"] = "today"          # a taken machine: this session only, no ask
+    st.setdefault("swaps", []).append(rec)
+    _pass_over(st, old, new)
+    fr = _begin_lift(sid, st, new, now)
+    if not ent.get('swap_check') and not ask:
+        fr["card"].insert(0, _t("health.flow.swapped", old=old_disp, new=new_disp))
+    return fr
+
+
+def _on_swap_prep(sid, st, args, now):
+    import prep_swap as PS
+    import flow_adapter as A
+    rec = dict(args)
+    if rec.get('ask_equipment'):
+        fr = _current_frame(sid, st)
+        fr['decision'] = [_t('health.prep.swap_equipment_question')]
+        if st.get('prep'):
+            fr.update(inplace=True, replace_body=True)
+        return fr
+    expected = PS.variant(rec['old'], rec['equipment'])
+    if rec.get('new') != expected:
+        raise FlowError('prep_variant_mismatch', rec['old'])
+    if not expected:
+        rec['new'] = PS.custom_variant(st, rec, A._script('rx-calc'))
+    PS.apply_today(sid, st, rec, A._script('rx-calc'), A._script('set-table'))
+    st['prep_swap'] = rec
+    PS.refresh(sid, st, A)
+    return PS.frame(sid, st)
+
+
+def _on_swap_answer(sid, st, args, now):
+    """[change the program too] / [today only]: the one answer to the swap question."""
+    if st.get('prep_swap'):
+        import prep_swap as PS
+        import flow_adapter as A
+        rec = st['prep_swap']
+        if args['choice'] == 'program':
+            PS.apply_program(st, rec, A._script('rx-calc'))
+        st.setdefault('prep_swaps', []).append(dict(rec, decision=args['choice']))
+        st.pop('prep_swap')
+        PS.refresh(sid, st, A)
+        lead = _t('health.flow.swap_program_done' if args['choice'] == 'program'
+                  else 'health.flow.swap_today_done', new=PS.display(rec['new']))
+        return PS.frame(sid, st, lead)
+    rec = next((r for r in reversed(st.get("swaps") or []) if not r.get("decision")), None)
+    if rec is None:
+        return _current_frame(sid, st, lead=_t("health.flow.moved"))
+    if args["choice"] == "program":
+        import flow_adapter
+        ok = flow_adapter.apply_program_swap(st, rec)
+        rec["decision"] = "program" if ok else "today"
+        lead = _t("health.flow.swap_program_done" if ok else "health.flow.swap_program_failed",
+                  new=rec["new_display"])
+    else:
+        rec["decision"] = "today"
+        lead = _t("health.flow.swap_today_done", new=rec["new_display"])
+    if rec['new'] in st['closed'] and st['state'] == S6:
+        # AHLT-77: the question came after the sets; carry on to what is next.
+        nxt = _next_lift_name(st)
+        if nxt is None:
+            return _post_lifts(sid, st, rec['new'], [lead])
+        fr = _begin_lift(sid, st, nxt, now)
+        fr['card'][:0] = [lead]
+        return fr
+    return _current_frame(sid, st, lead=lead)
+
+
+def _pass_over(st, *targets):
+    """AHLT-85: jumping from the lift in hand to another marks it passed. It is
+    closed (never auto-posted as the next set) and comes back at most once, as
+    the skipped offer with its buttons."""
+    cur = st.get('lift')
+    if (not cur or cur in targets or cur not in st['order'] or cur in st['closed']
+            or st['state'] not in (S2, S3, S4, S5)):
+        return
+    st['closed'].append(cur)
+    for key in ('skipped', 'passed'):
+        if cur not in st.setdefault(key, []):
+            st[key].append(cur)
+    st.update(rest=None, pending=None, prep=None)
+    for key in ('set_choice', 'selected_load', 'variant'):
+        st.pop(key, None)
+
+
+def _on_reorder(sid, st, args, now):
+    name = args["lift"]
+    if name not in st["order"]:
+        raise FlowError("unknown_lift", name)
+    cur = st.get("lift")
+    if args.get("now", True):
+        _pass_over(st, name)
+        if name in st['closed'] and name in st.get('skipped', []):
+            st['closed'].remove(name)
+            st['skipped'].remove(name)
+    st["order"].remove(name)
+    idx = st["order"].index(cur) + 1 if cur in st["order"] else 0
+    st["order"].insert(idx, name)
+    fr = _begin_lift(sid, st, name, now) if args.get("now", True) else _current_frame(sid, st)
+    fr["refresh_pin"] = True
+    return fr
+
+
+def _on_minutes(sid, st, args, now):
+    """Owner says only 40 minutes are left: re-trim the REMAINING lineup to the window."""
+    minutes = float(args["minutes"])
+    st["minutes"] = minutes
+    keep, used = [], 0.0
+    for n in _remaining_order(st):
+        ent = _lift(st, n)
+        cost = int(ent.get("sets") or 3) * (_rest_sec(st, n) / 60.0 + 1.0)
+        if keep and used + cost > minutes:
+            continue
+        keep.append(n)
+        used += cost
+    for n in _remaining_order(st):
+        if n not in keep and n != st.get("lift"):
+            st["closed"].append(n)
+    return _current_frame(sid, st, lead=_t("health.flow.minutes", minutes=_fmt(minutes), n=len(keep)))
+
+
+def _on_pain(sid, st, args, now):
+    """D5 gate: a lift that loads the hurting site stops, with the substitute
+    offered; otherwise the site is noted and the session continues."""
+    import caution_sites
+    site = caution_sites.canonical(args["site"])
+    st["facts"]["pain"].append(site)
+    name = st.get("lift")
+    ent = _lift(st, name)
+    if name and site in {caution_sites.canonical(s) for s in ent.get("loads") or []}:
+        alt = ent.get("substitute")
+        if name not in st["closed"]:
+            st["closed"].append(name)
+        card = [_t("health.flow.pain_stop", lift=_disp(st, name), alt=alt or "-")]
+        kb = [[_btn(_t("health.flow.btn.alt", lift=alt), _cb(sid, st, "swap_lift", alt))]] if alt else []
+        return _frame(sid, st, card, kb, say={"kind": SAY_NOTICE}, table_for=name)
+    import ui_labels
+    fr = _current_frame(sid, st, lead=_t('health.flow.pain_note', site=ui_labels.site_ko(site)))
+    fr["say_slot"] = {"kind": SAY_NOTICE}
+    return fr
+
+
+def _finish(sid, st, now):
+    st["state"] = S8
+    sets = sum(len(_working(st, n)) for n in st["logs"])
+    lifts = sum(1 for n in st["logs"] if _working(st, n))
+    card = [_t("health.flow.stop_summary", sets=sets, lifts=lifts)]
+    return _frame(sid, st, card, [], repost=True)
+
+
+def _on_reopen_all(sid, st, args, now):
+    """Undo a stop in ONE verb: every lift the stop (or a skip) closed with sets
+    still owed is open again, with its closeout marker removed. Post blocks are
+    reopened by session-post in the same verb. Never a new session-open."""
+    import flow_adapter
+    closed = list(dict.fromkeys((st.get('stop_closed') or []) + (st.get('skipped') or [])))
+    names = [n for n in closed if n in st['closed'] and n in st['plan']
+             and len(_working(st, n)) < int(_lift(st, n).get('sets') or 0)]
+    st.pop('stop_closed', None)
+    for n in names:
+        st['closed'].remove(n)
+        flow_adapter.reopen_resolution(st, n)
+    st['skipped'] = [n for n in st.get('skipped') or [] if n not in names]
+    st['reopened_all'] = list(names)
+    flow_adapter.reopen_session(sid)
+    if names:
+        first = next(n for n in st['order'] if n in names)
+        return _begin_lift(sid, st, first, now)
+    if st['state'] == S8:
+        st.update(state=S7, rest=None, pending=None, prep=None)
+        st['version'] += 1
+    return _silent(st, 'reopen_all_no_lift')
+
+
+def _on_prep_redraw(sid, st, args, now):
+    """The pending prep drill was replaced: re-read it and edit its card."""
+    import flow_adapter
+    import prep_swap
+    prep_swap.refresh(sid, st, flow_adapter)
+    if not st.get('prep'):
+        return _current_frame(sid, st)
+    fr = _prep_frame(sid, st)
+    if not st['prep'].get('primer'):
+        fr.update(inplace=True, replace_body=True)
+    return fr
+
+
+def _on_to_cooldown(sid, st, args, now):
+    """The owner ended the lifting: every open lift closes at once, recorded as
+    owner-ended (never offered back, no per-lift card); post blocks follow."""
+    import flow_adapter
+    st.pop('skipped_offer', None)
+    for key in BAR_QUESTIONS:
+        st.pop(key, None)
+    for name in [n for n in st['order'] if n not in st['closed']]:
+        if _working(st, name):
+            flow_adapter.close_remaining(st, name)
+        elif not _log(st, name):
+            st.setdefault('skipped', []).append(name)
+        st['closed'].append(name)
+    st.update(rest=None, pending=None, prep=None)
+    for key in ('set_choice', 'selected_load', 'prep_swap', 'variant'):
+        st.pop(key, None)
+    return _post_lifts(sid, st, st.get('lift'), [], offer_skipped=False)
+
+
+def _on_stop(sid, st, args, now):
+    """Owner says go home: skips everything left and closes with the summary, never a
+    blocked close."""
+    st.pop('skipped_offer', None)
+    for key in BAR_QUESTIONS:
+        st.pop(key, None)
+    closed_now = [n for n in st["order"] if n not in st["closed"]]
+    for n in closed_now:
+        st["closed"].append(n)
+        if not _log(st, n):
+            # A lift with logged sets is never "skipped": the closeout keeps it
+            # with its sets (owner #26); only untouched lifts are skipped.
+            st.setdefault('skipped', []).append(n)
+    # Stop undo reopens every lift this stop closed, logged or not (#18).
+    st['stop_closed'] = closed_now
+    st.update(rest=None, pending=None, prep=None)
+    st.pop('set_choice', None)
+    st.pop('selected_load', None)
+    if not args.get('post_stopped'):
+        import flow_adapter
+        flow_adapter.stop_post_blocks(sid, now)
+    frame = _finish(sid, st, now)
+    frame['card'].append(_t('health.flow.stop_close'))
+    return frame
+
+
+def _on_question(sid, st, args, now):
+    """State unchanged; the agent answers in ONE line; nothing is re-posted."""
+    st["facts"]["questions"] += 1
+    return {"version": st["version"], "state": st["state"], "lift": st.get("lift"),
+            "table": None, "card": [args['answer']] if args.get('answer') else [],
+            "keyboard": [], "timer": None, "facts": [],
+            "say_slot": ({"kind": SAY_NONE} if args.get('answer') else
+                         {"kind": SAY_ANSWER}),
+            "repost": bool(args.get('answer'))}
+
+
+def _on_split_choose(sid, st, args, now):
+    st["split"], st["free"] = args["code"], False
+    return _current_frame(sid, st)
+
+
+def _on_claim(sid, st, args, now):
+    st["claim"] = args["code"]
+    st["split"] = args["code"]
+    return {"version": st["version"], "state": st["state"], "lift": st.get("lift"),
+            "table": None, "card": [], "keyboard": [], "timer": None, "facts": ["claim:%s" % args["code"]],
+            "say_slot": {"kind": SAY_NONE}, "repost": False}
+
+
+def _on_stack_unknown(sid, st, args, now):
+    st["facts"]["stacks"][st.get("lift")] = {"state": "unknown"}
+    return _begin_lift(sid, st, st['lift'], now)
+
+
+def _on_bar_weight_photo(sid, st, args, now):
+    if not st.get('bar_weight_question'):
+        raise FlowError('bar_weight_not_pending')
+    kg = _bar_mass_kg(args.get('label', ''), photo=True)
+    if kg is None:
+        # Preserve one approved question; no guessed value or extra prose.
+        return _current_frame(sid, st)
+    return _answer_bar_weight(sid, st, {'kg': kg}, now)
+
+
+def _on_fixed_bar_photo(sid, st, args, now):
+    return _answer_fixed_bar_weights(sid, st, args.get('points') or [], now)
+
+
+def _on_rack_update(sid, st, args, now):
+    if args.get('used_kg') is not None and _lift(st, st.get('lift')).get('kind') != 'dumbbell':
+        raise FlowError('rack_fact', 'used weight must name a dumbbell lift')
+    import dumbbell_rack
+    try:
+        dumbbell_rack.apply(st, args, args.get('owner_words'), args.get('date'))
+    except (ValueError, TypeError) as exc:
+        raise FlowError('rack_fact', str(exc))
+    if args.get('used_kg') is not None:
+        return _on_weight(sid, st, dict(kg=float(args['used_kg'])), now)
+    return _current_frame(sid, st)
+
+
+def _rack_photo(sid, st, args, now):
+    import dumbbell_rack
+    if args.get('confirmed') is not True:
+        try:
+            pts = dumbbell_rack.points(args.get('points') or [])
+        except (ValueError, TypeError) as exc:
+            raise FlowError('rack_fact', str(exc))
+        st['rack_proposal'] = dict(points=pts, owner_words=args.get('owner_words'),
+                                   date=args.get('date'))
+        frame = _silent(st, 'rack_photo_proposed')
+        frame['rack_proposal'] = dict(st['rack_proposal'])
+        return frame
+    proposal = st.get('rack_proposal')
+    if not proposal or (args.get('points') is not None and
+                        dumbbell_rack.points(args['points']) != proposal['points']):
+        raise FlowError('rack_photo_not_proposed')
+    frame = _on_rack_update(sid, st, dict(proposal, confirmed=True), now)
+    st.pop('rack_proposal', None)
+    return frame
+
+
+def _on_prep_equipment(sid, st, args, now):
+    target = prep_equipment_target(st)
+    if not target or any(args.get(key) != value for key, value in target.items()):
+        raise FlowError('prep_equipment_mismatch', 'pending drill action changed')
+    if args.get('step_kg') is not None or args.get('points'):
+        return _on_stack_photo(sid, st, args, now)
+    return _on_weight(sid, st, args, now)
+
+
+def _on_stack_photo(sid, st, args, now):
+    target = prep_equipment_target(st)
+    if st.get('prep') and not target:
+        raise FlowError('prep_equipment_not_pending')
+    if target:
+        # Older skill callers supply the host lift. It is context only: all
+        # equipment writes and the pending row belong to the visible drill.
+        carried = {target['drill_code'], st['prep'].get('lift')}
+        if args.get('lift') is not None and args['lift'] not in carried:
+            raise FlowError('stack_lift_mismatch', str(args['lift']))
+        if any(key in args and args[key] != value for key, value in target.items()):
+            raise FlowError('prep_equipment_mismatch', 'pending drill action changed')
+    # Structured equipment facts must address the active lift explicitly when
+    # supplied by the agent. Existing photo callers may omit the lift.
+    elif args.get('lift') is not None and args['lift'] != st.get('lift'):
+        # The working card's catalog code, cue name and display are aliases
+        # of its lift. A preparation drill was handled separately above.
+        carried = {st.get('lift')}
+        ent = (st.get('plan') or {}).get(st.get('lift')) or {}
+        carried.update(ent.get(k) for k in ('name', 'cue_name', 'display'))
+        if args['lift'] not in carried - {None}:
+            raise FlowError('stack_lift_mismatch', str(args['lift']))
+    if not target and st.get('fixed_bar_weights_question'):
+        return _on_fixed_bar_photo(sid, st, args, now)
+    if not target and _lift(st, st['lift']).get('kind') == 'dumbbell':
+        return _rack_photo(sid, st, args, now)
+    import machine_capture as MC
+    import flow_adapter as A
+    import live_load as LL
+    name = target['drill_code'] if target else st['lift']
+    try:
+        points = sorted(set(float(p) for p in args.get('points') or []))
+        step = args.get('step_kg', args.get('increment'))
+        increment = float(step) if step is not None else None
+    except (TypeError, ValueError):
+        raise FlowError('bad_stack', 'positive stack points required')
+    if increment is not None:
+        if not math.isfinite(increment) or increment <= 0:
+            raise FlowError('bad_stack', 'positive increment required')
+        # Generate only a rendering window. A stated increment gives no
+        # evidence of a maximum pin, so this list is never registered.
+        ceiling = max(200, float(_lift(st, name).get('kg') or 0) * 4)
+        points = [round(i * increment, 4) for i in range(1, int(ceiling / increment) + 2)]
+    if not points or any(not math.isfinite(p) or p <= 0 for p in points):
+        raise FlowError('bad_stack', 'positive stack points required')
+    db = st['env']['db']
+    selected = MC.session_machine(db, sid, name)
+    if selected:
+        machine = selected[0]
+    else:
+        _, machine = MC.pick(db, sid, name, new_label=_disp(st, name) if increment is not None else MC.stack_label(db, name, points),
+                             machine_kind=args.get('machine_kind'))
+    if not args.get('registered'):
+        if increment is not None:
+            MC.machine_upd(db, machine, ['--lattice', '0', str(increment)])
+        else:
+            MC.set_plates(db, machine, points)
+            LL.set_stack(machine, points)
+    grid = dict(type='stack', base=0, step=increment, machine=machine) if increment is not None else dict(type='points', points=points, machine=machine)
+    st['facts']['stacks'][name] = dict(machine=machine, state='registered', addon=args.get('addon'),
+                                     **({'step': increment} if increment is not None else {'points': points}))
+    if target:
+        argv = st['prep']['argv']
+        if '--machine' in argv:
+            argv[argv.index('--machine') + 1] = machine
+        else:
+            argv.extend(['--machine', machine])
+        ask = _t('health.swap.stack_photo', name=_disp(st, name))
+        st['prep']['card'] = [line for line in st['prep']['card'] if line != ask]
+        # An increment is equipment evidence, never a performed load. Keep
+        # the drill's stated/estimated weight and the host plan unchanged.
+        return _prep_frame(sid, st)
+    ent = _lift(st, name)
+    origin = ent.get('swap_origin')
+    # A set already done on the estimate keeps its rows: only re-snap them.
+    if origin and not _log(st, name) and name not in st['facts']['weights']:
+        import swap_recommendation
+        # Older paused swaps saved only kg/est. Their closed outgoing plan
+        # still has the source reps/RIR; the saved snapshot wins on overlap.
+        old_ent = dict(st['plan'].get(origin['old']) or {}, **origin['entry'])
+        swap_recommendation.apply(ent, old_ent, origin['old'], name, db, sid,
+                                  machine, A._script('rx-calc'), ent, snap_nearest=True)
+        A.plan_swap_warmups(db, sid, name, ent)
+        ent.pop('recommendation_shown', None)
+    else:
+        ent.update(stack_pending=False, lattice=grid)
+        # A declared increment (text or photo) measures the machine: the
+        # unmeasured-grid hold that kept every snap at the typed load ends.
+        ent.pop('unmeasured_plate_grid', None)
+        # Every pending source must refer to a pin on the newly registered grid.
+        # Completed observations retain their performed loads.
+        if ent.get('kg'):
+            ent['kg'] = _snap(st, name, ent['kg'])
+        for key, target in (ent.get('targets') or {}).items():
+            ent['targets'][key] = [_snap(st, name, target[0]), target[1]]
+        choice = st.get('set_choice') or {}
+        if any(choice.get(key) is not None and choice[key] not in points
+               for key in ('kg', 'next_kg', 'heavier')):
+            st.pop('set_choice', None)
+        completed = len(_warm(st, name))
+        for row in (ent.get('warmups') or [])[completed:]:
+            row['kg'] = _snap(st, name, row['kg'])
+        if name in st['facts']['weights']:
+            st['facts']['weights'][name] = _snap(st, name, st['facts']['weights'][name])
+        # A load the owner chose or typed (selected_load, and the pending row built on it) is an
+        # observation, never rounded onto a grid; a pending row that is only the card's own load
+        # is a grid value and re-snaps with the rest.
+        pending = st.get('pending')
+        if pending and pending.get('kg') is not None and not st.get('selected_load'):
+            pending['kg'] = _snap(st, name, pending['kg'])
+        ov = ent.get('projection_override') or {}
+        if ov.get('weight_kg') is not None:
+            ov = dict(ov, weight_kg=_snap(st, name, ov['weight_kg']))
+            A._script('set-arm').write_override(sid, name, ov)
+            ent['projection_override'] = ov
+            ent['external_weight'] = ov['weight_kg']
+        if not ent.get('swap_check') or _log(st, name):
+            return _current_frame(sid, st)
+    return _begin_lift(sid, st, name, now)
+
+
+def _on_stack_pick(sid, st, args, now):
+    st["facts"]["stacks"][st.get("lift")] = {"id": args.get("id")}
+    return _current_frame(sid, st)
+
+
+def _on_capture_set(sid, st, args, now):
+    name = args.get('lift') or st.get('lift')
+    if name != st.get('lift') or st['state'] not in (S3, S4, S5):
+        _begin_lift(sid, st, name, now)
+    nxt = decide(st, name)
+    kg = float(args['kg']) if args.get('kg') is not None else nxt['kg']
+    seq = int(args['seq'])
+    if st.get('rest'):
+        st['rest']['spoke'] = True
+        st['state'] = S4
+    st['pending'] = dict(kg=kg, reps=int(args['reps']), db_seq=seq,
+                         kind='working' if seq >= 1 else 'warmup', seq=nxt['seq'])
+    return _frame(sid, st, [_t('health.flow.rir_prompt', reps=args['reps'], ask=_rir_ask(sid, st))],
+                  _rir_keyboard(sid, st))
+
+
+def _on_repair(sid, st, args, now):
+    """ONE missed-set correction transaction (owner #26).  `rows` were already
+    written to the DB by set-add (flow_adapter.repair); this folds them into
+    the ledger in place and emits ONE frame: a summary of every repaired row,
+    then the current screen.  It touches only the named lift, never arms a
+    rest, offers the ordinary choice for a recovered first set, never skips a lift and never closes the
+    session (closeout needs the owner's end or the final post completion)."""
+    name = args.get('lift')
+    if not name or name not in st['plan']:
+        raise FlowError('repair_unnamed_lift', str(name))
+    rows = args.get('rows') or []
+    if not rows:
+        raise FlowError('repair_no_rows', str(name))
+    log = _log(st, name)
+    first_missing = (not _working(st, name) and any(
+        int(r['seq']) == 1 and not r.get('was_stored') for r in rows))
+    summary = []
+    for r in sorted(rows, key=lambda r: int(r['seq'])):
+        seq = int(r['seq'])
+        kind = 'working' if seq >= 1 else 'warmup'
+        row = next((x for x in log if x['kind'] == kind and x.get('seq') == seq), None)
+        if row is None:
+            row = {'kind': kind, 'seq': seq, 'at': r.get('recorded_at', now), 'repaired': True}
+            log.append(row)
+        row.update(kg=float(r['kg'] or 0), reps=int(r['reps']),
+                   rir=None if r.get('rir') is None else int(str(r['rir']).rstrip('+')),
+                   rir_is_lower_bound=int(bool(r.get('rir_is_lower_bound')) or str(r.get('rir')) == '4+'))
+        _observe_bar_load(sid, st, name, row['kg'])
+        if r.get('row_id') is not None:
+            row['row_id'] = r['row_id']
+        n = seq if kind == 'working' else (
+            sorted([x['seq'] for x in log if x['kind'] == 'warmup'], reverse=True).index(seq) + 1)
+        summary.append('> ' + _record_line(st, name, row, n))
+    log.sort(key=lambda x: (x['kind'] == 'working',
+                           (x.get('seq') or 0) * (1 if x['kind'] == 'working' else -1)))
+    working_repair = any(int(r['seq']) >= 1 for r in rows)
+    if working_repair and name == st.get('lift'):
+        st.pop('set_choice', None)
+        st['pending'] = None
+    current = st.get('lift')
+    done = working_repair and len(_working(st, name)) >= int(_lift(st, name).get('sets') or 0)
+    if working_repair and name == current and st['state'] in (S3, S4, S5):
+        st['rest'] = None
+        st['state'] = S4
+    if done and name not in st['closed'] and name != current:
+        st['closed'].append(name)
+    if name == current and done and name not in st['closed']:
+        # The repair completed the current lift: hand over exactly like a
+        # logged last set, with the summary as the lead (no closeout).
+        return _lift_finished(sid, st, name, now, '\n'.join(summary))
+    if first_missing and name == current and not done and len(_working(st, name)) == 1:
+        observed = next(r for r in _working(st, name) if r.get('seq') == 1)
+        import flow_adapter
+        flow_adapter.persist_reserve(st, name, observed, decide(st, name, 1))
+        if _build_set_choice(st, name, observed, 1):
+            fr = _frame(sid, st, ['\n'.join(summary)], _choice_keyboard(sid, st), table_for=name)
+            fr['decision'] = [_choice_ask(st)]
+            return fr
+    fr = _current_frame(sid, st, lead='\n'.join(summary)) if current else \
+        _frame(sid, st, summary, [], table_for=name)
+    fr['repost'] = True
+    fr['committed'] = True
+    return fr
+
+
+def _on_correct(sid, st, args, now):
+    """Correct the last logged set in place (D3: find first, write once)."""
+    name = args.get("lift") or st.get("lift")
+    log = _log(st, name)
+    if not log:
+        raise FlowError("nothing_to_correct", str(name))
+    for key in ("kg", "reps", "rir"):
+        if args.get(key) is not None:
+            log[-1][key] = float(args[key]) if key == "kg" else int(args[key])
+    return _current_frame(sid, st)

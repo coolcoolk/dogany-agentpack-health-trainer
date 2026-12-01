@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Prepare a preserved program, then let the installed kit write private config.
+
+Explicit installer seat only; no route selection, retirement, sends or activation.
+A source-policy reference and recorded runtime timezone are mandatory. This
+entrypoint never writes an approval or substitutes a synthetic /1 program.
+"""
+import sys
+sys.dont_write_bytecode = True
+import argparse
+import os
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('operation', choices=['config-install'])
+    parser.add_argument('--timezone', required=True)
+    parser.add_argument('--policy-ref', required=True)
+    parser.add_argument('--describe', action='store_true')
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root/'database'))
+    from contextlib import closing
+    import sqlite3
+    from kit_life import _health_agent_resolve_full
+    with closing(sqlite3.connect((root/'database/kit_life.db').as_uri()+'?mode=ro', uri=True)) as conn:
+        conn.execute('PRAGMA query_only=ON')
+        agent = _health_agent_resolve_full(conn)[0]
+    from preserve_program import prepare_upgrade
+    manifest = prepare_upgrade(root, agent, args.timezone, args.policy_ref)
+    argv = [sys.executable, '-B', str(root/'service/kit_life/session-command'),
+            'config-install', '--manifest', manifest]
+    if args.describe:
+        argv.append('--describe')
+    os.execv(sys.executable, argv)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError) as error:
+        print('INSTANCE_FACTS: ' + str(error), file=sys.stderr)
+        sys.exit(3)

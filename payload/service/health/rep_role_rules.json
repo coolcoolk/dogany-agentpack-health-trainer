@@ -1,0 +1,37 @@
+{
+  "owner_approved": "2026-10-14",
+  "default_role": "HYPERTROPHY",
+  "strength": {
+    "role": "STRENGTH",
+    "rep_range": [3, 5],
+    "rir_floor": 2,
+    "rir_source": "workout-program/reference/rir-floor.md (G19, 2026-08-23)",
+    "movement_ids": [
+      "deadlift", "sumo_deadlift", "back_squat", "bench_press",
+      "incline_barbell_press", "pendlay_row"
+    ]
+  },
+  "excluded": ["overhead_press"],
+  "undecided": ["trap_bar_deadlift", "front_squat", "rdl"],
+  "compound_freeweight_rir": {
+    "owner_approved": "2026-11-01",
+    "owner_quote": "비슷한친구들 다 그렇게 정하라그랬잖아.. 그리고 유저 커스텀 가능하게는 해주고",
+    "rule": "every compound free-weight lift defaults to RIR 2-3 (the G19 floor, applied at prescription time); a persisted per-lift owner override wins and survives regeneration",
+    "rir_floor": 2,
+    "equipment": ["barbell", "dumbbell", "kettlebell", "ez_bar", "trap_bar"],
+    "excluded": ["chest_supported_t_bar_row", "chest_supported_dumbbell_row", "v_squat"],
+    "excluded_source": "tests/test-rir-floor.py EXCLUDED leak guard (chest pad removes the trunk-stabilizer demand)"
+  },
+  "set_count": {
+    "owner_approved": "2026-11-01",
+    "owner_quote": "왜 한세트애 ㅋㅋㅋ",
+    "rule": "a swapped-in or added lift keeps the owner's stated set count, else the slot's set count, else the role default; never a one-set remainder or probe",
+    "role_default": 3
+  },
+  "unknown_skeleton": {
+    "owner_approved": "2026-11-01",
+    "owner_quote": "처방에없으면 알아서해가 그거야? 기본 골격은 줘야할거아니야",
+    "rule": "a lift with no program slot still gets sets, reps/RIR, rest, an estimated first weight and warm-ups before set one",
+    "rep_range": {"compound": [6, 10], "isolation": [10, 15]}
+  }
+}

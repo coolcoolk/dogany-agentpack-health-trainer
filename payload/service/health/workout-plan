@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Plan a day's workout without opening a session. No sends; pin store only."""
+import argparse
+import datetime as dt
+import os
+import subprocess
+import sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import brief_lib as BL
+import workout_plan as WP
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('action', nargs='?', choices=('plan', 'cancel'))
+    p.add_argument('--time', help='explicit local HH:MM; omit for an all-day plan')
+    p.add_argument('--now', help='explicit KST clock for deterministic rehearsals')
+    p.add_argument('--date')
+    p.add_argument('--split', help='pre-assign this program split to the dated occurrence')
+    p.add_argument('--link', nargs=2, type=int, metavar=('BLOCK', 'SESSION'))
+    p.add_argument('--remember', nargs=2, metavar=('BLOCK', 'SPLIT'))
+    p.add_argument('--calendar-title', nargs=2, metavar=('DAY', 'SPLIT'))
+    p.add_argument('--weekday-split', metavar='DAY')
+    a = p.parse_args()
+    helpers = (a.link, a.remember, a.calendar_title, a.weekday_split)
+    if sum(x is not None for x in helpers) > 1 or (any(x is not None for x in helpers)
+            and (a.action or a.time or a.now or a.date or a.split)):
+        p.error('internal helpers cannot be combined with plan/cancel or plan options; '
+                'use plan --date YYYY-MM-DD --split CODE [--time HH:MM]')
+    if a.split and a.action != 'plan':
+        p.error('--split requires plan')
+    db = BL.db_path()
+    if a.weekday_split:
+        import training_style
+        if training_style.mode(db) == 'weekday' and os.path.isfile(BL.program_path()):
+            program = BL.rx_calc().load_yaml(BL.program_path())
+            print(training_style.day_for(program, db, a.weekday_split) or '')
+        return 0
+    if a.calendar_title:
+        print(WP.calendar_title(db, *a.calendar_title))
+        return 0
+    if a.link:
+        WP.link(db, *a.link)
+        return 0
+    if a.remember:
+        WP.remember(db, int(a.remember[0]), a.remember[1])
+        return 0
+    now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(WP.KST)
+    day = dt.date.fromisoformat(a.date) if a.date else now.date()
+    action = a.action
+    if action is None:
+        p.error("supply plan or cancel")
+    root = HERE.parents[1]
+    life = str(root / 'database' / 'kit_life.sh')
+    if action == 'cancel':
+        with BL.connect(db) as conn:
+            row = WP.planned(conn, day)
+        if not row:
+            return 3                    # active / closed sessions are not cancelled
+        subprocess.run(['bash', life, 'task-archive', str(row[0])], check=True)
+    else:
+        clock = a.time
+        if clock is not None:
+            try:
+                if dt.time.fromisoformat(clock).strftime('%H:%M') != clock:
+                    raise ValueError()
+            except ValueError:
+                raise ValueError('time must be HH:MM')
+        program = BL.program_path()
+        # Repeating a clock-only commitment must not overwrite a stated split
+        # with the queue default. Explicit owner corrections still win.
+        with BL.connect(db) as conn:
+            saved = WP.planned(conn, day)
+        selected = a.split or (saved[2] if saved else None)
+        with BL.quiet():
+            rx = BL.rx_calc().calc_rx(program, day.isoformat(), db, split=selected)
+        split = (rx or {}).get('rotation_day')
+        ex = (rx or {}).get('exercises') or []
+        if not split or not ex:
+            raise ValueError('no program prescription for this day')
+        duration = BL.session_estimate_minutes(split, ex, program)
+        cmd = ['bash', str(root / 'routines/bundle/session-ensure.sh'), day.isoformat(), split]
+        if clock:
+            WP.end_clock(day, clock, duration)  # validate before any task write
+            cmd += [clock, str(duration)]
+        result = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, WARG_WORKOUT_PLAN_ONLY='1',
+                                      PROJECT_ROOT=str(root)))
+        if result.returncode:
+            # Never hide why the task gate refused (r12: a bare exit status).
+            raise ValueError('task gate exit %d: %s' % (result.returncode,
+                             (result.stderr or result.stdout).strip()[-400:]))
+        if not any(line.startswith(('CREATED\t', 'EXISTS\t')) for line in result.stdout.splitlines()):
+            raise ValueError('task was not created or reused: ' + result.stdout.strip() + result.stderr[-500:])
+        # An explicit clock can anchor our own previously all-day commitment.
+        # A reused routine already has its full availability window: preserve
+        # it regardless of this prescription's estimate or supplied start.
+        if clock:
+            with BL.connect(db) as conn:
+                row = WP.planned(conn, day)
+                own = conn.execute('SELECT note,schedule_kind,start_at,end_at FROM timeblock WHERE id=?',
+                                   (row[0],)).fetchone() if row else None
+            if own and own[0] == 'workout-plan':
+                minutes = duration if own[1] == 'all_day' else None
+                if own[1] == 'timed' and own[2] and own[3]:
+                    start, end = (dt.datetime.fromisoformat(x.replace('Z','+00:00')) for x in own[2:4])
+                    if start.astimezone(WP.KST).strftime('%H:%M') != clock:
+                        minutes = int((end-start).total_seconds()/60)
+                if minutes:
+                    subprocess.run(['bash', life, 'task-reschedule', str(row[0]), day.isoformat(),
+                                    '--at', clock, '--end', WP.end_clock(day, clock, minutes)], check=True)
+        print(result.stdout.strip())
+        if selected:
+            print('PLANNED date=%s split=%s calendar_title=%s' %
+                  (day, split, WP.calendar_title(db, day.isoformat(), split)))
+    import workbench
+    workbench.pin(db, str(root / 'files/program/.program-plan.json'), day)
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (ValueError, subprocess.CalledProcessError) as exc:
+        print('WORKOUT_PLAN_REFUSED: %s' % exc, file=sys.stderr)
+        sys.exit(2)

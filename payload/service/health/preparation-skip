@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Record a declined prep drill/block or lift warm-up without logging a set."""
+import argparse
+import json
+import sys
+import preparation_skip as PS
+import ui_labels
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('session_id', type=int)
+    p.add_argument('kind', choices=('prep_drill', 'prep_block', 'warmup'))
+    p.add_argument('--exercise')
+    p.add_argument('--seq', type=int)
+    p.add_argument('--code')
+    p.add_argument('--db', required=True)
+    p.add_argument('--program', required=True)
+    args = p.parse_args()
+    try:
+        decision = PS.skip(args.db, args.session_id, args.program, args.kind,
+                           args.exercise, args.seq, args.code)
+    except ValueError as exc:
+        print('ERROR: %s' % exc, file=sys.stderr)
+        return 2
+    print(json.dumps(decision))
+    print(ui_labels.i18n('health.preparation.skip_say'))
+    return 0
+
+
+
+if __name__ == '__main__':
+    from legacy_retirement import refuse_retired
+    refuse_retired(__file__)
+    sys.exit(main())

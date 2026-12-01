@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Record completed cardio with watch active kcal, or a bodyweight estimate.
+
+The kit workout row is the diet card's exercise-day calorie source. This verb
+uses the same workout-add/workout-upd facade as hk-ingest. If a HealthKit row
+is already present, its active kcal wins. A later HealthKit pass can replace
+an estimated value (see hk-ingest.fill_fields).
+"""
+import argparse
+import datetime
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# 2024 Adult Compendium of Physical Activities, codes 02065, 12150, 17034,
+# 01200, 02071. https://pacompendium.com/conditioning-exercise/
+# https://pacompendium.com/running/ https://pacompendium.com/walking/
+# https://pacompendium.com/bicycling/
+# MET is gross energy; subtract resting 1 MET for active kcal, as the kit
+# workout kcal field requires.
+from movement_catalog import CARDIO_CATALOG
+MET = {key: item['met'] for key, item in CARDIO_CATALOG.items()}
+SUBTYPE = {"stepmill": "계단 오르기", "run": "러닝",
+           "incline_walk": "경사 걷기", "bike": "사이클", "row": "로잉"}
+WATCH_TYPES = {"stepmill": ("stairClimbing", "stairStepper", "type_44", "type_61"),
+               "run": ("running", "type_37"), "incline_walk": ("walking", "type_52"),
+               "bike": ("cycling", "type_13"), "row": ("rowing", "type_35")}
+
+
+def estimate(modality, minutes, weight_kg):
+    if modality not in MET or minutes <= 0 or weight_kg <= 0:
+        raise ValueError("modality, minutes and bodyweight required")
+    return round((MET[modality] - 1) * weight_kg * minutes / 60)
+
+
+def bodyweight(conn, day):
+    row = conn.execute("SELECT value FROM metric_log WHERE metric='weight_kg' "
+                       "AND date<=? ORDER BY date DESC LIMIT 1", (day,)).fetchone()
+    return row[0] if row else None
+
+
+def watch_in_session(conn, day, row, session_id):
+    """Use the parent session's clock when adopting an unscoped HK receipt."""
+    if session_id is None or ('session:%s ' % session_id) in row[2] + ' ':
+        return True
+    columns = {r[1] for r in conn.execute('PRAGMA table_info(workouts)')}
+    if 'created_at' not in columns:
+        return True  # legacy schema: caller still requires a sole candidate
+    stamp = conn.execute('SELECT created_at FROM workouts WHERE id=? AND date=?',
+                         (session_id, day)).fetchone()
+    if not stamp:
+        return False
+    try:
+        # A long strength session's last set is better evidence than its open.
+        last = conn.execute('SELECT MAX(recorded_at) FROM workout_sets WHERE session_id=?',
+                            (session_id,)).fetchone()[0]
+    except sqlite3.OperationalError:
+        last = None
+    at = datetime.datetime.fromisoformat(str(last or stamp[0])[:19])
+    clock = re.search(r'healthkit \S+ (\d{2}:\d{2})-(\d{2}:\d{2})', row[2])
+    if not clock:
+        return False
+    start, end = [datetime.datetime.fromisoformat(day + 'T' + x) for x in clock.groups()]
+    if end < start:
+        end += datetime.timedelta(days=1)
+    return start - datetime.timedelta(minutes=180) <= at <= end + datetime.timedelta(minutes=180)
+
+
+def record(db, kit, day, modality, minutes, watch_kcal=None, avg_hr=None,
+           session_id=None):
+    if minutes <= 0 or (watch_kcal is not None and watch_kcal <= 0):
+        raise ValueError("positive cardio minutes/kcal required")
+    conn = sqlite3.connect("file:%s?mode=ro" % db, uri=True)
+    try:
+        rows = conn.execute(
+            "SELECT id,kcal,COALESCE(note,''),minutes FROM workouts "
+            "WHERE date=? ORDER BY id DESC", (day,)).fetchall()
+        watches = [r for r in rows if 'hk:' in r[2]
+                   and any(('healthkit ' + kind + ' ') in r[2]
+                           for kind in WATCH_TYPES[modality])
+                   and abs((r[3] or 0) - minutes) <= max(2, minutes * .2)
+                   and (session_id is None or not re.search(r'session:\d+', r[2])
+                        or ('session:%s ' % session_id) in r[2] + ' ')
+                   and watch_in_session(conn, day, r, session_id)]
+        # An unscoped watch row is adoptable only when unambiguous. Never
+        # overwrite another session merely because it was the latest today.
+        scoped = [r for r in watches if session_id is not None
+                  and ('session:%s ' % session_id) in r[2] + ' ']
+        watch = scoped[0] if len(scoped) == 1 else (watches[0] if len(watches) == 1 else None)
+        if watch and watch[1] is not None and 'cardio-estimate:' not in watch[2]:
+            # Preserve exact imported active energy/time over a rounded chat
+            # transcription of the same watch. Session stamping still follows.
+            watch_kcal = None
+            avg_hr = None
+        if watch and watch[1] is not None and 'cardio-estimate:' not in watch[2] \
+                and watch_kcal is None and avg_hr is None and session_id is None:
+            # An already-ingested watch row is the durable receipt itself.
+            from workout_recording import finalize
+            with sqlite3.connect(db) as writer:
+                finalize(writer, watch[0], watch[1], measured=True)
+            return {"source": "watch", "kcal": watch[1], "id": watch[0], "minutes": watch[3]}
+        # Match this strength session when supplied, so two workouts of the
+        # same modality on one day never overwrite each other.
+        candidates = [r for r in rows if any(
+            stamp + modality in r[2] for stamp in ('cardio-watch:', 'cardio-estimate:'))]
+        prior = watch or next((r for r in candidates if session_id is None or
+                               ('session:%s ' % session_id) in r[2] + ' '), None)
+        if prior is None and session_id is not None:
+            # Pre-upgrade rows have no session stamp. Adopt a sole unscoped
+            # candidate, so a watch correction replaces the estimate once.
+            legacy = [r for r in candidates if 'session:' not in r[2]]
+            if len(legacy) == 1:
+                prior = legacy[0]
+        measured = watch_kcal is not None or bool(
+            prior and prior[1] is not None and ('cardio-watch:' in prior[2] or
+                       ('hk:' in prior[2] and 'cardio-estimate:' not in prior[2])))
+        if watch_kcal is not None:
+            kcal = watch_kcal
+        elif measured and prior and prior[1] is not None:
+            kcal, minutes = prior[1], prior[3]
+        else:
+            weight = bodyweight(conn, day)
+            if weight is None:
+                raise ValueError("bodyweight reading required for an estimate")
+            kcal = estimate(modality, minutes, weight)
+    finally:
+        conn.close()
+    source = 'watch' if measured else 'estimate'
+    note = (prior[2] if prior else '')
+    note = note.replace('cardio-estimate:' + modality, '').replace('cardio-watch:' + modality, '').strip()
+    note += ' cardio-%s:%s' % (source, modality)
+    if session_id is not None and ('session:%s' % session_id) not in note:
+        note += ' session:%s' % session_id
+    origin = 'measured' if measured else 'computed'
+    cmd = ([kit, 'workout-upd', str(prior[0]), 'minutes=%s' % minutes,
+            'kcal=%s' % kcal, 'kcal_origin=' + origin, 'note=' + note] if prior else
+           [kit, 'workout-add', day, '유산소', SUBTYPE[modality], str(minutes),
+            str(kcal), note, '', '--new', '--kcal-origin', origin])
+    if avg_hr is not None:
+        if prior:
+            cmd.append('avg_hr=%s' % avg_hr)
+        else:
+            # workout-add's positional HR slot follows note.
+            cmd[8] = str(avg_hr)
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip())
+    conn = sqlite3.connect(db)
+    try:
+        row = conn.execute("SELECT id FROM workouts WHERE date=? AND note=? "
+                           "ORDER BY id DESC LIMIT 1", (day, note)).fetchone()
+        if row is None:
+            raise RuntimeError("cardio write has no recorded workout receipt")
+        from workout_recording import finalize
+        finalize(conn, row[0], kcal, measured=measured)
+    finally:
+        conn.close()
+    return {"source": source, "kcal": kcal, "minutes": minutes, "id": row[0]}
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('modality', choices=MET)
+    ap.add_argument('minutes', type=float)
+    ap.add_argument('--watch-kcal', type=float, default=None)
+    ap.add_argument('--avg-hr', type=float, default=None)
+    ap.add_argument('--session', type=int, default=None)
+    ap.add_argument('--date', default=datetime.date.today().isoformat())
+    ap.add_argument('--db', required=True)
+    ap.add_argument('--kit', default=os.environ.get('KIT_LIFE_SH', 'kit_life.sh'))
+    args = ap.parse_args()
+    print(record(args.db, args.kit, args.date, args.modality, args.minutes,
+                 args.watch_kcal, args.avg_hr, args.session))
