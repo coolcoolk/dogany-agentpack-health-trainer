@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+# Weekly read-only provider: line/section facts, grid minute rows, next-week plan.
+# Missed rows carry their prescribed routine; absent unplanned days have no row.
+import argparse
+import datetime
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import brief_lib as BL                                          # noqa: E402
+
+
+def bounds(day):
+    week = BL.week_of(day)
+    return week, min(day, week[-1])
+
+
+def active(conn, sched, day):
+    counts = BL.weekly_counts(conn, sched, day, bounds(day)[1])
+    return counts["planned"] > 0 or counts["done"] + counts["unplanned"] > 0
+
+
+def week_lines(conn, day):
+    sched = BL.schedule(conn)
+    if not active(conn, sched, day):
+        return []
+    week, through = bounds(day)
+    counts = BL.weekly_counts(conn, sched, day, through)
+    extra = BL.t("health.retro.week_extra", n=counts["unplanned"]) if counts["unplanned"] else ""
+    if counts["planned"]:
+        out = [BL.t("health.retro.week", planned=counts["planned"], done=counts["done"],
+                    extra=extra, minutes=BL.num(counts["minutes"]))]
+    else:
+        out = [BL.t("health.retro.week_free", done=counts["unplanned"],
+                    minutes=BL.num(counts["minutes"]))]
+    out.append(BL.body_line(conn, week[-1]))
+    out.append(BL.goal_line(conn, week[-1]))
+    return BL.capped(out)
+
+
+def grid_rows(conn, day):
+    sched = BL.schedule(conn)
+    if not active(conn, sched, day):
+        return []
+    week, through = bounds(day)
+    rows = BL.workouts(conn, week[0], through)
+    out = []
+    for d in week:
+        if d > through:
+            break
+        mine = [r for r in rows if r["date"] == d.isoformat()]
+        if mine:
+            m = sum(r["minutes"] for r in mine)
+            labels = []
+            for i, row in enumerate(mine):
+                label = BL.weekly_activity(conn, row)
+                if not BL.planned(sched, d)[0] or i > 0:
+                    label = BL.t("health.retro.grid_unplanned", activity=label)
+                labels.append(label)
+            label = " / ".join(dict.fromkeys(labels))
+            out.append("%s\t%d\t%d\t%s" % (d.isoformat(), round(m), round(m), label))
+        elif BL.planned(sched, d)[0]:
+            out.append("%s\t0\t\t%s" % (d.isoformat(), BL.t("health.retro.grid_missed",
+                routine=BL.weekly_plan_label(conn, sched, d))))
+    if not out:
+        return []
+    return ["unit\t%s" % BL.t("health.retro.grid_unit")] + out
+
+
+def next_lines(conn, day):
+    sched = BL.schedule(conn)
+    if not active(conn, sched, day):
+        return []
+    mon = BL.week_of(day)[-1] + datetime.timedelta(days=1)
+    days = [d for d in BL.week_of(mon) if BL.planned(sched, d)[0]]
+    if not days:
+        return []
+    codes = []
+    program = BL.load_program()
+    rotation = list((program or {}).get("rotation") or [])
+    if rotation:
+        rx = BL.session_rx(mon)
+        first = (rx or {}).get("rotation_day")
+        if first in rotation:
+            i = rotation.index(first)
+            codes = [rotation[(i + k) % len(rotation)] for k in range(len(days))]
+    if codes:
+        days_txt = " / ".join("%s %s" % (BL.wd_short(d), c) for d, c in zip(days, codes))
+    else:
+        days_txt = " / ".join(BL.wd_short(d) for d in days)
+    plan = BL.t("health.retro.next_week_count", days=days_txt, n=len(days))
+    return [BL.t("health.retro.next_week", plan=plan)]
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="week-health")
+    p.add_argument("--lane", choices=("morning", "daily", "weekly"), required=True)
+    p.add_argument("--mode", choices=("line", "section", "grid"), default="section")
+    p.add_argument("--part", choices=("week", "next", "calorie"),
+                   default="week")
+    p.add_argument("--date")
+    p.add_argument("--db")
+    a = p.parse_args(argv)
+    if a.lane != "weekly" or (a.mode == "grid" and a.part != "week"):
+        return BL.EXIT_NOTHING
+    try:
+        if a.db:
+            os.environ["HEALTH_BRIEF_DB"] = a.db
+        day = BL.run_date(a.date)
+        conn = BL.connect()
+        try:
+            if a.mode == "grid":
+                rows = grid_rows(conn, day)
+                try:
+                    diet = BL.weekly_diet(conn, day)
+                except Exception as exc:  # diet failure must preserve workout rows
+                    print("week-health diet: %s" % exc, file=sys.stderr)
+                    diet = None
+                if diet:
+                    rows.append("diet\t" + json.dumps(diet, ensure_ascii=True))
+                if not rows:
+                    return BL.EXIT_NOTHING
+                print("\n".join(rows))
+                return BL.EXIT_OK
+            lines = {"next": next_lines, "calorie": BL.calorie_week_lines,
+                     "week": week_lines}[a.part](conn, day)
+        finally:
+            conn.close()
+    except Exception as exc:  # noqa: BLE001 -- a provider never fails a retro
+        print("week-health: %s" % exc, file=sys.stderr)
+        return BL.EXIT_NOTHING
+    return BL.emit(lines, a.mode)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

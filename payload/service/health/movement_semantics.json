@@ -1,0 +1,3732 @@
+{
+  "_doc": "Implement count is the number of separately loaded handheld implements: 0 for bodyweight/fixed pads, 1 for one shared or unilateral implement, 2 for one per hand. Cable handles count separately. Sources ground movement identity; fields are practitioner adaptations.",
+  "equipment_variants": {
+    "dumbbell_preacher_curl": {
+      "base": "preacher_curl",
+      "equipment": "dumbbell",
+      "implement_count": 2
+    },
+    "barbell_preacher_curl": {
+      "base": "preacher_curl",
+      "equipment": "barbell",
+      "implement_count": 1
+    },
+    "machine_preacher_curl": {
+      "base": "preacher_curl",
+      "equipment": "preacher_curl_machine",
+      "implement_count": 1,
+      "identity": {
+        "loading_method": "stack",
+        "support_station": null
+      }
+    },
+    "kettlebell_preacher_curl": {
+      "base": "preacher_curl",
+      "equipment": "kettlebell",
+      "implement_count": 1
+    },
+    "cable_preacher_curl": {
+      "base": "preacher_curl",
+      "equipment": "cable",
+      "implement_count": 1
+    }
+  },
+  "movements": {
+    "loop_band_external_rotation": {
+      "equipment": "mini_band",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.rightdecisions.scot.nhs.uk/media/alqcguhk/shoulder-rehabilitation-exercises.pdf",
+      "identity": {"movement_key": "loop_band_external_rotation", "plain_drill": true}
+    },
+    "band_glute_bridge": {
+      "equipment": "band",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.leicspart.nhs.uk/wp-content/uploads/2022/07/478-Advanced-knee-exercises-single-page.pdf",
+      "identity": {"movement_key": "band_glute_bridge", "plain_drill": true}
+    },
+    "band_assisted_triceps_stretch": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://eat-move-save.extension.illinois.edu/move/exercise/banded-shoulder-stretch",
+      "identity": {"movement_key": "band_assisted_triceps_stretch", "plain_drill": true}
+    },
+    "band_assisted_calf_stretch": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.worcsacute.nhs.uk/leaflets/stretching-exercises-physiotherapy/",
+      "identity": {"movement_key": "band_assisted_calf_stretch", "plain_drill": true}
+    },
+    "band_assisted_hamstring_stretch": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "identity": {"movement_key": "band_assisted_hamstring_stretch", "plain_drill": true}
+    },
+    "loop_band_lateral_walk": {
+      "equipment": "mini_band",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "alternating",
+      "machine_compatibility": [],
+      "source": "exercise/library/loop_band_lateral_walk",
+      "basis": "Practitioner exercise-specific classification; muscle roles and fatigue tier are coarse curation judgements, not measured shares. Hip abductors are mapped to the existing glutes node; glute_med would need a subregion row, which new records do not invent.",
+      "identity": {
+        "movement_key": "loop_band_lateral_walk",
+        "names": {
+          "ko": "밴드 사이드 워크",
+          "en": "Loop Band Lateral Walk"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "loop_band_clamshell": {
+      "equipment": "mini_band",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/library/loop_band_clamshell",
+      "basis": "Practitioner exercise-specific classification; muscle roles and fatigue tier are coarse curation judgements, not measured shares. Hip abductors / external rotators are mapped to the existing glutes node.",
+      "identity": {
+        "movement_key": "loop_band_clamshell",
+        "names": {
+          "ko": "밴드 클램셸",
+          "en": "Loop Band Clamshell"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_pallof_press": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/library/cable_pallof_press",
+      "basis": "Practitioner exercise-specific classification; muscle roles and fatigue tier are coarse curation judgements, not measured shares.",
+      "identity": {
+        "movement_key": "cable_pallof_press",
+        "names": {
+          "ko": "케이블 팔로프 프레스",
+          "en": "Cable Pallof Press"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "adductor_squeeze": {
+      "equipment": "ball",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "adductor_squeeze",
+        "names": {
+          "ko": "볼 스퀴즈",
+          "en": "Ball Squeeze"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "ankle_mobility": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "ankle_mobility",
+        "names": {
+          "ko": "무릎 벽 터치",
+          "en": "Knee-to-Wall Ankle Mobilization"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "back_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "스쿼트", "en": "Squat"},
+        "movement_key": "back_squat",
+        "names": {
+          "ko": "백 스쿼트",
+          "en": "Back Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "standing"
+    },
+    "band_external_rotation": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "band_external_rotation",
+        "names": {
+          "ko": "밴드 외회전",
+          "en": "Band External Rotation"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "band_good_morning": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "band_good_morning",
+        "names": {
+          "ko": "밴드 굿모닝",
+          "en": "Band Good Morning"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "band_pull_apart": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "band_pull_apart",
+        "names": {
+          "ko": "밴드 풀어파트",
+          "en": "Band Pull-Apart"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "barbell_glute_bridge": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/glute-bridge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "barbell_glute_bridge",
+        "names": {
+          "ko": "글루트 브릿지",
+          "en": "Glute Bridge"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "barbell_reverse_lunge": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-lunge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "barbell_reverse_lunge",
+        "names": {
+          "ko": "리버스 런지",
+          "en": "Reverse Lunge"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "barbell_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "로우", "en": "Row"},
+        "movement_key": "barbell_row",
+        "names": {
+          "ko": "로우",
+          "en": "Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      },
+      "posture": "bent_over"
+    },
+    "barbell_seal_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/seal-row/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "barbell_seal_row",
+        "names": {
+          "ko": "씰 로우",
+          "en": "Seal Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "barbell_shrug": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-shrug/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "barbell_shrug",
+        "names": {
+          "ko": "슈러그",
+          "en": "Shrug"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      },
+      "posture": "standing"
+    },
+    "barbell_split_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/barbell-lunge/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "barbell_split_squat",
+        "names": {
+          "ko": "스플릿 스쿼트",
+          "en": "Split Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "bear_crawl": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "diagonal",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bear_crawl",
+        "names": {
+          "ko": "베어 크롤",
+          "en": "Bear Crawl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "quadruped"
+    },
+    "bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "프레스", "en": "Press"},
+        "movement_key": "bench_press",
+        "names": {
+          "ko": "벤치 프레스",
+          "en": "Bench Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      },
+      "posture": "supine"
+    },
+    "bicep_curl": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bicep_curl",
+        "names": {
+          "ko": "바이셉 컬",
+          "en": "Biceps Curl"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "bird_dog": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "diagonal",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bird_dog",
+        "names": {
+          "ko": "버드독",
+          "en": "Bird Dog"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "quadruped"
+    },
+    "bodyweight_good_morning": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bodyweight_good_morning",
+        "names": {
+          "ko": "맨몸 굿모닝",
+          "en": "Bodyweight Good Morning"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "bodyweight_lunge": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bodyweight_lunge",
+        "names": {
+          "ko": "런지",
+          "en": "Lunge"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "box_jump": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "box_jump",
+        "names": {
+          "ko": "박스 점프",
+          "en": "Box Jump"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "box_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "box_squat",
+        "names": {
+          "ko": "박스 스쿼트",
+          "en": "Box Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "bulgarian_split_squat": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bulgarian_split_squat",
+        "names": {
+          "ko": "불가리안 스플릿 스쿼트",
+          "en": "Bulgarian Split Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "burpee": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "burpee",
+        "names": {
+          "ko": "버피",
+          "en": "Burpee"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_chest_press": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_chest_press",
+        "names": {
+          "ko": "체스트 프레스",
+          "en": "Chest Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_crunch": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_crunch",
+        "names": {
+          "ko": "크런치",
+          "en": "Crunch"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral",
+        "attachment": "rope"
+      }
+    },
+    "cable_curl": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bicep_curl",
+        "names": {
+          "ko": "컬",
+          "en": "Curl"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "cable_external_rotation": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_external_rotation",
+        "names": {
+          "ko": "케이블 외회전",
+          "en": "Cable External Rotation"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "cable_fly": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_fly",
+        "names": {
+          "ko": "플라이",
+          "en": "Fly"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_glute_kickback": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "ankle_strap",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.strengthlog.com/cable-glute-kickback/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_glute_kickback",
+        "names": {
+          "ko": "글루트 킥백",
+          "en": "Glute Kickback"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_hip_abduction": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "ankle_strap",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_hip_abduction",
+        "names": {
+          "ko": "힙 어브덕션",
+          "en": "Hip Abduction"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cable_lateral_raise": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_lateral_raise",
+        "names": {
+          "ko": "레터럴 레이즈",
+          "en": "Lateral Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "cable_reverse_fly": {
+      "equipment": "cable",
+      "implement_count": 2,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cable_reverse_fly",
+        "names": {
+          "ko": "리버스 플라이",
+          "en": "Reverse Fly"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "cat_cow": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "cat_cow",
+        "names": {
+          "ko": "캣카우",
+          "en": "Cat-Cow"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "chest_press_machine": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "chest_press_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "chest_press_machine",
+        "names": {
+          "ko": "체스트 프레스",
+          "en": "Chest Press Machine"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "chest_supported_dumbbell_row": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "chest_supported_row",
+        "names": {
+          "ko": "체스트 서포티드 로우",
+          "en": "Chest-Supported Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "prone"
+    },
+    "chest_supported_t_bar_row": {
+      "equipment": "t_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "chest_supported_row",
+        "names": {
+          "ko": "체스트 서포티드 티바 로우",
+          "en": "Chest-Supported T-Bar Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "chinup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "chinup",
+        "names": {
+          "ko": "친업",
+          "en": "Chin-Up"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "close_grip_bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "close",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/close-grip-bench-press/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bench_press",
+        "names": {
+          "ko": "클로즈 그립 벤치 프레스",
+          "en": "Close-Grip Bench Press"
+        },
+        "plain_drill": false,
+        "display_grip": "close",
+        "provenance": "reviewed_pack_default",
+        "grip_width": "close",
+        "grip_orientation": "pronated"
+      }
+    },
+    "close_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "close",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lat_pulldown",
+        "names": {
+          "ko": "랫 풀다운",
+          "en": "Close-Grip Lat Pulldown"
+        },
+        "plain_drill": false,
+        "display_grip": "neutral",
+        "provenance": "reviewed_pack_default",
+        "grip_width": "close",
+        "grip_orientation": "neutral",
+        "attachment": "v_bar"
+      }
+    },
+    "copenhagen_plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "copenhagen_plank",
+        "names": {
+          "ko": "코펜하겐 플랭크",
+          "en": "Copenhagen Plank"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "crunch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "crunch",
+        "names": {
+          "ko": "크런치",
+          "en": "Crunch"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "dead_bug": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "diagonal",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dead_bug",
+        "names": {
+          "ko": "데드버그",
+          "en": "Dead Bug"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "supine"
+    },
+    "deadlift": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/december-2024/8762/the-ace-do-it-better-series-the-deadlift/ (technique adaptation; D)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "deadlift",
+        "names": {
+          "ko": "데드리프트",
+          "en": "Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      },
+      "posture": "standing"
+    },
+    "decline_bench_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/decline-bench-press/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "decline_bench_press",
+        "names": {
+          "ko": "디클라인 벤치 프레스",
+          "en": "Decline Bench Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "dip": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_dip_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dip",
+        "names": {
+          "ko": "딥스",
+          "en": "Dip"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "doorway_pec_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "doorway_pec_stretch",
+        "names": {
+          "ko": "도어웨이 흉근 스트레치",
+          "en": "Doorway Chest Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "dumbbell_bench_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bench_press",
+        "names": {
+          "ko": "벤치 프레스",
+          "en": "Bench Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      },
+      "posture": "supine"
+    },
+    "dumbbell_crunch": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/crunch/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_crunch",
+        "names": {
+          "ko": "크런치",
+          "en": "Crunch"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bicep_curl",
+        "names": {
+          "ko": "컬",
+          "en": "Curl"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "dumbbell_fly_pattern": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_fly_pattern",
+        "names": {
+          "ko": "가벼운 플라이",
+          "en": "Light Fly"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_halo": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_halo",
+        "names": {
+          "ko": "헤일로",
+          "en": "Halo"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_lateral_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_lateral_raise",
+        "names": {
+          "ko": "레터럴 레이즈",
+          "en": "Lateral Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_overhead_triceps_extension": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_overhead_triceps_extension",
+        "names": {
+          "ko": "오버헤드 트라이셉스 익스텐션",
+          "en": "Overhead Triceps Extension"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_rdl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_rdl",
+        "names": {
+          "ko": "루마니안 데드리프트",
+          "en": "Romanian Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_row": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_row",
+        "names": {
+          "ko": "로우",
+          "en": "Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "supported_hinge"
+    },
+    "dumbbell_shoulder_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "프레스", "en": "Press"},
+        "movement_key": "dumbbell_shoulder_press",
+        "names": {
+          "ko": "숄더 프레스",
+          "en": "Shoulder Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "dumbbell_standing_calf_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "standing",
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "스탠딩 카프 레이즈",
+          "en": "Standing Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "dumbbell_triceps_kickback": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "dumbbell_triceps_kickback",
+        "names": {
+          "ko": "트라이셉스 킥백",
+          "en": "Triceps Kickback"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "ez_bar_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bicep_curl",
+        "names": {
+          "ko": "이지바 컬",
+          "en": "EZ-Bar Curl"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "ez_bar_reverse_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "ez_bar_reverse_curl",
+        "names": {
+          "ko": "이지바 리버스 컬",
+          "en": "EZ-Bar Reverse Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "face_pull": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "face_pull",
+        "names": {
+          "ko": "페이스 풀",
+          "en": "Face Pull"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral",
+        "attachment": "rope"
+      }
+    },
+    "front_squat": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "front_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "스쿼트", "en": "Squat"},
+        "movement_key": "front_squat",
+        "names": {
+          "ko": "프론트 스쿼트",
+          "en": "Front Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "glute_bridge": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "glute_bridge",
+        "names": {
+          "ko": "글루트 브릿지",
+          "en": "Glute Bridge"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "goblet_squat": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "goblet",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "goblet_squat",
+        "names": {
+          "ko": "고블릿 스쿼트",
+          "en": "Goblet Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "good_morning": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "back_rack",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/good-morning/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "good_morning",
+        "names": {
+          "ko": "굿모닝",
+          "en": "Good Morning"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hammer_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hammer_curl",
+        "names": {
+          "ko": "해머 컬",
+          "en": "Hammer Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "hamstring_sweep": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hamstring_sweep",
+        "names": {
+          "ko": "햄스트링 스윕",
+          "en": "Hamstring Sweep"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "high_knee_march": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "alternating",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "high_knee_march",
+        "names": {
+          "ko": "하이니 마치",
+          "en": "High-Knee March"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hip_abduction_machine": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "hip_abduction_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_abduction_machine",
+        "names": {
+          "ko": "힙 어브덕션",
+          "en": "Hip Abduction Machine"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "seated"
+    },
+    "hip_adduction_machine": {
+      "aliases": ["어덕션"],
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "hip_adduction_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_adduction_machine",
+        "names": {
+          "ko": "힙 어덕션 머신",
+          "en": "Hip Adduction Machine"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hip_flexor_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_flexor_stretch",
+        "names": {
+          "ko": "하프 니링 힙 플렉서 스트레치",
+          "en": "Half-Kneeling Hip Flexor Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hip_hinge_drill": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_hinge_drill",
+        "names": {
+          "ko": "벽 터치 힙 힌지",
+          "en": "Wall-Touch Hip Hinge"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hip_knee_mobility": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_knee_mobility",
+        "names": {
+          "ko": "90/90 힙 스위치",
+          "en": "90/90 Hip Switch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "hip_thrust": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hip_thrust",
+        "names": {
+          "ko": "힙 스러스트",
+          "en": "Hip Thrust"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "hollow_hold": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "hollow_hold",
+        "names": {
+          "ko": "할로우 홀드",
+          "en": "Hollow Body Hold"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "incline_barbell_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "incline_barbell_press",
+        "names": {
+          "ko": "인클라인 프레스",
+          "en": "Incline Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "incline_dumbbell_curl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "incline_dumbbell_curl",
+        "names": {
+          "ko": "인클라인 컬",
+          "en": "Incline Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "incline_dumbbell_press": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "프레스", "en": "Press"},
+        "movement_key": "incline_dumbbell_press",
+        "names": {
+          "ko": "인클라인 프레스",
+          "en": "Incline Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "reclined"
+    },
+    "incline_push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "incline_push_up",
+        "names": {
+          "ko": "인클라인 푸시업",
+          "en": "Incline Push-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "inverted_row": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "inverted_row",
+        "names": {
+          "ko": "인버티드 로우",
+          "en": "Inverted Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "jumping_jack": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "jumping_jack",
+        "names": {
+          "ko": "점핑 잭",
+          "en": "Jumping Jack"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "kettlebell_clean": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/october-2022/8147/kettlebells-kick-butt-in-more-ways-than-one/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "kettlebell_clean",
+        "names": {
+          "ko": "원암 케틀벨 클린",
+          "en": "Single-Arm Kettlebell Clean"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "kettlebell_deadlift": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "kettlebell_deadlift",
+        "names": {
+          "ko": "케틀벨 데드리프트",
+          "en": "Kettlebell Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "kettlebell_goblet_squat": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "goblet",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "kettlebell_goblet_squat",
+        "names": {
+          "ko": "케틀벨 고블릿 스쿼트",
+          "en": "Kettlebell Goblet Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "kettlebell_swing": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "kettlebell_swing",
+        "names": {
+          "ko": "케틀벨 스윙",
+          "en": "Kettlebell Swing"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "landmine_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/functional-strength-training",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "landmine_press",
+        "names": {
+          "ko": "랜드마인 프레스",
+          "en": "Landmine Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lat_pulldown",
+        "names": {
+          "ko": "랫 풀다운",
+          "en": "Lat Pulldown"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "leg_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lying_leg_curl_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_curl",
+        "names": {
+          "ko": "레그 컬",
+          "en": "Leg Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "leg_extension": {
+      "top_hold_ms": 1000,
+      "top_hold_source": "owner cue selection 2026-10-14 13:18 KST",
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_extension_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_extension",
+        "names": {
+          "ko": "레그 익스텐션",
+          "en": "Leg Extension"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "leg_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_press",
+        "names": {
+          "ko": "레그 프레스",
+          "en": "Leg Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "leg_press_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_press_calf_raise",
+        "names": {
+          "ko": "레그 프레스 카프 레이즈",
+          "en": "Leg Press Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "leg_raise": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_raise",
+        "names": {
+          "ko": "레그 레이즈",
+          "en": "Leg Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "leg_swing": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_swing",
+        "names": {
+          "ko": "레그 스윙",
+          "en": "Leg Swing"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "lying_triceps_extension": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lying_triceps_extension",
+        "names": {
+          "ko": "라잉 트라이셉 익스텐션",
+          "en": "Lying Triceps Extension"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "machine_crunch": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "crunch_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "machine_crunch",
+        "names": {
+          "ko": "크런치",
+          "en": "Crunch"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "machine_lateral_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lateral_raise_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "machine_lateral_raise",
+        "names": {
+          "ko": "레터럴 레이즈",
+          "en": "Lateral Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "machine_shoulder_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "shoulder_press_machine"
+      ],
+      "source": "https://support.lifefitness.com/hc/en-us/articles/30288253394327-Hammer-Strength-Hammer-Select-Owner-s-Manual",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "machine_shoulder_press",
+        "names": {
+          "ko": "숄더 프레스",
+          "en": "Shoulder Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "medicine_ball_slam": {
+      "equipment": "medicine_ball",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/june-2019/7306/medicine-balls-an-ace-integrated-fitness-training-reg-model-workout/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "medicine_ball_slam",
+        "names": {
+          "ko": "메디신볼 슬램",
+          "en": "Medicine Ball Slam"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "mountain_climber": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "alternating",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "mountain_climber",
+        "names": {
+          "ko": "마운틴 클라이머",
+          "en": "Mountain Climber"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "neutral_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lat_pulldown",
+        "names": {
+          "ko": "랫 풀다운",
+          "en": "Neutral-Grip Lat Pulldown"
+        },
+        "plain_drill": false,
+        "display_grip": "neutral",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "neutral_grip_pullup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "neutral_grip_pullup",
+        "names": {
+          "ko": "풀업",
+          "en": "Neutral-Grip Pull-Up"
+        },
+        "plain_drill": false,
+        "display_grip": "neutral",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "overhead_press": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "overhead_press",
+        "names": {
+          "ko": "오버헤드 프레스",
+          "en": "Overhead Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "overhead_press_smith_seated": {
+      "equipment": "smith_machine",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "smith_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "overhead_press_smith_seated",
+        "names": {
+          "ko": "시티드 오버헤드 프레스",
+          "en": "Seated Smith Overhead Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "pallof_press": {
+      "equipment": "band",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/resource-center/blog/training/core-training-programming",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "pallof_press",
+        "names": {
+          "ko": "팔로프 프레스",
+          "en": "Pallof Press"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "pec_deck_fly": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "pec_deck_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "pec_deck_fly",
+        "names": {
+          "ko": "펙덱 플라이",
+          "en": "Pec Deck Fly"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "pendlay_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "short_role": {"ko": "로우", "en": "Row"},
+        "movement_key": "pendlay_row",
+        "names": {
+          "ko": "펜들레이 로우",
+          "en": "Pendlay Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "pike_push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "pike_push_up",
+        "names": {
+          "ko": "파이크 푸시업",
+          "en": "Pike Push-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "plank",
+        "names": {
+          "ko": "플랭크",
+          "en": "Plank"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "plate_pullover": {
+      "equipment": "plate",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "plate_pullover",
+        "names": {
+          "ko": "원판 풀오버",
+          "en": "Plate Pullover"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "preacher_curl": {
+      "equipment": "ez_bar",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "preacher_curl",
+        "names": {
+          "ko": "프리처 컬",
+          "en": "Preacher Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated",
+        "support_station": "preacher_bench"
+      }
+    },
+    "pullup": {
+      "equipment": "bodyweight_assist",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "assisted_pullup_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "pullup",
+        "names": {
+          "ko": "풀업",
+          "en": "Pull-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "push_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "push_up",
+        "names": {
+          "ko": "푸시업",
+          "en": "Push-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "rdl": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "rdl",
+        "names": {
+          "ko": "루마니안 데드리프트",
+          "en": "Romanian Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "reverse_crunch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/76/reverse-crunch/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "reverse_crunch",
+        "names": {
+          "ko": "리버스 크런치",
+          "en": "Reverse Crunch"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "reverse_lunge": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "reverse_lunge",
+        "names": {
+          "ko": "리버스 런지",
+          "en": "Reverse Lunge"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "reverse_pecdec": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "pec_deck_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "reverse_pecdec",
+        "names": {
+          "ko": "리버스 펙덱",
+          "en": "Reverse Pec Deck"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "roll_down": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "roll_down",
+        "names": {
+          "ko": "롤다운",
+          "en": "Roll-Down"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "rotational_medicine_ball_throw": {
+      "equipment": "medicine_ball",
+      "implement_count": 1,
+      "grip": "two_hand",
+      "laterality": "diagonal",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/continuing-education/certified/june-2019/7306/medicine-balls-an-ace-integrated-fitness-training-reg-model-workout/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "rotational_medicine_ball_throw",
+        "names": {
+          "ko": "메디신볼 회전 던지기",
+          "en": "Rotational Medicine Ball Throw"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "seated_cable_row": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "low_row_machine"
+      ],
+      "source": "exercise/main-lift-cues-746",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "seated_cable_row",
+        "names": {
+          "ko": "시티드 로우",
+          "en": "Seated Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "seated"
+    },
+    "seated_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "seated_calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "seated",
+      "identity": {
+        "movement_key": "seated_calf_raise",
+        "names": {
+          "ko": "시티드 카프 레이즈",
+          "en": "Seated Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "seated_dumbbell_reverse_fly": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/ACEShoulderStudy.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "seated_dumbbell_reverse_fly",
+        "names": {
+          "ko": "시티드 벤트오버 레터럴 레이즈",
+          "en": "Seated Reverse Fly"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "seated_leg_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "seated_leg_curl_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance/how-to-seated-leg-curl",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "seated_leg_curl",
+        "names": {
+          "ko": "시티드 레그 컬",
+          "en": "Seated Leg Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "seated_machine_row": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "machine_handle",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "row_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "seated_machine_row",
+        "names": {
+          "ko": "시티드 로우",
+          "en": "Seated Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "shoulder_circles": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "shoulder_circles",
+        "names": {
+          "ko": "암 서클",
+          "en": "Arm Circles"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "side_plank": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "side_plank",
+        "names": {
+          "ko": "사이드 플랭크",
+          "en": "Side Plank"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "single_arm_cable_row": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "cable_station",
+        "low_row_machine"
+      ],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_arm_cable_row",
+        "names": {
+          "ko": "원암 로우",
+          "en": "Single-Arm Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "seated"
+    },
+    "single_arm_dumbbell_bench_press": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "bench_press",
+        "names": {
+          "ko": "원암 벤치 프레스",
+          "en": "Single-Arm Bench Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "single_arm_dumbbell_lateral_raise": {
+      "equipment": "dumbbell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_arm_dumbbell_lateral_raise",
+        "names": {
+          "ko": "원암 레터럴 레이즈",
+          "en": "Single-Arm Lateral Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "single_arm_kettlebell_row": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_arm_kettlebell_row",
+        "names": {
+          "ko": "원암 케틀벨 로우",
+          "en": "Single-Arm Kettlebell Row"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "single_leg_calf_raise": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "standing",
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "싱글 레그 카프 레이즈",
+          "en": "Single-Leg Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "single_leg_deadlift": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_leg_deadlift",
+        "names": {
+          "ko": "싱글 레그 데드리프트",
+          "en": "Single-Leg Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "standing"
+    },
+    "single_leg_extension": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "leg_extension_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "leg_extension",
+        "names": {
+          "ko": "레그 익스텐션",
+          "en": "Single-Leg Extension"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "single_leg_lying_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "lying_leg_curl_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_leg_lying_curl",
+        "names": {
+          "ko": "싱글 레그 라잉 레그 컬",
+          "en": "Single-Leg Lying Leg Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "single_leg_press": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "leg_press_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_leg_press",
+        "names": {
+          "ko": "싱글 레그 프레스",
+          "en": "Single-Leg Press"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "single_leg_rdl": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "single_leg_rdl",
+        "names": {
+          "ko": "싱글 레그 루마니안 데드리프트",
+          "en": "Single-Leg Romanian Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "sleeper_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "sleeper_stretch",
+        "names": {
+          "ko": "슬리퍼 스트레치",
+          "en": "Sleeper Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "smith_seated_calf_raise": {
+      "equipment": "smith_machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "smith_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "seated",
+      "identity": {
+        "movement_key": "smith_seated_calf_raise",
+        "names": {
+          "ko": "시티드 카프 레이즈",
+          "en": "Seated Smith Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "squat_jump": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "squat_jump",
+        "names": {
+          "ko": "스쿼트 점프",
+          "en": "Squat Jump"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "standing_calf_raise": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "standing",
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "스탠딩 카프 레이즈",
+          "en": "Standing Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "step_up": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "step_up",
+        "names": {
+          "ko": "스텝업",
+          "en": "Step-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_calves": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_calves",
+        "names": {
+          "ko": "벽 종아리 스트레치",
+          "en": "Wall Calf Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_chest": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_chest",
+        "names": {
+          "ko": "도어웨이 가슴 스트레치",
+          "en": "Doorway Chest Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_forearms": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_forearms",
+        "names": {
+          "ko": "손목 굴곡근 스트레치",
+          "en": "Wrist Flexor Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_glutes": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_glutes",
+        "names": {
+          "ko": "누운 피겨 포 스트레치",
+          "en": "Supine Figure-Four Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_hamstrings": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_hamstrings",
+        "names": {
+          "ko": "스탠딩 햄스트링 스트레치",
+          "en": "Standing Hamstring Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_hip_flexors": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_hip_flexors",
+        "names": {
+          "ko": "니링 힙 플렉서 스트레치",
+          "en": "Kneeling Hip Flexor Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_lats": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_lats",
+        "names": {
+          "ko": "차일드 포즈",
+          "en": "Child’s Pose"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_quads": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_quads",
+        "names": {
+          "ko": "스탠딩 쿼드 스트레치",
+          "en": "Standing Quadriceps Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_shoulders": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_shoulders",
+        "names": {
+          "ko": "크로스 바디 숄더 스트레치",
+          "en": "Cross-Body Shoulder Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "stretch_triceps": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednews/images/article/pdfs/Flexibility.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "stretch_triceps",
+        "names": {
+          "ko": "오버헤드 트라이셉스 스트레치",
+          "en": "Overhead Triceps Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "sumo_deadlift": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.strengthlog.com/sumo-deadlift/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "sumo_deadlift",
+        "names": {
+          "ko": "스모 데드리프트",
+          "en": "Sumo Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "pronated"
+      }
+    },
+    "thoracic_rotation": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "thoracic_rotation",
+        "names": {
+          "ko": "네발기기 흉추 회전",
+          "en": "Quadruped Thoracic Rotation"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "trap_bar_deadlift": {
+      "equipment": "trap_bar",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.nsca.com/globalassets/education/nsca-coach/nsca-coach-7.1.pdf",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "trap_bar_deadlift",
+        "names": {
+          "ko": "트랩바 데드리프트",
+          "en": "Trap-Bar Deadlift"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "trap_bar_shrug": {
+      "equipment": "trap_bar",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "trap_bar_shrug",
+        "names": {
+          "ko": "트랩바 슈러그",
+          "en": "Trap-Bar Shrug"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      },
+      "posture": "standing"
+    },
+    "tricep_overhead_extension": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "tricep_overhead_extension",
+        "names": {
+          "ko": "트라이셉 오버헤드 익스텐션",
+          "en": "Triceps Overhead Extension"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral",
+        "attachment": "rope"
+      }
+    },
+    "tricep_pushdown_rope": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "rope",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "cable_station"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "tricep_pushdown_rope",
+        "names": {
+          "ko": "로프 푸시다운",
+          "en": "Rope Triceps Pushdown"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral",
+        "attachment": "rope"
+      }
+    },
+    "turkish_get_up": {
+      "equipment": "kettlebell",
+      "implement_count": 1,
+      "grip": "neutral",
+      "laterality": "diagonal",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/pros/expert-articles/5269/how-to-get-started-with-kettlebells/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "turkish_get_up",
+        "names": {
+          "ko": "케틀벨 터키시 겟업",
+          "en": "Turkish Get-Up"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "underhand_barbell_row": {
+      "equipment": "barbell",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "underhand_barbell_row",
+        "names": {
+          "ko": "로우",
+          "en": "Underhand Row"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      },
+      "posture": "bent_over"
+    },
+    "underhand_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "supinated",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lat_pulldown",
+        "names": {
+          "ko": "랫 풀다운",
+          "en": "Underhand Lat Pulldown"
+        },
+        "plain_drill": false,
+        "display_grip": "underhand",
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "supinated"
+      }
+    },
+    "v_squat": {
+      "equipment": "v_squat_machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "v_squat_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "v_squat",
+        "names": {
+          "ko": "브이 스쿼트",
+          "en": "V-Squat"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "walking_lunge": {
+      "equipment": "dumbbell",
+      "implement_count": 2,
+      "grip": "neutral",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "walking_lunge",
+        "names": {
+          "ko": "워킹 런지",
+          "en": "Walking Lunge"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": "neutral"
+      }
+    },
+    "wall_sit": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "movement_catalog technique references; product instruction",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "wall_sit",
+        "names": {
+          "ko": "월 싯",
+          "en": "Wall Sit"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "wall_slide": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "wall_slide",
+        "names": {
+          "ko": "월 슬라이드",
+          "en": "Wall Slide"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      },
+      "posture": "standing"
+    },
+    "wide_grip_lat_pulldown": {
+      "equipment": "cable",
+      "implement_count": 1,
+      "grip": "wide",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "lat_pulldown_machine"
+      ],
+      "source": "https://pubmed.ncbi.nlm.nih.gov/20543740/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "lat_pulldown",
+        "names": {
+          "ko": "랫 풀다운",
+          "en": "Wide-Grip Lat Pulldown"
+        },
+        "plain_drill": false,
+        "display_grip": "wide",
+        "provenance": "reviewed_pack_default",
+        "grip_width": "wide",
+        "grip_orientation": "pronated"
+      }
+    },
+    "worlds_greatest_stretch": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "worlds_greatest_stretch",
+        "names": {
+          "ko": "월드 그레이티스트 스트레치",
+          "en": "World's Greatest Stretch"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "wrist_circles": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "https://www.acefitness.org/certifiednewsarticle/2910/a-detailed-guide-to-designing-activity-specific-warm-up-and-mobility-drills/",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "identity": {
+        "movement_key": "wrist_circles",
+        "names": {
+          "ko": "손목 돌리기",
+          "en": "Wrist Circles"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "seated_single_leg_curl": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "unilateral",
+      "machine_compatibility": [
+        "seated_leg_curl_machine"
+      ],
+      "source": "https://www.nasm.org/workout-exercise-guidance/how-to-seated-leg-curl",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "movement": "leg_curl",
+      "identity": {
+        "movement_key": "seated_leg_curl",
+        "names": {
+          "ko": "시티드 레그 컬",
+          "en": "Seated Single-Leg Curl"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null
+      }
+    },
+    "standing_calf_raise_stack": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "standing",
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "스탠딩 카프 레이즈",
+          "en": "Standing Calf (Stack)"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "loading_method": "stack",
+        "grip_orientation": null
+      },
+      "cue_source": "standing_calf_raise"
+    },
+    "standing_calf_raise_plate_loaded": {
+      "equipment": "machine",
+      "implement_count": 0,
+      "grip": "not_applicable",
+      "laterality": "bilateral",
+      "machine_compatibility": [
+        "calf_raise_machine"
+      ],
+      "source": "exercise/main-lift-cues-746; movement_catalog technique references (adaptation)",
+      "basis": "D: explicit setup from catalog/cue; machine compatibility is a conservative capability allowlist, not loading-method equivalence",
+      "posture": "standing",
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "스탠딩 카프 레이즈",
+          "en": "Standing Calf (Plate-Loaded)"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "loading_method": "plate_loaded",
+        "grip_orientation": null
+      },
+      "cue_source": "standing_calf_raise"
+    },
+    "dead_hang": {
+      "equipment": "bodyweight",
+      "implement_count": 0,
+      "grip": "pronated",
+      "laterality": "bilateral",
+      "machine_compatibility": [],
+      "source": "owner_prep.dead_hang",
+      "basis": "existing approved preparation drill",
+      "identity": {
+        "movement_key": "dead_hang",
+        "names": {
+          "ko": "매달리기",
+          "en": "Dead Hang"
+        },
+        "plain_drill": true,
+        "display_grip": null,
+        "grip_orientation": "pronated",
+        "provenance": "reviewed_pack_default"
+      }
+    }
+  },
+  "historical_variants": {
+    "smith_calf_raise": {
+      "canonical": "smith_seated_calf_raise",
+      "movement": "calf_raise",
+      "equipment": "smith_machine",
+      "posture": "seated",
+      "laterality": "unilateral",
+      "source": "owner 2026-11-02 08:30: 그럼 소개부터 싱글로해야지 왜 시키는게 갈라지냐고; 10/22 smith_calf_raise history"
+    },
+    "reverse_pec_deck_fly": {
+      "canonical": "reverse_pecdec",
+      "source": "reviewed_design_173_key_inventory"
+    },
+    "시티드 싱글 레그컬": {
+      "canonical": "seated_single_leg_curl",
+      "source": "reviewed_design_173_key_inventory"
+    },
+    "원레그 덤벨 데드리프트": {
+      "canonical": "single_leg_rdl",
+      "source": "reviewed_design_173_key_inventory"
+    },
+    "카프레이즈 머신": {
+      "canonical": "standing_calf_raise",
+      "equipment": "machine",
+      "posture": null,
+      "identity": {
+        "movement_key": "standing_calf_raise",
+        "names": {
+          "ko": "카프 레이즈",
+          "en": "Calf Raise"
+        },
+        "plain_drill": false,
+        "display_grip": null,
+        "provenance": "reviewed_pack_default",
+        "grip_orientation": null,
+        "posture": null
+      },
+      "source": "reviewed_history_machine_posture_unresolved"
+    }
+  },
+  "identity_version": 1,
+  "legacy_row_exceptions": [
+    {
+      "session_id": 8,
+      "set_ids": [
+        131,
+        132,
+        133,
+        134
+      ],
+      "exercise_name": "dumbbell_standing_calf_raise",
+      "equipment": "machine",
+      "movement_key": "calf_raise",
+      "names": {
+        "ko": "카프 레이즈",
+        "en": "Calf raise"
+      },
+      "provenance": "reviewed_session_8_machine_calf",
+      "implement_count": 0,
+      "grip": null,
+      "posture": null,
+      "laterality": null
+    }
+  ]
+}

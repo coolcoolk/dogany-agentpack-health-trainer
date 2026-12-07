@@ -1,0 +1,140 @@
+{
+  "id": "owner-fixture-1",
+  "owner_id": "fixture-member",
+  "version": 1,
+  "parent_defaults_version": "proposed-1",
+  "effective_at": 1791940000000,
+  "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "rules": [
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "compound.heavy_rep_cap",
+      "value_type": "int",
+      "value": 5,
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "progression.mode",
+      "value_type": "enum",
+      "value": "double_progression",
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "warmup.taper",
+      "value_type": "bands",
+      "value": [
+        {
+          "upper_basis_points": 2500,
+          "inclusive": true,
+          "reps": 8
+        },
+        {
+          "upper_basis_points": 5000,
+          "inclusive": true,
+          "reps": 5
+        },
+        {
+          "upper_basis_points": 8000,
+          "inclusive": true,
+          "reps": 2
+        },
+        {
+          "upper_basis_points": 10000,
+          "inclusive": false,
+          "reps": 1
+        }
+      ],
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "warmup.rest_ms",
+      "value_type": "duration",
+      "value": 0,
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "warmup.actual_mode",
+      "value_type": "enum",
+      "value": "selected_reps",
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "rest.by_lift",
+      "value_type": "duration",
+      "value": {
+        "deadlift": 165000,
+        "leg_extension": 75000
+      },
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "rest.setup_lead_ms",
+      "value_type": "duration",
+      "value": 0,
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "ui.rir_question",
+      "value_type": "copy_key",
+      "value": "trainer.rir_question",
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "ui.rir_keys",
+      "value_type": "enum[]",
+      "value": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4+"
+      ],
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    },
+    {
+      "bundle_id": "owner-fixture-1",
+      "key": "trainer.free_prose",
+      "value_type": "bool",
+      "value": false,
+      "scope": "owner",
+      "source_ref": "docs/design/2026-10-14-trainer-session-v2.md#7",
+      "source_date": "2026-10-14",
+      "approval_status": "proposed"
+    }
+  ]
+}

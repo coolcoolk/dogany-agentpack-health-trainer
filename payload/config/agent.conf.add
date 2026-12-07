@@ -1,0 +1,12 @@
+# pack_health -> config/agent.conf fragment (contract surface, DGN-1467).
+# pack_install.sh strips comment and blank lines, then appends the rest inside
+# a "# DOGANY-PACK:pack_health:BEGIN/END" marker pair; --upgrade replaces the
+# block. Readers: knowledge_selftest.sh G3 and dogany-memory-search.
+# The value must equal pack-manifest.json knowledge_warehouse and name the
+# shipped directory payload/knowledge/<value>/.
+KNOWLEDGE_WAREHOUSE=kimwog
+# Bridge flow| button route (DGN-2036 FLOW-TAP-CONTRACT): argv relative to the instance root, tap appended. v2 repoints this to service/health/session-command.
+FLOW_TAP_COMMAND='["service/health/flow", "tap"]'
+
+# New-session selection; change only at a quiescent session boundary.
+HEALTH_SESSION_ENGINE=legacy

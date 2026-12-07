@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "_ruling": "owner live 2026-10-08 session 1 (pack 0.35.1, first session after a reset): every point where the owner had to ask back is a defect. A lift with no measured basis gets its load from CODE: a labelled estimate at entry, a first set classified by e1RM (calibration rung vs working set 1), and a concrete next weight after every set. live_load.py is the one reader of this file.",
+  "band": {
+    "single_target_tolerance": 1,
+    "rir_default": 2,
+    "_why": "the target band is the slot rep_range [lo, hi]; a one-number range is widened by the tolerance so a set one rep off is not a calibration. The RIR the band is measured at is the HIGH end of the slot's target-RIR band (rx-calc resolve_target_rir), the same reserve e1rm_rx_rules.json backsolve.rir uses; rir_default only when the slot has no band."
+  },
+  "calibration": {
+    "margin_reps": 2,
+    "step_up": {"upper": [0.05, 0.10], "lower": [0.10, 0.20]},
+    "step_down": {"upper": [0.025, 0.05], "lower": [0.05, 0.10]},
+    "_step_source": "exercise/working-load-calibration-evidence-748: NSCA testing protocol (grade D); snap to reachable rack/pin settings, using the next setting when the grid is coarser than the percentage.",
+    "rung_rir_assumed": 4,
+    "_rung_why": "owner 2026-10-10 12:47-12:50: a warm-up rung reported without RIR is read at the warm-up reserve (4), never at RIR 0 -- an e1RM with no RIR assumes failure and stepped 60x5 down to 50. A FIRST set short of the band with no RIR on a calibrating lift is a rung too (no step-down on reps alone): it is stored in the ramp lane and the RIR is asked. A coach-armed target is never at or below a WARM-UP rung completed today (no RIR, or 4+; live_load.ramp_target / above_rungs) -- a rung with a stated RIR under 4 is a measurement and its e1RM decides (live batch 2 probe rule). Only an owner-named weight is a ceiling for rungs while the lift calibrates.",
+    "_margin_why": "The existing excess-rep margin is used to ask a concrete next-load question; it never automatically changes a working row into a warm-up.",
+    "_why": "Working sets keep their stored identity, including a set meeting target RIR with reps above range. Excess reps produce a concrete two-choice question in the flow. Only explicit owner reclassification moves a completed row to warm-up. Existing warm-up calibration arithmetic and ratios remain unchanged."
+  },
+  "next": {
+    "search_low": 0.4,
+    "search_high": 1.8,
+    "_why": "the next weight is the grid point (the confirmed machine's pins incl. a known add-on block, else the slot lattice, else the default increment) whose implied reps at the target RIR land in the band, closest to the band middle; none in band -> the point closest to the band; ties -> the lighter. Implied reps use the pack's one e1RM formula (e1rm_rx.set_e1rm)."
+  },
+  "estimate": {
+    "conservative": 1.0,
+    "reviewed_ratio_range": [0.08, 1.8],
+    "load_attributes": {
+      "_why": "Owner 2026-11-16 07:27/07:29: the start load follows the exercise's attributes, never a per-lift code rule. A cross-lift estimate (family / related / strength_reference / body_weight rungs) multiplies the reviewed table or cohort ratio by the lift's attribute factor; own history, a personal ratio and the grid anchor are never discounted. Leaves are multi-select per exercise; each leaf belongs to one group and the GROUP owns the start-load policy. Several groups combine by `combine` over the groups whose policy has a calibrated factor; a group whose factor is null is declared but not yet calibrated and changes nothing. A table row that already encodes an attribute must not also list it. Warehouse gap: kimwog has no reviewed single-leg / balance-limited load-transfer item; the balance factor is the owner's calibration point, not a measured equivalence.",
+      "_status": "Owner 2026-11-16 picks: 07:34 '1 \uc88b\ub2e4' (coordination under balance), 07:47 '\ud3ed\ubc1c\ub825\uc88b\ub2e4' (explosive_power name), 07:49 '\ud798\uc5d0 \ubb36\uc774\ub294\uac70\uc544\ub2c8\uc57c?' (tendon_ligament under force), 07:43 '\uad7f' (prescription guide). The owner's explicit yes on the complete 9-leaf table shown at 07:50 is still pending (R-EXERCISE-ATTRIBUTES-1116); numbers here are data only, editable without code.",
+      "vocabulary": [
+        "max_strength",
+        "explosive_power",
+        "tendon_ligament",
+        "hypertrophy",
+        "endurance",
+        "single_leg_stance",
+        "trunk_stability",
+        "coordination",
+        "mobility"
+      ],
+      "labels": {
+        "max_strength": {
+          "ko": "\ucd5c\ub300 \uadfc\ub825",
+          "en": "Max strength"
+        },
+        "explosive_power": {
+          "ko": "\ud3ed\ubc1c\ub825",
+          "en": "Explosive power"
+        },
+        "tendon_ligament": {
+          "ko": "\ud798\uc904\u00b7\uc778\ub300",
+          "en": "Tendon and ligament"
+        },
+        "hypertrophy": {
+          "ko": "\uadfc\ube44\ub300",
+          "en": "Hypertrophy"
+        },
+        "endurance": {
+          "ko": "\uc9c0\uad6c\ub825",
+          "en": "Endurance"
+        },
+        "single_leg_stance": {
+          "ko": "\ud55c\ubc1c \ub514\ub518",
+          "en": "Single-leg stance"
+        },
+        "trunk_stability": {
+          "ko": "\ubab8\ud1b5 \uc548\uc815",
+          "en": "Trunk stability"
+        },
+        "coordination": {
+          "ko": "\uc5f0\uacb0",
+          "en": "Coordination"
+        },
+        "mobility": {
+          "ko": "\uac00\ub3d9\uc131",
+          "en": "Mobility"
+        }
+      },
+      "groups": {
+        "force": {
+          "label": {
+            "ko": "\ud798",
+            "en": "Force"
+          },
+          "leaves": [
+            "max_strength",
+            "explosive_power",
+            "tendon_ligament"
+          ],
+          "_doc": "owner 07:49: tendon/ligament loading is heavy and slow like max strength, so it sits under force; its limit is tissue tolerance and pain (see guide)."
+        },
+        "muscle": {
+          "label": {
+            "ko": "\uadfc\uc721",
+            "en": "Muscle"
+          },
+          "leaves": [
+            "hypertrophy",
+            "endurance"
+          ]
+        },
+        "balance": {
+          "label": {
+            "ko": "\uade0\ud615",
+            "en": "Balance"
+          },
+          "leaves": [
+            "single_leg_stance",
+            "trunk_stability",
+            "coordination"
+          ],
+          "_doc": "coordination = cross-body / fascial-chain linking (bear crawl, bird dog, dead bug); owner 07:34: balance includes linking"
+        },
+        "range": {
+          "label": {
+            "ko": "\ubc94\uc704",
+            "en": "Range"
+          },
+          "leaves": [
+            "mobility"
+          ]
+        }
+      },
+      "combine": "min",
+      "policy": {
+        "force": {
+          "factor": 1.0,
+          "intent": "high related-lift ratio",
+          "basis": "related-lift ratio unchanged (estimate.ratios)"
+        },
+        "muscle": {
+          "factor": 1.0,
+          "intent": "moderate ratio, higher reps",
+          "basis": "related-lift ratio unchanged (estimate.ratios); reps follow the slot's rep_range, not this table. A moderate-ratio number is pending owner calibration."
+        },
+        "balance": {
+          "factor": 0.45,
+          "intent": "light, control first; strong discount, never the grid minimum",
+          "basis": "owner 2026-11-16 07:26-07:27: \"12\ud0a4\ub85c\ub85c\uc2dc\uc791\" / \"\uadfc\ub370 \ub610 \uc774\uac74 \ubb34\uac8c\uce58\ub294\uac8c\uc544\ub2c8\ub77c \uac00\ub3d9\uc131\uc774\uace0 \ub3d9\uc6d0\uc548\ub418\ub294 \uadfc\uc721\ub3c4\ub9ce\uc544\uc11c \uac00\ubcbc\uc6b4\uac8c \ub9de\uae34\ud55c\ub370 \uc800\uac74 \ub118\uac00\ubcbc\uc6cc\"; calibration point: deadlift 130 kg x 3 -> owner-chosen 12 kg per hand on the single-leg deadlift. The undiscounted dumbbell-hinge transfer (hinge_bilateral/dumbbell 0.3 over hip_hinge_deadlift/barbell 1.15) back-solves to 27.1 kg per hand at 5 reps / RIR 3 (rep-distance confidence applied to the 3-rep set); 0.45 is the rounded factor that snaps down to the owner's 12 kg on a 2 kg dumbbell grid."
+        },
+        "range": {
+          "factor": null,
+          "intent": "minimal load",
+          "basis": "pending owner calibration; never collapses a related-lift estimate to the grid minimum"
+        }
+      },
+      "guide": {
+        "_why": "Per-leaf prescription guide (owner 2026-11-16 07:40 request, 07:43 '\uad7f'). e1rm_pct = percent of THE LIFT'S OWN e1RM, load = e1RM / (1 + (reps + RIR) / 30) is the pack's one formula; null = no e1RM-based load. reps / hold_sec are ranges; per_side = per side. rir = [lo, hi]; rir_min = open-ended floor (e.g. 4+); rir null = not applicable. stop = the stop rule that overrides reps.",
+        "max_strength": {
+          "e1rm_pct": [
+            79,
+            86
+          ],
+          "reps": [
+            3,
+            5
+          ],
+          "rir": [
+            2,
+            3
+          ]
+        },
+        "explosive_power": {
+          "e1rm_pct": [
+            30,
+            60
+          ],
+          "reps": [
+            3,
+            5
+          ],
+          "rir_min": 4,
+          "stop": "speed_drops"
+        },
+        "hypertrophy": {
+          "e1rm_pct": [
+            67,
+            80
+          ],
+          "reps": [
+            6,
+            12
+          ],
+          "rir": [
+            1,
+            3
+          ]
+        },
+        "endurance": {
+          "e1rm_pct": [
+            55,
+            65
+          ],
+          "reps": [
+            12,
+            20
+          ],
+          "rir": [
+            2,
+            4
+          ]
+        },
+        "single_leg_stance": {
+          "e1rm_pct": [
+            60,
+            75
+          ],
+          "reps": [
+            6,
+            10
+          ],
+          "per_side": true,
+          "rir": [
+            1,
+            3
+          ],
+          "stop": "balance_breaks"
+        },
+        "trunk_stability": {
+          "e1rm_pct": null,
+          "hold_sec": [
+            20,
+            40
+          ],
+          "reps": [
+            8,
+            12
+          ],
+          "rir_min": 3,
+          "stop": "before_form_breaks"
+        },
+        "coordination": {
+          "e1rm_pct": null,
+          "load": "bodyweight_minimal",
+          "reps": [
+            6,
+            10
+          ],
+          "per_side": true,
+          "rir_min": 4
+        },
+        "mobility": {
+          "e1rm_pct": null,
+          "reps": [
+            8,
+            12
+          ],
+          "hold_sec": [
+            20,
+            30
+          ],
+          "rir": null,
+          "stop": "pain_free_range"
+        },
+        "tendon_ligament": {
+          "e1rm_pct": [
+            65,
+            85
+          ],
+          "tempo_sec": {
+            "up": 3,
+            "down": 3
+          },
+          "rm_progression": [
+            15,
+            6
+          ],
+          "isometric_hold_sec": [
+            30,
+            45
+          ],
+          "pain_ceiling": 5,
+          "pain_scale": 10,
+          "next_morning": "back_to_baseline",
+          "source": "exercise/tendon-fascia-load-management-055 (heavy slow resistance and isometrics for tendinopathy; ligament evidence is thinner and follows the tendon evidence)"
+        }
+      },
+      "slot_goals": {
+        "_why": "Owner 2026-11-16 07:43: an exercise may carry several leaves, but a program slot trains ONE goal, or at most two with a declared hybrid scheme (e.g. 5x5 for max_strength + hypertrophy). Three or more goals in one slot are refused; a pair without a declared hybrid is not guessed.",
+        "max_goals": 2,
+        "hybrids": {
+          "hypertrophy+max_strength": {
+            "sets": 5,
+            "reps": [
+              5,
+              5
+            ],
+            "e1rm_pct": [
+              79,
+              83
+            ],
+            "rir": [
+              1,
+              3
+            ],
+            "_doc": "5x5 at 79-83% e1RM, RIR 1-3 (owner-shown 2026-11-16 07:44)"
+          }
+        }
+      },
+      "lifts": {
+        "_why": "Seeded for the owner's 2026-11-16 lower-body A day (back_squat, single_leg_deadlift, standing_calf_raise, hanging_leg_raise, zercher_squat). Every other catalogued lift is a declared gap (`_gap`): no attribute, so no attribute factor and no guide.",
+        "back_squat": [
+          "max_strength",
+          "hypertrophy"
+        ],
+        "zercher_squat": [
+          "max_strength",
+          "hypertrophy"
+        ],
+        "single_leg_deadlift": [
+          "single_leg_stance",
+          "mobility"
+        ],
+        "standing_calf_raise": [
+          "hypertrophy"
+        ],
+        "hanging_leg_raise": [
+          "trunk_stability"
+        ]
+      },
+      "contraction": {
+      "_why": "Owner 2026-11-16 08:03: per exercise-muscle role, the contraction type that muscle does (multi-select) is a second, independent attribute next to the goal leaves; it matters for balance and will feed weekly volume (planner consumption is not wired yet). Muscles follow the kit's exercise_muscle_map names; a muscle the lift does not list has no entry. Seeded for the same lifts as `lifts`.",
+      "vocabulary": [
+        "isometric",
+        "concentric",
+        "eccentric"
+      ],
+      "labels": {
+        "isometric": {
+          "ko": "\ub4f1\ucc99",
+          "en": "Isometric"
+        },
+        "concentric": {
+          "ko": "\uad6c\uc2ec",
+          "en": "Concentric"
+        },
+        "eccentric": {
+          "ko": "\uc6d0\uc2ec",
+          "en": "Eccentric"
+        }
+      },
+      "lifts": {
+        "back_squat": {
+          "quads": [
+            "concentric",
+            "eccentric"
+          ],
+          "glutes": [
+            "concentric",
+            "eccentric"
+          ]
+        },
+        "zercher_squat": {
+          "quads": [
+            "concentric",
+            "eccentric"
+          ],
+          "glutes": [
+            "concentric",
+            "eccentric"
+          ],
+          "abs": [
+            "isometric"
+          ],
+          "back_erectors": [
+            "isometric"
+          ],
+          "_doc": "front-loaded bar in the elbows: the trunk braces (isometric) while the legs move"
+        },
+        "single_leg_deadlift": {
+          "hamstrings": [
+            "concentric",
+            "eccentric"
+          ],
+          "glutes": [
+            "concentric",
+            "eccentric"
+          ],
+          "back": [
+            "isometric"
+          ]
+        },
+        "standing_calf_raise": {
+          "calves": [
+            "concentric",
+            "eccentric"
+          ]
+        },
+        "hanging_leg_raise": {
+          "abs": [
+            "concentric",
+            "eccentric"
+          ],
+          "_doc": "abs raise the legs (concentric) and control the lowering (eccentric)"
+        }
+      }
+    },
+    "_gap": "Attributes are seeded only for the lifts above. All other lifts (upper A/B, lower B, accessories, prep drills) still need owner-reviewed attributes before their start load or slot goal can follow this table."
+    },
+    "body_weight_standards": {
+      "_why": "Body-weight fallback of the always-estimate ladder (owner 2026-11-01 \"\ucd5c\ub300\ud55c \ucd94\uc815\ud574\uc918\"): with no logged lift to anchor on, the region-equivalent e1RM (bench-equivalent upper, squat-equivalent lower; the same axis as `anchors`) = MEASURED body weight x this ratio for the owner's experience band. Values are deliberately the LOW end of common strength standards (sex not assumed), so the start is conservative; the ratio key still applies; first-record working estimates are not discounted, and this fallback always calibrates with check sets before the working weight is set (owner rule 2026-10-09). Unknown experience = novice.",
+      "upper": {"novice": 0.4, "intermediate": 0.6, "advanced": 0.85},
+      "lower": {"novice": 0.6, "intermediate": 0.9, "advanced": 1.25}
+    },
+    "_why": "a lift with no measured basis gets a LABELLED estimate at entry: target e1RM = anchor e1RM (bench-equivalent for upper, squat-equivalent for lower; today's session first, else the newest session that logged the anchor) x ratio, back-solved at the rep_range bottom with the band-high RIR (the rx backsolve rule) and snapped DOWN on the grid. Ratios are e1RM ratios keyed by exercise_movement_grip movement/equipment; dumbbell ratios are per hand. No anchor -> no estimate (never a minimum-pin fallback; accessory-weight.md).",
+    "anchors": {
+      "upper": [
+        {"exercise": "bench_press", "scale": 1.0},
+        {"exercise": "incline_barbell_press", "scale": 1.15},
+        {"exercise": "dumbbell_bench_press", "scale": 2.4},
+        {"exercise": "incline_dumbbell_press", "scale": 2.6},
+        {"exercise": "overhead_press", "scale": 1.55},
+        {"exercise": "chest_press_machine", "scale": 1.0}
+      ],
+      "lower": [
+        {"exercise": "back_squat", "scale": 1.0},
+        {"exercise": "front_squat", "scale": 1.2},
+        {"exercise": "deadlift", "scale": 0.8},
+        {"exercise": "sumo_deadlift", "scale": 0.8},
+        {"exercise": "trap_bar_deadlift", "scale": 0.75},
+        {"exercise": "rdl", "scale": 1.05},
+        {"exercise": "kettlebell_deadlift", "scale": 0.8},
+        {"exercise": "leg_press", "scale": 0.45}
+      ]
+    },
+    "ratios": {
+      "pull_compound/cable": {"region": "upper", "ratio": 0.8},
+      "pull_compound/machine": {"region": "upper", "ratio": 0.8},
+      "pull_compound/barbell": {"region": "upper", "ratio": 0.8},
+      "pull_compound/t_bar": {"region": "upper", "ratio": 0.6},
+      "pull_compound/dumbbell": {"region": "upper", "ratio": 0.35},
+      "pull_compound/kettlebell": {"region": "upper", "ratio": 0.3},
+      "curl/barbell": {"region": "upper", "ratio": 0.35},
+      "curl/ez_bar": {"region": "upper", "ratio": 0.33},
+      "curl/cable": {"region": "upper", "ratio": 0.33},
+      "curl/machine": {"region": "upper", "ratio": 0.3},
+      "curl/dumbbell": {"region": "upper", "ratio": 0.15},
+      "reverse_curl/ez_bar": {"region": "upper", "ratio": 0.25},
+      "lateral_raise/cable": {"region": "upper", "ratio": 0.09},
+      "lateral_raise/dumbbell": {"region": "upper", "ratio": 0.1},
+      "lateral_raise/machine": {"region": "upper", "ratio": 0.25},
+      "rear_delt_isolation/cable": {"region": "upper", "ratio": 0.15},
+      "rear_delt_isolation/dumbbell": {"region": "upper", "ratio": 0.08},
+      "rear_delt_isolation/machine": {"region": "upper", "ratio": 0.35},
+      "tricep_isolation/cable": {"region": "upper", "ratio": 0.35},
+      "tricep_isolation/ez_bar": {"region": "upper", "ratio": 0.3},
+      "tricep_isolation/dumbbell": {"region": "upper", "ratio": 0.15},
+      "overhead_press/barbell": {"region": "upper", "ratio": 0.62},
+      "overhead_press/machine": {"region": "upper", "ratio": 0.55},
+      "overhead_press/smith_machine": {"region": "upper", "ratio": 0.6},
+      "overhead_press/dumbbell": {"region": "upper", "ratio": 0.25},
+      "incline_press/barbell": {"region": "upper", "ratio": 0.85},
+      "incline_press/dumbbell": {"region": "upper", "ratio": 0.35},
+      "flat_press/barbell": {"region": "upper", "ratio": 1.0},
+      "flat_press/dumbbell": {"region": "upper", "ratio": 0.4},
+      "flat_press/cable": {"region": "upper", "ratio": 0.5},
+      "flat_press_machine/machine": {"region": "upper", "ratio": 0.9},
+      "close_grip_press/barbell": {"region": "upper", "ratio": 0.85},
+      "fly_isolation/cable": {"region": "upper", "ratio": 0.2},
+      "fly_isolation/machine": {"region": "upper", "ratio": 0.5},
+      "shrug/barbell": {"region": "upper", "ratio": 1.2},
+      "crunch/cable": {"region": "upper", "ratio": 0.5},
+      "crunch/machine": {"region": "upper", "ratio": 0.5},
+      "crunch/dumbbell": {"region": "upper", "ratio": 0.2},
+      "squat/barbell": {"region": "lower", "ratio": 1.0},
+      "hack_squat": {
+        "region": "lower",
+        "ratio": 1.2,
+        "_source": "Lift row: a hack squat sled is not a leg press; reuses the reviewed squat/v_squat_machine ratio of the other angled sled squat."
+      },
+      "cable_pull_through": {
+        "region": "lower",
+        "ratio": 0.4,
+        "_source": "Lift row: a bilateral cable hip extension, not the single-leg kickback cohort (0.12) it fell back to. Engineering starting estimate; warm-ups calibrate."
+      },
+      "squat/machine": {"region": "lower", "ratio": 1.8},
+      "squat/v_squat_machine": {"region": "lower", "ratio": 1.2},
+      "squat/dumbbell": {"region": "lower", "ratio": 0.3},
+      "squat/kettlebell": {"region": "lower", "ratio": 0.3},
+      "trap_bar_hinge/trap_bar": {"region": "lower", "ratio": 1.15},
+      "shrug/trap_bar": {"region": "upper", "ratio": 1.2},
+      "hip_hinge_deadlift/barbell": {"region": "lower", "ratio": 1.15},
+      "hinge_bilateral/barbell": {"region": "lower", "ratio": 0.6},
+      "hinge_bilateral/dumbbell": {"region": "lower", "ratio": 0.3},
+      "hip_thrust/barbell": {"region": "lower", "ratio": 1.0},
+      "split_squat/barbell": {"region": "lower", "ratio": 0.45},
+      "split_squat/dumbbell": {"region": "lower", "ratio": 0.18},
+      "leg_curl/machine": {"region": "lower", "ratio": 0.35},
+      "leg_extension/machine": {"region": "lower", "ratio": 0.45},
+      "calf_raise/machine": {"region": "lower", "ratio": 0.9},
+      "calf_raise/smith_machine": {"region": "lower", "ratio": 0.9,
+        "_source": "Pack transfer prior: reuse the existing calf_raise/machine ratio (0.9) for smith_machine calf raises of the same movement. This is an engineering starting estimate, not a measured equipment equivalence or a body-size formula. related_anchor divides by the source implement ratio; the estimate has no first-record discount and warm-up/check sets calibrate it."},
+      "calf_raise/dumbbell": {"region": "lower", "ratio": 0.2},
+      "glute_extension/cable": {"region": "lower", "ratio": 0.12},
+      "hip_abduction/machine": {"region": "lower", "ratio": 0.5}
+    }
+  },
+  "load_progression": {
+    "_source": "Owner 2026-11-04 11:30: no hard percentage gate; use predicted reps at the next loadable weight and target RIR. 11:31: infeasible step holds with last-set max. 11:36: ask about plates at workout wrap-up. Confidence and warm-up defaults remain configurable here.",
+    "confidence": {
+      "full_distance_reps": 3,
+      "discount_per_rep": 0.04,
+      "high_rep_from": 12,
+      "high_rep_discount_per_rep": 0.01,
+      "minimum_factor": 0.65
+    },
+    "band_proof_fraction": 0.5,
+    "check": {
+      "easy_barbell_step_kg": 5.0
+    }
+  }
+}

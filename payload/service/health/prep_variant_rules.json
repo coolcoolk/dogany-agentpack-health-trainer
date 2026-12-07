@@ -1,0 +1,109 @@
+{
+  "area_muscles": {
+    "shoulder": "shoulders",
+    "upper_back": "back_upper",
+    "hip": "glutes",
+    "lower_back": "back_erectors",
+    "back": "back",
+    "knee": "quads",
+    "ankle": "calves",
+    "wrist": "forearms",
+    "elbow": "triceps"
+  },
+  "equipment": {
+    "cable": {
+      "ko": "케이블",
+      "en": "Cable",
+      "equipment": "cable",
+      "attachment": "single_handle",
+      "loading_method": "cable",
+      "anchored_setup": {
+        "ko": "케이블 손잡이를 팔꿈치 높이에 맞추고 옆으로 서서 먼 쪽 손으로 잡아요.",
+        "en": "Set the cable handle at elbow height, stand side-on and hold it in the far hand."
+      },
+      "object_ko": "케이블 손잡이를"
+    },
+    "band": {
+      "ko": "밴드",
+      "en": "Band",
+      "equipment": "band",
+      "attachment": "band",
+      "loading_method": null,
+      "anchored_setup": {
+        "ko": "밴드를 팔꿈치 높이에 걸고 옆으로 서서 먼 쪽 손으로 잡아요.",
+        "en": "Anchor the band at elbow height, stand side-on and hold it in the far hand."
+      },
+      "object_ko": "밴드를"
+    },
+    "dumbbell": {
+      "ko": "덤벨",
+      "en": "Dumbbell",
+      "equipment": "dumbbell",
+      "attachment": null,
+      "loading_method": null,
+      "anchored_setup": {
+        "ko": "옆으로 누워 위쪽 손에 덤벨을 잡고 팔꿈치를 옆구리에 붙여요.",
+        "en": "Lie on your side, hold the dumbbell in the upper hand and keep the elbow at your side."
+      },
+      "movement_setup": {
+        "external_rotation": {
+          "posture": "side_lying"
+        }
+      },
+      "object_ko": "덤벨을"
+    },
+    "barbell": {
+      "ko": "바벨",
+      "en": "Barbell",
+      "equipment": "barbell",
+      "attachment": null,
+      "loading_method": null,
+      "object_ko": "바벨을",
+      "anchored_setup": {
+        "ko": "바벨을 잡고 팔꿈치를 몸통 가까이에 둬요.",
+        "en": "Hold the barbell and keep the elbows close to the torso."
+      }
+    },
+    "machine": {
+      "ko": "머신",
+      "en": "Machine",
+      "equipment": "machine",
+      "attachment": "machine_handle",
+      "loading_method": "stack",
+      "object_ko": "머신 손잡이를",
+      "anchored_setup": {
+        "ko": "머신 손잡이를 잡고 팔꿈치를 몸통 옆에 맞춰요.",
+        "en": "Hold the machine handle and position the elbow by your side."
+      }
+    },
+    "none": {
+      "ko": "맨몸",
+      "en": "Bodyweight",
+      "equipment": "bodyweight",
+      "attachment": null,
+      "loading_method": null,
+      "object_ko": "맨손으로",
+      "anchored_setup": {
+        "ko": "기구 없이 서서 팔꿈치를 옆구리에 붙이고 90도로 굽혀요.",
+        "en": "Stand without equipment, keeping the elbow at your side and bent at 90 degrees."
+      }
+    },
+    "kettlebell": {
+      "ko": "케틀벨",
+      "en": "Kettlebell",
+      "equipment": "kettlebell",
+      "attachment": null,
+      "loading_method": null,
+      "object_ko": "케틀벨을",
+      "anchored_setup": {
+        "ko": "옆으로 누워 위쪽 손에 케틀벨을 잡고 팔꿈치를 옆구리에 붙여요.",
+        "en": "Lie on your side, hold the kettlebell in the upper hand and keep the elbow at your side."
+      },
+      "movement_setup": {
+        "external_rotation": {
+          "posture": "side_lying"
+        }
+      }
+    }
+  }
+}

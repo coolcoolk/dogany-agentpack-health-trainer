@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+# diet-target -- the day's diet target, one read-only JSON (kit provider seam;
+# docs/reports/2026-10-22-diet-render-audit.md 3.2, step 3).
+#
+# The kit's meal card asks this for the target every pack surface already
+# shows: the consult-settled base, the carry, the G6 floor and the owner-
+# protein rule. It is a thin CLI over daily_target.read (via
+# brief_lib.diet_target, the pin's and the brief's one reader) plus its
+# source_note; nothing is computed here.
+#
+#   diet-target --date YYYY-MM-DD --json
+#   exit 0 + one JSON object   {eff_goal, base_goal, balance,
+#                               burn_kcal, carry_kcal, adjustment,
+#                               protein_goal|null, macros{carb,fat},
+#                               notices[], source_note, formula_lines[]}
+#   exit 3                     nothing: no body numbers and nothing settled
+#                              (the kit falls back to its own target), or any
+#                              failure (a provider never fails a card)
+# `balance` = the deficit (+) / surplus (-) kcal; `formula_lines` = the two
+# owner-picked "L-hook" lines. Omit bmr/neat at this boundary so the kit
+# honours its verbatim-formula contract; the internal daily target keeps both.
+# The database is read-only (HEALTH_BRIEF_DB / --db).
+import argparse
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import brief_lib as BL                                          # noqa: E402
+
+EXIT_OK, EXIT_NOTHING = 0, 3
+
+
+def gate_module():
+    """diet-status/calorie_gate.py, found as brief_lib finds carryover.py."""
+    env = os.environ.get("DIET_STATUS_DIR")
+    for d in ([env] if env else []) + [
+            os.path.join(BL.PROJECT_ROOT, ".claude", "skills", "diet-status"),
+            os.path.join(BL.PROJECT_ROOT, ".claude", "skills-bundle", "diet-status"),
+            os.path.join(BL.PROJECT_ROOT, "skills-bundle", "diet-status")]:
+        path = os.path.join(d, "calorie_gate.py")
+        if os.path.isfile(path):
+            return BL._load("diet_target_gate", path)
+    return None
+
+
+def notices(gate_report):
+    """The G6 lines the target carries (same words as card.safety_notices)."""
+    import daily_target
+    return daily_target.safety_notices(gate_report, gate_module())
+
+
+def payload(conn, day):
+    import daily_target
+    d = BL.diet_target(conn, day)
+    t = (d or {}).get("targets")
+    if not t:
+        return None
+    return {
+        "eff_goal": round(t["eff_goal"]),
+        "base_goal": round(t["base_goal"]),
+        # The kit's documented formula-only seam preserves the owner-picked
+        # lines verbatim. Supplying bmr/neat asks it to regenerate them with
+        # its own labels and a partial total. Internal targets retain both.
+        "balance": round(t.get("deficit") or 0),
+        "burn_kcal": round(t.get("burn_ref_kcal") or t.get("burn_kcal") or 0),
+        "carry_kcal": round(t.get("carry_kcal") or 0),
+        "adjustment": round(t.get("adjustment") or 0),
+        "protein_goal": d["protein"],
+        "macros": {k: (t.get("macros") or {}).get(k) for k in ("carb", "fat")},
+        "notices": notices(t.get("gate_report")) + [t['source_note']] if t.get('source_note') else notices(t.get('gate_report')),
+        "source_note": t.get("source_note") or "",
+        "formula_lines": daily_target.formula_lines(t)[:2],
+    }
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="diet-target")
+    p.add_argument("--date")
+    p.add_argument("--db")
+    p.add_argument("--json", action="store_true", required=True)
+    a = p.parse_args(argv)
+    try:
+        if a.db:
+            os.environ["HEALTH_BRIEF_DB"] = os.path.abspath(a.db)
+        conn = BL.connect()
+        try:
+            with BL.quiet():
+                out = payload(conn, BL.run_date(a.date))
+        finally:
+            conn.close()
+    except BaseException as exc:                 # noqa: BLE001
+        print("diet-target: %s" % exc, file=sys.stderr)
+        return EXIT_NOTHING
+    if out is None:
+        return EXIT_NOTHING
+    print(json.dumps(out, ensure_ascii=False, sort_keys=True))
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

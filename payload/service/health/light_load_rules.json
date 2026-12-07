@@ -1,0 +1,109 @@
+{
+  "prep": {
+    "dumbbell": {
+      "aliases": [
+        "덤벨",
+        "dumbbell"
+      ],
+      "kg": 2,
+      "step": 2
+    },
+    "kettlebell": {
+      "aliases": [
+        "케틀벨",
+        "kettlebell"
+      ],
+      "kg": 4,
+      "step": 4
+    },
+    "plate": {
+      "aliases": [
+        "원판",
+        "plate"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "cable": {
+      "aliases": [
+        "케이블",
+        "cable"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "machine": {
+      "aliases": [
+        "머신",
+        "machine"
+      ],
+      "kg": 2.5,
+      "step": 2.5
+    },
+    "barbell": {
+      "aliases": [
+        "바벨",
+        "barbell",
+        "빈 봉"
+      ],
+      "kg": 20,
+      "step": 2.5
+    }
+  },
+  "class_aliases": {
+    "kettlebell_or_dumbbell": "dumbbell"
+  },
+  "warmup": {
+    "fractions": [0.45, 0.7],
+    "first_max_fraction": 0.5,
+    "moderate_rep_floor": 8,
+    "fallback_step_kg": 2.5,
+    "barbell_plate_steps_kg": [20, 15, 10, 5, 2.5],
+    "barbell_jump_per_side_kg": 20,
+    "barbell_light_jump_per_side_kg": 10,
+    "barbell_light_below_kg": 100,
+    "top_rung_max_fraction": 0.95,
+    "dumbbell_min_gap_fraction": 0.2,
+    "dumbbell_min_gap_kg": 4,
+    "small_plate_max_kg": 2.5,
+    "warmup_plate_floor_kg": 2.5,
+    "barbell_why": "Owner 2026-11-23 (scene 6): coarse plates only -- a work set under 100 kg climbs in 20 kg steps (75 -> 20/40/60), a heavier one in 40 kg steps (135 -> 20/60/100); no rung reaches 95% of the work set; a per-hand dumbbell rung is dropped when it sits closer than 20% of the work load to the rung below (10 -> one rung on any rack: rungs under 4 kg apart are one). Owner 2026-11-16 07:02/07:04: every barbell warm-up jump adds at least one 20 kg plate per side; middle rungs are never dropped (a heavy work set gets a long ramp); small plates (<=2.5 kg) stay off warm-ups while a big plate can load the rung, and 1.25/0.625 never load a warm-up."
+  },
+  "why": "Owner 2026-11-10: prep and warm-ups activate, rather than add working load. Logged prep loads remain the owner's observation.",
+  "gym_default": {
+    "bar_kg": 20,
+    "plates_kg": {
+      "20": 20,
+      "15": 20,
+      "10": 20,
+      "5": 20,
+      "2.5": 20
+    },
+    "why": "Owner 2026-11-16 07:02: a gym has a 20 kg power bar and 20/15/10/5/2.5 kg plates in pairs by default (counts are plates, ample). The user's training_gear facts add (plate_inventory) or remove (plate_removed) plates on top; counts are respected. Owner 2026-11-17 09:34: a power rack implies a standard power bar (20 kg) assumed present; cables and machines assumed present; anything the user says the gym lacks is removed (equipment fact absent=true); bar kind/weight are never asked while the default applies; cable/machine stacks differ by gym so a weight guide is proposed and the stack is asked; plate-loaded machines load by plates and follow the plate inventory.",
+    "bar_loading": "plate_loaded",
+    "assumed_present": [
+      "barbell",
+      "cable",
+      "machine",
+      "plate_loaded_machine"
+    ],
+    "plate_loaded_machine_follows": "plate_inventory",
+    "plate_loaded_machine_sled_kg": 0,
+    "plate_loaded_machine_kinds": [
+      "leg_press_machine",
+      "v_squat_machine"
+    ],
+    "equipment_aliases": {
+      "barbell": "barbell",
+      "power_rack": "barbell",
+      "rack": "barbell",
+      "cable": "cable",
+      "machine": "machine",
+      "plate_loaded_machine": "plate_loaded_machine"
+    },
+    "stack_guide_kg": {
+      "cable": 2.5,
+      "machine": 2.5
+    }
+  }
+}

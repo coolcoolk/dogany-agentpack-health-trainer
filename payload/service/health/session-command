@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pack-owned thin forwarder (WP4). The kit owns the writer; this seat only
+# hands the original argv/stdin/env to <instance>/service/kit_life/session-command
+# and returns its exit status unchanged. No fallback to legacy writers.
+INSTANCE_ROOT="${INSTANCE_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+exec "$INSTANCE_ROOT/service/kit_life/session-command" "$@"

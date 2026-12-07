@@ -1,0 +1,53 @@
+{
+  "id": "pack_health",
+  "pack_version": "0.38.5-dev.22",
+  "replacement_manifest": "service/health/v2/replacement-resources.json",
+  "session_configuration": {
+    "activation": {
+      "authority_id": "recovery",
+      "engine": "v2",
+      "generation": 1,
+      "pack": "pack_health"
+    },
+    "artifact_files": {
+      "framework": [
+        "bridge/pack_transition.py"
+      ],
+      "pack": [
+        "config/health/session-v2/facts.json",
+        "service/health/v2/__init__.py",
+        "service/health/v2/commands.py",
+        "service/health/v2/fixtures.py",
+        "service/health/v2/free_prose_guard.json",
+        "service/health/v2/install-manifest.json",
+        "service/health/v2/kit_schema.py",
+        "service/health/v2/legacy_renderers.py",
+        "service/health/v2/owner_controls.py",
+        "service/health/v2/owner_input.py",
+        "service/health/v2/policy.py",
+        "service/health/v2/prescription_reader.py",
+        "service/health/v2/presentation_copy.ko.json",
+        "service/health/v2/presentation_copy.py",
+        "service/health/v2/program-catalog.json",
+        "service/health/v2/proposed_policy.json",
+        "service/health/v2/replacement-resources.json",
+        "service/health/v2/schema.py",
+        "service/health/v2/session-manifest.json",
+        "service/health/v2/session_frames.py",
+        "service/health/v2/session_parity.py",
+        "service/health/v2/session_readers.py",
+        "service/health/v2/start_loads.py",
+        "service/health/v2/trainer.py",
+        "service/health/v2/trainer_copy.ko.json",
+        "service/health/v2/trainer_runtime.py",
+        "service/health/v2/transport.py",
+        "service/health/v2/v1_prescription.py"
+      ]
+    },
+    "entrypoint": "service/health/session-configure",
+    "facts_path": "config/health/session-v2/facts.json",
+    "pack_v2_path": "service/health/v2",
+    "schema": "kit_session_configuration/1",
+    "templates_path": "service/health/v2/trainer_copy.ko.json"
+  }
+}
