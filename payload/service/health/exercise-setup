@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Save or clear the owner's attachment/grip/orientation for one lift."""
+import argparse
+import os
+import sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import entry_setup as ES  # noqa: E402
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="exercise-setup")
+    parser.add_argument("exercise_name")
+    parser.add_argument("--grip")
+    parser.add_argument("--attachment")
+    parser.add_argument("--orient")
+    parser.add_argument("--clear", action="store_true")
+    args = parser.parse_args(argv)
+    fields = {key: getattr(args, key) for key in
+              ("attachment", "grip", "orient") if getattr(args, key)}
+    if args.clear and fields:
+        parser.error("--clear cannot be combined with setup fields")
+    if not args.clear and not fields:
+        parser.error("provide --grip, --attachment, --orient, or --clear")
+    if args.clear:
+        ES.clear_setup(args.exercise_name)
+        print("SETUP_CLEARED exercise=%s" % args.exercise_name)
+        return 0
+    saved = ES.record_setup(args.exercise_name, fields)
+    print("SETUP_SAVED exercise=%s fields=%s"
+          % (args.exercise_name, ",".join(sorted(fields))))
+    print("SETUP_CONFIRM exercise=%s setup=%s"
+          % (args.exercise_name, ES._q(" / ".join(
+              saved[key] for key in ("attachment", "grip", "orient")
+              if saved.get(key)))))
+    return 0
+
+
+if __name__ == "__main__":
+    from legacy_retirement import refuse_retired
+    refuse_retired(__file__)
+    sys.exit(main())

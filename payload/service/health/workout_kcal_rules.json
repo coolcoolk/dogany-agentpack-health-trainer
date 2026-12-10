@@ -1,0 +1,29 @@
+{
+  "_why": "Data rules for the resistance-session kcal ESTIMATE (owner approved 2026-10-14 17:10: estimate from the log when no measurement exists, label it, replace it when a measurement arrives). Owner 2026-10-20 chose half-watch strength kcal; 2026-10-26 requested estimates on that same scale. Prefer the owner's recent corrected watch rate; otherwise scale MET with the shared strength_watch.FACTOR. Never rewrite historical rows. The engine reads this file; the model never computes kcal.",
+  "source": {
+    "name": "2024 Adult Compendium of Physical Activities (Conditioning exercise, resistance training)",
+    "url": "https://pacompendium.com/conditioning-exercise/",
+    "note": "MET is gross energy; active kcal is (MET - 1) * kg * hours, then multiplied by strength_watch.FACTOR for the owner's strength scale."
+  },
+  "calibration": {
+    "min_sessions": 3,
+    "recent_sessions": 10,
+    "statistic": "median_kcal_per_minute",
+    "source": "Same owner/member's latest valid strength-watch-active-kcal + strength-watch-factor receipts in the kit at estimation time (including later dates when replaying an older session). Use recorded corrected kcal / recorded minutes; exclude the target, estimates, other origins, and receipts inconsistent with the shared factor.",
+    "why": "At least three measured sessions reduce dependence on one workout; the latest ten keep the owner's rate recent. The median limits the effect of unusually short or long workouts."
+  },
+  "strength_scale": {
+    "factor_source": "strength_watch.FACTOR",
+    "source": "Owner 2026-10-20: 근력은 2배쯤 높게 나오니 절반정도로 잘라서 넣자고 결정했잖아",
+    "why": "Measured strength = raw watch x shared factor. Calibrated rates already contain that correction; the MET fallback multiplies its uncorrected result by the same factor."
+  },
+  "met": {
+    "general": {"value": 3.5, "code": "02054", "label": "resistance training, multiple exercises, 8-15 reps at varied resistance"},
+    "vigorous": {"value": 6.0, "code": "02050", "label": "resistance training (free weights, machines), vigorous effort"}
+  },
+  "vigorous_when": {"mean_working_rir_at_most": 1, "min_rir_logged_sets": 3},
+  "min_minutes": 1,
+  "origin": "estimated",
+  "tag": "[추정]",
+  "note_stamp": "kcal-estimate:resistance"
+}
