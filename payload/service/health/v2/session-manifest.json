@@ -1,0 +1,76 @@
+{
+  "build": {
+    "command": "python3 -B tools/build-session-configuration.py",
+    "output_digests": {
+      "service/health/v2/program-catalog.json": "sha256:24d131cbad4394553b399401d227fbcaf935d91b7629521c3ec81f9294e34edc",
+      "service/health/v2/trainer_copy.ko.json": "sha256:aff264473d43bdebc0bf484ce5b4f7bc94a6b5ac0566ad730c5b8ab02bdd02a4"
+    },
+    "schema": "pack_session_configuration_build/1",
+    "source_digests": {
+      "payload/service/health/exercise_catalog.py": "sha256:82b708c780d8bb3bcff1f90b9ed04f256eca4ec80bfb11d496213b2b0cb4be34",
+      "payload/service/health/fatigue_copy.json": "sha256:c4c0316d1a23b151540430a7342301d1ef9b267fb85c6a9d7a5e32fb15803ad3",
+      "payload/service/health/i18n/ko.json": "sha256:5b21aa886c6aa1239b4f1789bcfb8aa7f83b521daa3875c10a266aa16976eadc",
+      "payload/service/health/movement_catalog.py": "sha256:8fff12dcde4f4f2f0b3658b4c25162fb51e794016680a67cc3b131cf976eb1ba",
+      "payload/service/health/movement_cues.json": "sha256:3eaa3495efbcb177e3ebcaa236c35d4f3f5c51f3ce1fa4ab0a679fa82cd87c2b",
+      "payload/service/health/movement_semantics.json": "sha256:533bf92e347f1014e34423c78b0cadc208a960c0d3408e15bb92a7ab2989483f",
+      "payload/service/health/prep_cues.json": "sha256:5d81f1a7222e54ef2d5c620f64e920fc92aac0a2721d216e28facd9b0b8797eb",
+      "payload/service/health/v1_catalog.py": "sha256:73f2877007743734b2f3d6983b9a38b02e3f10903e6cd7f581c3cf0aef31793c",
+      "payload/service/health/v2/schema.py": "sha256:45b31fc492921a13a6dd700fe16724b0b2bdbf024a68c51174668169faf732fe",
+      "payload/service/health/v2/trainer_copy.ko.json": "sha256:aff264473d43bdebc0bf484ce5b4f7bc94a6b5ac0566ad730c5b8ab02bdd02a4"
+    },
+    "unresolved": [
+      "selected personal program and split/free/post order",
+      "calibration loads, ramp loads and feasible equipment grids",
+      "registered machine identities, inventories and mounted bar loads",
+      "proposed trainer templates and cues retain their source review status"
+    ]
+  },
+  "id": "pack_health",
+  "session_configuration": {
+    "activation": {
+      "authority_id": "recovery",
+      "engine": "v2",
+      "generation": 1,
+      "pack": "pack_health"
+    },
+    "artifact_files": {
+      "framework": [
+        "bridge/pack_transition.py"
+      ],
+      "pack": [
+        "config/health/session-v2/facts.json",
+        "service/health/v2/__init__.py",
+        "service/health/v2/commands.py",
+        "service/health/v2/fixtures.py",
+        "service/health/v2/free_prose_guard.json",
+        "service/health/v2/install-manifest.json",
+        "service/health/v2/kit_schema.py",
+        "service/health/v2/legacy_renderers.py",
+        "service/health/v2/owner_controls.py",
+        "service/health/v2/owner_input.py",
+        "service/health/v2/policy.py",
+        "service/health/v2/prescription_reader.py",
+        "service/health/v2/presentation_copy.ko.json",
+        "service/health/v2/presentation_copy.py",
+        "service/health/v2/program-catalog.json",
+        "service/health/v2/proposed_policy.json",
+        "service/health/v2/replacement-resources.json",
+        "service/health/v2/schema.py",
+        "service/health/v2/session-manifest.json",
+        "service/health/v2/session_frames.py",
+        "service/health/v2/session_parity.py",
+        "service/health/v2/session_readers.py",
+        "service/health/v2/start_loads.py",
+        "service/health/v2/trainer.py",
+        "service/health/v2/trainer_copy.ko.json",
+        "service/health/v2/trainer_runtime.py",
+        "service/health/v2/transport.py",
+        "service/health/v2/v1_prescription.py"
+      ]
+    },
+    "facts_path": "config/health/session-v2/facts.json",
+    "pack_v2_path": "service/health/v2",
+    "schema": "kit_session_configuration/2",
+    "templates_path": "service/health/v2/trainer_copy.ko.json"
+  }
+}

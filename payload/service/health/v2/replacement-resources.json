@@ -1,0 +1,361 @@
+{
+  "coexistence": false,
+  "pack": "pack_health",
+  "paths_relative_to": "instance_root",
+  "replacement_engine": "v2",
+  "resources": [
+    {
+      "disposition": "replace",
+      "id": "service:flow",
+      "kind": "service_file",
+      "path": "service/health/flow",
+      "sha256": "f0e608b15c72af6437dca52c47fe57650d653042a7e4479325a45b9275e19cd0"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-open",
+      "kind": "service_file",
+      "path": "service/health/session-open",
+      "sha256": "33782f7277766b69f6373a9ffde8b2de93a85045fa161f9978f16139e6fbe8eb"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-post",
+      "kind": "service_file",
+      "path": "service/health/session-post",
+      "sha256": "5df3ab6fa3c38b6743c95ed092720a7a760c3b6f11a37d6bd6f897aa4f484e75"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-cursor",
+      "kind": "service_file",
+      "path": "service/health/session-cursor",
+      "sha256": "b0f2ba140a7ab743a80d0d7f339c3492a7c706be2ddb6520aade6d2ba9208fff"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-closeout",
+      "kind": "service_file",
+      "path": "service/health/session-closeout",
+      "sha256": "f665ee37ccd980b57686c8f4c6fbd9929b7b6aa82f89e9a3a6aa872409163299"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-abort",
+      "kind": "service_file",
+      "path": "service/health/session-abort",
+      "sha256": "d6f6bbec9cbb1562a592f7125ef2792a1c3844d97ee334603a052c12d8e01ab1"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-block",
+      "kind": "service_file",
+      "path": "service/health/session-block",
+      "sha256": "fbe1c3e13b9509abb08da39b5be8e5227303aef98217135a98dc9f37f75b4d0d"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-defer",
+      "kind": "service_file",
+      "path": "service/health/session-defer",
+      "sha256": "246ab308e36ebed652c76f852888a05020285d26e2f6950f7b075dcc586d6626"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session-retro",
+      "kind": "service_file",
+      "path": "service/health/session-retro",
+      "sha256": "2aadbce5852f4ff06228a5e42770ef204324306ea3ca1a40495728d255232fd8"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:exercise-enter",
+      "kind": "service_file",
+      "path": "service/health/exercise-enter",
+      "sha256": "9316a8d7667c3880af14bce808fa9d5a464b8c4f5626d18fc8b1524dd208a941"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:exercise-drop",
+      "kind": "service_file",
+      "path": "service/health/exercise-drop",
+      "sha256": "a3d10affacc00649e56e3f6ba898169f92874e655fe33c7de9e38e1fde5e1656"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:exercise-setup",
+      "kind": "service_file",
+      "path": "service/health/exercise-setup",
+      "sha256": "e7cb51c8a6750b37eafe3ad0c3143c00945930378cbb61868f773ef221bf8890"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:exercise-variant",
+      "kind": "service_file",
+      "path": "service/health/exercise-variant",
+      "sha256": "325998fab52a05f9bc58c2a364b28844e92b09ec273cc849ad563be69c466168"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:machine-pick",
+      "kind": "service_file",
+      "path": "service/health/machine-pick",
+      "sha256": "bc03c193e0313ec2e69ecafcaedcc2b4535a609503ab9beaacf6b29f2f8dd3ef"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:preparation-skip",
+      "kind": "service_file",
+      "path": "service/health/preparation-skip",
+      "sha256": "9d78cc3bef1b854a4ea132a03271ab966f7073a6d65e70dafb62b916f3a27352"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:set-add",
+      "kind": "service_file",
+      "path": "service/health/set-add",
+      "sha256": "7916563530cd1faa9e0d033c20337797b4372074499154a295a189013effc87d"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:set-arm",
+      "kind": "service_file",
+      "path": "service/health/set-arm",
+      "sha256": "4bf681528d142bc64416f9e11bef2c1e4bb808c09ce5d90d3dfd62c8e2ebd93d"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:set-table",
+      "kind": "service_file",
+      "path": "service/health/set-table",
+      "sha256": "2ff33b45e9faaa45d97f6450a93ce9a86dc559ec0fab01a4b0a8d5378781317d"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:set-reclass",
+      "kind": "service_file",
+      "path": "service/health/set-reclass",
+      "sha256": "0c80003042868ac4068f3746458f431a9000c2bb6df9bec9ce7cdd404958b67e"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:set-undo",
+      "kind": "service_file",
+      "path": "service/health/set-undo",
+      "sha256": "d5c3ea16a97d7e872361309a22d53a942edb2d0d1ae3f40526d09893905ebf96"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:row_keyboard.py",
+      "kind": "service_file",
+      "path": "service/health/row_keyboard.py",
+      "sha256": "36842f0da23ea1903f845d3394d85d4a6ed09b4a00a42ca6885476cbae0f2f6a"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:rest_alerts.py",
+      "kind": "service_file",
+      "path": "service/health/rest_alerts.py",
+      "sha256": "b42479615af96bdcc6fc9fc9728b5b858300fc883f8f76a78eac31000cacc670"
+    },
+    {
+      "disposition": "replace",
+      "id": "service:session_start_action.py",
+      "kind": "service_file",
+      "path": "service/health/session_start_action.py",
+      "sha256": "3b3cf227589fde3d13f8be42f5e596739cd173062ef692763d749125f0747e8a"
+    },
+    {
+      "disposition": "replace",
+      "id": "routine:session-ensure.sh",
+      "kind": "routine",
+      "path": "routines/bundle/session-ensure.sh",
+      "sha256": "8be855b200711ba403678394dd19f80ecff0c00859e88a2e08fd3d51eaed00b5"
+    },
+    {
+      "disposition": "replace",
+      "id": "routine:session-progress-inject.py",
+      "kind": "routine",
+      "path": "routines/bundle/session-progress-inject.py",
+      "sha256": "a4a0501fd28a0287d310831c97c57b765a7d043f5659538826bcb0198cc28a1d"
+    },
+    {
+      "disposition": "remove_owned",
+      "id": "skill:workout-session",
+      "kind": "skill_tree",
+      "path": ".claude/skills-bundle/workout-session",
+      "preserve_omitted_files": false
+    },
+    {
+      "disposition": "remove_owned",
+      "id": "skill:workout-program",
+      "kind": "skill_tree",
+      "path": ".claude/skills-bundle/workout-program",
+      "preserve_omitted_files": false
+    },
+    {
+      "config_key": "FLOW_TAP_COMMAND",
+      "disposition": "revoke",
+      "id": "callback:flow",
+      "kind": "callback_route",
+      "prefix": "flow|",
+      "source": "config/agent.conf.add"
+    },
+    {
+      "arm_schema_command_keys": [
+        "cmd",
+        "cmd_skip2",
+        "followup_cmd"
+      ],
+      "disposition": "revoke",
+      "id": "callback:idrill",
+      "kind": "callback_execution",
+      "ownership_selector": {
+        "arm_command_paths": [
+          "service/health/flow",
+          "service/health/session-open",
+          "service/health/session-post",
+          "service/health/session-cursor",
+          "service/health/session-closeout",
+          "service/health/session-abort",
+          "service/health/session-block",
+          "service/health/session-defer",
+          "service/health/session-retro",
+          "service/health/exercise-enter",
+          "service/health/exercise-drop",
+          "service/health/exercise-setup",
+          "service/health/exercise-variant",
+          "service/health/machine-pick",
+          "service/health/preparation-skip",
+          "service/health/set-add",
+          "service/health/set-arm",
+          "service/health/set-table",
+          "service/health/set-reclass",
+          "service/health/set-undo",
+          "service/health/row_keyboard.py",
+          "service/health/rest_alerts.py",
+          "service/health/session_start_action.py"
+        ]
+      },
+      "prefix": "idrill:"
+    },
+    {
+      "config_key": "task_start_session_actions",
+      "disposition": "replace",
+      "id": "config:workout-start",
+      "kind": "stored_task_action",
+      "reconciler": "service/health/retire_session_action.py",
+      "selector": "task_class.workout",
+      "source": "service/health/session_start_action.py"
+    },
+    {
+      "disposition": "remove_owned",
+      "id": "arms:idrill",
+      "kind": "arm_store",
+      "path": "files/program/.idrill-arm"
+    },
+    {
+      "disposition": "invalidate",
+      "id": "generation:arm",
+      "kind": "generation_store",
+      "path": "files/program/.arm-gen"
+    },
+    {
+      "disposition": "remove",
+      "id": "flag:idrill",
+      "kind": "producer_flag",
+      "path": "files/program/.dgn918-enabled"
+    },
+    {
+      "disposition": "revoke_and_drain",
+      "id": "worker:row",
+      "kind": "deferred_worker",
+      "path": "files/program/.row-kb",
+      "producer": "service/health/row_keyboard.py:schedule"
+    },
+    {
+      "disposition": "revoke_and_drain",
+      "id": "worker:rest",
+      "kind": "deferred_worker",
+      "path": "files/program/.rest-alerts",
+      "producer": "service/health/rest_alerts.py:arm"
+    },
+    {
+      "disposition": "revoke_and_drain",
+      "id": "worker:countdown",
+      "kind": "deferred_worker",
+      "path": ".telegram_bot/countdown",
+      "producer": "service/health/set-arm:emit_countdown"
+    },
+    {
+      "disposition": "revoke_and_drain",
+      "id": "worker:sleep-push",
+      "kind": "transport_and_deferred_output",
+      "producers": [
+        "service/health/set-arm:spawn",
+        "service/health/set-arm:spawn_followup_push"
+      ]
+    },
+    {
+      "captured_command": [
+        "sleep",
+        "routines/push.sh"
+      ],
+      "disposition": "revoke_and_drain",
+      "id": "worker:captured-push",
+      "kind": "deferred_worker",
+      "producer": "service/health/set-arm:spawn"
+    },
+    {
+      "disposition": "retire_and_verify",
+      "id": "surfaces:inplace",
+      "kind": "surface_registry",
+      "path": "files/program/.inplace"
+    },
+    {
+      "disposition": "remove_owned",
+      "id": "schedules:session",
+      "kind": "external_schedule_inventory",
+      "match_executable_paths": [
+        "routines/bundle/session-ensure.sh",
+        "routines/bundle/session-progress-inject.py",
+        "service/health/flow",
+        "service/health/session-open",
+        "service/health/session-post",
+        "service/health/session-cursor",
+        "service/health/session-closeout",
+        "service/health/session-abort",
+        "service/health/session-block",
+        "service/health/session-defer",
+        "service/health/session-retro",
+        "service/health/exercise-enter",
+        "service/health/exercise-drop",
+        "service/health/exercise-setup",
+        "service/health/exercise-variant",
+        "service/health/machine-pick",
+        "service/health/preparation-skip",
+        "service/health/set-add",
+        "service/health/set-arm",
+        "service/health/set-table",
+        "service/health/set-reclass",
+        "service/health/set-undo",
+        "service/health/row_keyboard.py",
+        "service/health/rest_alerts.py",
+        "service/health/session_start_action.py"
+      ]
+    }
+  ],
+  "retained": {
+    "engine_selection": "HEALTH_SESSION_ENGINE is untouched; replacement intent closes legacy admission.",
+    "owner_data": [
+      "files/program/program.yaml",
+      "files/program/prep.yaml",
+      "files/program/.program-plan.json",
+      "database/kit_life.db"
+    ],
+    "pure_readers": "Legacy modules remain importable; only executable seats are retired.",
+    "schedules": "Names are discovered by owned executable paths, never invented unit labels.",
+    "unrelated": "Diet, pain, form, onboarding, HealthKit ingestion and health reminders are retained."
+  },
+  "schema": "pack_health_v1_replacement/1"
+}
